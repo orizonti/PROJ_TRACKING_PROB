@@ -437,11 +437,13 @@ void WidgetDeviceControl::linkSignals()
 
     QObject::connect(&timerCheckDevice2, &QTimer::timeout, [this]() 
     {
-                                          buttonsOnOff[0]->blockSignals(true);
-         if(DeviceLinked->isTypeActive()) buttonsOnOff[0]->setChecked(DeviceLinked->isEnabled());
-                                          buttonsOnOff[0]->blockSignals(false);
+        if(buttonsOnOff[0]->isChecked() == DeviceLinked->isEnabled(0)) return;
+
+           buttonsOnOff[0]->blockSignals(true);
+           buttonsOnOff[0]->setChecked(DeviceLinked->isEnabled(0));
+           buttonsOnOff[0]->blockSignals(false);
     });
-                      timerCheckDevice2.start(1000);
+    //if(DeviceLinked->isActive()) timerCheckDevice2.start(1000);
 
 }
 

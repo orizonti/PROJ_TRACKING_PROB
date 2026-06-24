@@ -296,8 +296,7 @@ void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveToPos(const QPai
                     PositionTargetDevice = PositionTarget*Gain; 
   this->sendCommand(PositionTargetDevice);                  PositionRelativeAnchor = PositionTarget;
   //qDebug() << OutputFilter::Filter(10) << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
-  qDebug() << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
-  qDebug() << TAG_NAME << "[ POS TARGET DEVICE ]" << PositionTargetDevice.first << PositionTargetDevice.second;
+  //qDebug() << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
 }
 
 template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>

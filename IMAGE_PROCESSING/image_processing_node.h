@@ -50,6 +50,7 @@ Q_OBJECT
 public:
           enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};
           enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};
+          std::atomic<bool> BlockInput{false};
 
 ModuleImageProcessing(QString name = "[TRACKER]", QObject* parent = 0); 
 ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]" , QObject* parent = 0); 
@@ -74,7 +75,6 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
     if(PassCoordClass<float>::PassBlocked) return NopNode; 
               CoordsObject[0] >> Receiver; return Receiver; }
 
-
     MeasurePeriodNode FrameMeasureInput;
     MeasurePeriodNode FrameMeasureProcess;
     void moveToThread(QThread* thread);
@@ -89,7 +89,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
                                                                                    ImageProcessing.rows); }
     //===================================================
     //SourceImageDisplayInterface
-        bool isSourceActive() override { return isEnabled(); }
+        bool isSourceActive() override { return isEnabled(0); }
         void getImageToDisplay(QImage& ImageDst)   override;
 
     const std::vector<QPair<int,int>>& getPoints() override;  
@@ -122,7 +122,13 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
     void SetStateWork    ();
     void SetStateIdle    ();
     void SetStateDisabled(); 
-    void SetBlockOutput  (bool OnOff);
+
+    void SetBlockOutput(bool OnOff) { this->PassBlocked = OnOff; } ;
+    void SetBlockInput (bool OnOff) 
+    { 
+      qDebug() << TAG_NAME.c_str() << "[BLOCK INPUT]" << OnOff;
+      this->BlockInput  = OnOff; 
+    } ;
 
     bool isDisabled()  { return StateProcessing == StatesModule::Disabled; } 
     bool isIdle()      { return StateProcessing == StatesModule::Idle;     } 
@@ -142,7 +148,6 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
     virtual void SlotStartProcessing();
 
     virtual void SlotSelectObject(std::pair<float,float> PointRelative) {};
-            void SlotBlockOutput(bool OnOff) { this->PassBlocked = OnOff; } ;
     //===================================================================================
     public:
     void resetOutput();
@@ -154,10 +159,8 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
 	  void setParam (uint16_t CommandID, float    CommandParam) override {};
 	  void setValue (float Value) override { SetThreshold((int)Value); };
 	  void setEnable(bool OnOff, uint16_t Number = 0) override;
-    bool isEnabled()    override { return !isDisabled(); } 
-
-    bool isTypeActive() override { return true; } 
-
+    bool isEnabled(int channel)  override { return !isDisabled(); } 
+    bool isActive() override { return true; } 
 
 
     NodeSignalAdapter NodeSignalEnable{this,0};

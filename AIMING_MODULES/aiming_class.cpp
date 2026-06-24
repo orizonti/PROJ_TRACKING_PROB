@@ -46,7 +46,7 @@ AimingClass::AimingClass()
   PortCorrectionOutput->linkAdapter(this,&AimingClass::SetOutputCorrection, &AimingClass::GetAimingError);
 
 
-	ModulePID.setGainList(0.2,0,0,1);
+	ModulePID.setGainList(0.03,0,0,1);
 	//==================================================================
 
   auto path = QString("/home/%1/DATA/TrackingProject/MEASURES/MeasureData.txt").arg(SettingsRegister::GetString("USER"));
@@ -317,8 +317,8 @@ void AimingClass::setEnable(bool OnOff, uint16_t Number)
 {
   switch(Number)
   {
-    case 0: if(OnOff) SetStateActive(); else SetStateIdle(); break;
-    case 1:           SetReset(); break;
+    case 1: if(OnOff) SetStateActive(); else SetStateIdle(); break;
+    case 2:           SetReset(); break;
   }
 }
 

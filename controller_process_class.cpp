@@ -198,13 +198,13 @@ ModuleAimingMonitor1 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP);
 ModuleAimingMonitor2 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP);
 ModuleAimingMonitor3 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP);
 
-ModuleAimingMonitor1->linkToModule(ModuleImageProc1);
+ModuleAimingMonitor1->linkToModule(ModuleImageProc2);
 
 //DeviceCamera  = make_shared<TypeCamera>("[HIK CAMERA]", 0);
 //if(TypeCameraUsed == CAMERA_TYPE_HIK)  DeviceCamera  = make_shared<TypeCamera>("[HIK CAMERA]", 0);
-//if(TypeCameraUsed == CAMERA_TYPE_RTSP) DeviceCamera  = make_shared<TypeCamera>(SettingsRegister::GetString("CAMERA_LINK").toStdString());
+if(TypeCameraUsed == CAMERA_TYPE_RTSP) DeviceCamera  = make_shared<TypeCamera>(SettingsRegister::GetString("CAMERA_LINK").toStdString());
 
-DeviceCamera  = make_shared<TypeCamera>(cameras_test_links.back());
+//DeviceCamera  = make_shared<TypeCamera>(cameras_test_links.back());
 
 ModuleVideoOutput   = make_shared<VideoStreamRTSP>();
 
@@ -279,24 +279,28 @@ if(ModuleDataCollector)
 
 void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> DeviceControl)
 {
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
+   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
+                                << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
    DeviceCamera | ModuleImageProc1; 
    DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2 | DeviceControl;
+   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
                                      ModuleImageProc2 | ModuleImageProc1;
 
-                  ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
+                  //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
 
    ModulesActive.push_back(ModuleImageProc1);
    ModulesActive.push_back(ModuleImageProc2);
    ModulesActive.push_back(ModuleImageProc3);
+
 
    //QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
 }
 
 void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> DeviceControl)
 {
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC1 | PROC2 | CONTROL]" ;
+
+   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
+                                << "[PROC1 | PROC2 | CONTROL]" ;
 
    DeviceCamera | ModuleImageProc1 | ModuleImageProc2; 
    DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
@@ -311,9 +315,11 @@ void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> D
 
 void ProcessControllerClass::setScheme3(std::shared_ptr<PassCoordClass<float>> DeviceControl)
 {
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC3 | PROC2 | CONTROL]" ;
+   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
+                                << "[PROC3 | PROC2 | CONTROL]" ;
+
    DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc2 | DeviceControl;
+   DeviceCamera | ModuleImageProc3 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
    QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
 
    ModulesActive.push_back(ModuleImageProc2);
@@ -323,7 +329,8 @@ void ProcessControllerClass::setScheme3(std::shared_ptr<PassCoordClass<float>> D
 
 void ProcessControllerClass::setScheme4(std::shared_ptr<PassCoordClass<float>> DeviceControl)
 {
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC1 | CONTROL]" ;
+   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
+                                << "[PROC1 | CONTROL]" ;
 
    DeviceCamera | ModuleImageProc1 | ModuleAiming1 | DeviceControl;                     
    ModulesActive.push_back(ModuleImageProc1);
@@ -333,7 +340,10 @@ void ProcessControllerClass::setScheme4(std::shared_ptr<PassCoordClass<float>> D
 
 void ProcessControllerClass::setScheme5(std::shared_ptr<PassCoordClass<float>> DeviceControl)
 {
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC2 | CONTROL]" ;
+
+   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
+                                << "[PROC2 | CONTROL]" ;
+
    DeviceCamera | ModuleImageProc2 | ModuleAiming2 | DeviceControl;                     
    ModulesActive.push_back(ModuleImageProc2);
     
@@ -357,19 +367,20 @@ void ProcessControllerClass::setScheme7(std::shared_ptr<PassCoordClass<float>> D
 {
    qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
    DeviceCamera | ModuleImageProc1; 
-   //DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc1;// | ModuleImageProc2;
-                                     //ModuleImageProc2 | ModuleImageProc1;
+   DeviceCamera | ModuleImageProc2; 
+   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2;
+                                     ModuleImageProc2 | ModuleImageProc1;
+                                     ModuleImageProc3 | ModuleImageProc1;
 
                   //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
 
    ModulesActive.push_back(ModuleImageProc1);
-   //ModulesActive.push_back(ModuleImageProc2);
+   ModulesActive.push_back(ModuleImageProc2);
    ModulesActive.push_back(ModuleImageProc3);
 
-   QTimer::singleShot(200 , [this]() { ModuleImageProc1->SetStateWork();}) ;
+   //QTimer::singleShot(200 , [this]() { ModuleImageProc1->SetStateWork();}) ;
    //QTimer::singleShot(500 , [this]() { ModuleImageProc2->SetStateWork();}) ;
-   QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
+   //QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
 }
 
 
@@ -398,14 +409,13 @@ void ProcessControllerClass::slotSetProcessAiming(bool OnOff)
   if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
 
   //=====================================================
-//     TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
-//  if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1(RotaryControlPort);
-//  if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2(RotaryControlPort);
-//  if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3(RotaryControlPort);
-//  if(TypeProcessingUsed == PROCESSING_SCHEME_4) setScheme4(RotaryControlPort);
-//  if(TypeProcessingUsed == PROCESSING_SCHEME_5) setScheme5(RotaryControlPort);
+     TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
+  if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1(RotaryControlPort);
+  if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2(RotaryControlPort);
+  if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3(RotaryControlPort);
+  if(TypeProcessingUsed == PROCESSING_SCHEME_4) setScheme4(RotaryControlPort);
+  if(TypeProcessingUsed == PROCESSING_SCHEME_5) setScheme5(RotaryControlPort);
   qDebug() << TAG_NAME.c_str() << "[PROCESSING SCHEME ]" << TypeProcessingUsed;
-  setScheme7(RotaryControlPort);
 
   //=====================================================
 
@@ -508,16 +518,47 @@ Dispatcher->AppendCallback<CommandAiming2>( [this](MessageType& message)
 Dispatcher->AppendCallback<CommandDevice<0>>( [this](MessageType& message)
                   {
                      auto data = DispatcherType::ExtractData<CommandDevice<0>>(&message);
-                     //qDebug() << "[ COMMAND AIMING CONTROL ]" << data->Command << data->CommandParam.ParamFloat;
+                     qDebug() << "[ COMMAND DEVICE 0 ]" << data->Command << data->CommandParam.ParamFloat;
                      ModuleAiming1->setCommand(*data);
                   }
                   );
 
 Dispatcher->AppendCallback<CommandDevice<1>>( [this](MessageType& message)
                   {
-                     auto data = DispatcherType::ExtractData<CommandDevice<0>>(&message);
+                     auto data = DispatcherType::ExtractData<CommandDevice<1>>(&message);
                      qDebug() << "[ COMMAND DEVICE 1 ]" << data->Command << data->CommandParam.ParamFloat;
+
+                     if(data->Command == 0)
+                     {
+                     ModuleImageProc1->SetThreshold(data->CommandParam.ParamFloat);
                      ModuleImageProc2->SetThreshold(data->CommandParam.ParamFloat);
+                     ModuleImageProc3->SetThreshold(data->CommandParam.ParamFloat);
+                     }
+                     
+                     if(data->Command == 1)
+                     {
+                     qDebug() << "[ IMAGE TRACKERS RESET  ]";
+                     ModuleImageProc1->SetStateIdle();
+                     ModuleImageProc2->SetStateIdle();
+
+                     ModuleImageProc3->SetStateWork();
+                     }
+
+
+                  }
+                  );
+
+Dispatcher->AppendCallback<CommandDevice<2>>( [this](MessageType& message)
+                  {
+                     auto data = DispatcherType::ExtractData<CommandDevice<2>>(&message);
+                     qDebug() << "[ COMMAND DEVICE 2 ]" << data->Command << data->CommandParam.ParamFloat;
+                  }
+                  );
+
+Dispatcher->AppendCallback<CommandDevice<3>>( [this](MessageType& message)
+                  {
+                     auto data = DispatcherType::ExtractData<CommandDevice<2>>(&message);
+                     qDebug() << "[ COMMAND DEVICE 3 ]" << data->Command << data->CommandParam.ParamFloat;
                   }
                   );
 

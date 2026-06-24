@@ -85,10 +85,10 @@ void CameraInterfaceUniversal::slotGetFrame()
   FrameMeasureProcess.PushTick();
 
       
-//                  cv::rotate(inputImage, inputImageRotated,cv::ROTATE_90_COUNTERCLOCKWISE);
-//                     inputImageResized = inputImageRotated(rectCrop); 
+                  cv::rotate(inputImage, inputImageRotated,cv::ROTATE_90_COUNTERCLOCKWISE);
+                     inputImageResized = inputImageRotated(rectCrop); 
 
-               inputImageProcess = inputImage;
+               inputImageProcess = inputImageResized;
   cv::cvtColor(inputImageProcess, inputImageGray,cv::COLOR_BGR2GRAY); inputImageProcess = inputImageGray;
 
   CameraStorageType::putNewFrameToStorage(inputImageProcess); 

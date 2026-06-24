@@ -75,8 +75,6 @@ QPair<float,float> ImageTrackerCentroid::GetCentroid(cv::Mat& Image)
 }
 
 
-void ImageTrackerCentroid::setInput(const QPair<float,float>& Coord) { ModuleImageProcessing::setInput(Coord); };
-
 void ImageTrackerCentroid::SlotSelectObject(std::pair<float,float> PointRelative)
 {
   if(SourceImage == nullptr) return; 
@@ -203,6 +201,7 @@ bool ImageTrackerCentroid::ProcessImage(cv::Mat& Image)
                                          ValuesImage[4] = sum_height;
 
 		if (sum == 0) return false;
+    if (sum > ThresholdExposure) return false;
 
     CoordsObject[0].first  = sum_x / sum; 
     CoordsObject[0].second = sum_y / sum;

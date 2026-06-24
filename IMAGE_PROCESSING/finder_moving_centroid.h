@@ -35,8 +35,9 @@ public:
     cv::Ptr<cv::BackgroundSubtractor> backSubstractor;
 
                                     bool isMoving = false;
-    bool isTrackHold() override { return isMoving; }
+    bool isTrackHold() override { return isMoving && isCoordValid(); }
     bool isLinksHoldTrack();
+    bool isCoordValid();
     bool CheckCentroid(); 
 
     void ProcessImage(cv::Mat& Image);
@@ -72,7 +73,6 @@ public:
 public  slots:
    void SlotResetProcessing() override;
    void SlotStartProcessing() override;
-   void SlotStopProcessing()  override;
 private  slots:
    void SlotProcessImage()    override;
 };

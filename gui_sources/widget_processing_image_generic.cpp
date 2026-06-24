@@ -158,7 +158,7 @@ void WidgetProcessingImage::linkToModule(std::shared_ptr<SourceImageDisplayInter
    ImageSources.push_back(Source);
 
 
-   timerDisplay.start(1000/24);
+   timerDisplay.start(1000/10);
    this->AddMiniLabel();
 }
 

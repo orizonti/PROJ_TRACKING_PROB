@@ -236,7 +236,7 @@ void ModuleImageProcessing::moveToThread(QThread* thread)
 
 void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)
 {
-                                            if(isDisabled()) return;   
+                                            if( BlockInput || isDisabled()) return;   
 
   std::lock_guard<std::mutex> guard(MutexInput);
   CoordsObject[1] = Coord;                  if(isTrackHold() && isModuleMaster()) return;
@@ -251,36 +251,37 @@ void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)
 
 
 
-void ModuleImageProcessing::SlotStartProcessing() 
-{ 
-   qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]"; 
-  SourceImage->skipFrames();
 
-    StateProcessing = StatesModule::Idle; SetBlockOutput(true);
-  if(ModeProcessing == ModesModule::SlavePassive) return;
-  
-  if(!timerProcessImage.isActive()) timerProcessImage.start(); 
-
-}
+void ModuleImageProcessing::resetState() { StateProcessing = StatesModule::Idle; SetBlockOutput(true); }
 
 void ModuleImageProcessing::SlotResetProcessing() 
 { 
     qDebug() << TAG_NAME.c_str() << "[RESET PROCESSING]"; 
-    resetState();
+
+    if(isIdle()) return; 
+    for(auto& Link: Links) if(Link->isModuleSlave()) Link->SetStateIdle();
+
+    SlotStopProcessing(); QThread::msleep(50); SlotStartProcessing(); 
 }
 
-void ModuleImageProcessing::resetState()
-{
-  StateProcessing = StatesModule::Idle; SetBlockOutput(true);
+void ModuleImageProcessing::SlotStartProcessing() 
+{ 
+   qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]"; 
+
+    StateProcessing = StatesModule::Idle; SetBlockInput(false);
+  if(ModeProcessing == ModesModule::SlavePassive) return;
+
+  if(SourceImage) SourceImage->skipFrames();
+  if(!timerProcessImage.isActive()) timerProcessImage.start(); 
+  SetBlockOutput(true); //BLOCK OUTPUT UNTIL TRACK ESTABLISHED FOR ACTIVE MODULES
 }
 
 void ModuleImageProcessing::SlotStopProcessing() 
 { 
     qDebug() << TAG_NAME.c_str() << "[STOP PROCESSING]" << "[DISABLED]"; 
 
-    resetState(); StateProcessing = StatesModule::Disabled; 
-                  if(timerProcessImage.isActive()) timerProcessImage.stop(); 
-
+    resetState(); StateProcessing = StatesModule::Disabled; SetBlockInput(true);
+    if(timerProcessImage.isActive()) timerProcessImage.stop(); 
 }
 
 
@@ -293,6 +294,5 @@ void ModuleImageProcessing::SetStateWork    (){ emit signalStart(); };
 void ModuleImageProcessing::SetStateDisabled(){ emit signalStop (); }; 
 void ModuleImageProcessing::SetStateIdle  ()  { emit signalReset();}
 
-void ModuleImageProcessing::SetBlockOutput  (bool OnOff) { PassCoordClass<float>::PassBlocked = OnOff;  }; 
 
 

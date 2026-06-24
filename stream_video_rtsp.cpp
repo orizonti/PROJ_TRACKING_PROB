@@ -96,8 +96,8 @@ void VideoStreamRTSP::grabFramesProcess()
   while(FLAG_RUN_STREAM)
   {
               frameOutput = ImageSource->getImageToProcess().clone(); 
-          if( frameOutput.empty())  { std::this_thread::sleep_for(std::chrono::milliseconds(1000/25)); continue; }
-   writeFrame(frameOutput);           std::this_thread::sleep_for(std::chrono::milliseconds(1000/25));
+          if( frameOutput.empty())  { std::this_thread::sleep_for(std::chrono::milliseconds(1000/30)); continue; }
+   writeFrame(frameOutput);           std::this_thread::sleep_for(std::chrono::milliseconds(1000/30));
   //cv::imshow("test",frameOutput);
   }
   std::cout << "[ RTSP STREAM ]" << "[ END ]" << std::endl;

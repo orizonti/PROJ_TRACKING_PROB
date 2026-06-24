@@ -7,7 +7,9 @@ void PIDClass::Reset()
 {
 	  this->SummInput = QPair<float,float>(0, 0);
     this->OutputCoord = QPair<float,float>(0, 0);
+    this->LastCoord = QPair<float,float>(0, 0);
     this->CoordInput = QPair<float,float>(0, 0);
+	  this->VelocityInput = QPair<float,float>(0, 0);
 }
 
 void PIDClass::setGainList(std::vector<float> Gains)

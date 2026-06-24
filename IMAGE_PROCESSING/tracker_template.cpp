@@ -5,7 +5,6 @@
 void ImageTrackerTemplate::SlotProcessImage()
 {
   //==================================================================================
-   //if(isIdle()) return;
    if(SourceImage->empty()) return; 
 
                                                 FrameMeasureProcess++; FrameMeasureInput++;
@@ -16,17 +15,17 @@ void ImageTrackerTemplate::SlotProcessImage()
   if(isTrackMiss()) 
   { MutexImageAccessDisplay.lock(); *ImageOutput = *ImageInput; 
     MutexImageAccessDisplay.unlock(); 
-    qDebug() << OutputFilter::Filter(20) << "[TRACK MISS]";
     return; }
 
+  if(isIdle()) return;
                                           std::lock_guard<std::mutex> locker1(MutexImageAccess);
                                           std::lock_guard<std::mutex> locker2(MutexInput); 
   //==================================================================================
   ImageProcessing = *ImageInput; 
   //ProcessInput(); 
 
-	try                                { ProcessInput(); }
-	catch (const cv::Exception& cv_ec) { std::cout << TAG_NAME.c_str() << cv_ec.what() << cv_ec.code;	}
+	try                                { if(isTrackHold()) ProcessInput(); else SlotResetProcessing(); }
+	catch (const cv::Exception& cv_ec) { SlotResetProcessing(); std::cout << TAG_NAME.c_str() << cv_ec.what() << cv_ec.code;	}
 	catch (const std::exception& e)    { std::cout << TAG_NAME.c_str() << "[CAUGTH EXCEPTION]" << e.what();	}
                      ImageInput++; 
                   if(ImageInput == ImagesInput.end()) ImageInput = ImagesInput.begin(); 
@@ -74,8 +73,9 @@ void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative
 
 void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord) 
 {
-                                   if(isDisabled()) return;   
+                                   if(BlockInput || isDisabled()) return;   
                                    if(isTrackHold() && isModuleMaster()) return;
+
   if(SourceImage == nullptr) return; 
      ImageTemp3 = SourceImage->getImageToProcess().clone(); 
 

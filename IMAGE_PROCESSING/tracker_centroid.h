@@ -54,8 +54,6 @@ public:
 
     QPair<float,float> GetCentroid(cv::Mat& Image);
 
-    void setInput(const QPair<float,float>& Coord) override;
-
     bool isIntersects(ImageTrackerCentroid& Tracker);
     bool isIntersects(std::shared_ptr<ImageTrackerCentroid> Tracker);
     bool isIntersects(const QPair<float,float>& Coord);
@@ -85,7 +83,7 @@ public:
     double MinPixel;
     double MaxPixel;
      float ThresholdLevel = 0.5;
-
+     float ThresholdExposure = 255*SizeROI*SizeROI*0.7;
 
 public  slots:
    void SlotProcessImage(const cv::Mat& Image) override;

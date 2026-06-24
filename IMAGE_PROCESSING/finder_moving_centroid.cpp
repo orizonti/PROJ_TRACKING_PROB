@@ -154,6 +154,13 @@ void FinderObjectMoving::ProcessImage(cv::Mat& Image)
     << Trackers[3]->TAG_NAME.c_str() << Trackers[3]->isIdle() << int(TrackEstimations[3]);
 }
 
+bool FinderObjectMoving::isCoordValid()
+{
+  auto NullCoord = SourceImage->getSizeImage()*0.5;
+  auto Diff = NullCoord - CoordsObject[0];
+  return std::hypot(Diff.first, Diff.second) < NullCoord.second*0.7;
+}
+
 void FinderObjectMoving::resetTracker(int number)
 {
    qDebug() << TAG_NAME.c_str() << "[RESET TRACKER]" << number;
@@ -169,7 +176,7 @@ void FinderObjectMoving::SlotProcessImage()
   { 
     for(auto& link: Links) { qDebug() << link->TAG_NAME.c_str() << "[ HOLD ]" << link->isTrackHold(); };                                     
     qDebug() << Qt::endl << TAG_NAME.c_str() << "[LINKED HOLD]";
-    SlotStopProcessing(); 
+    SlotStopProcessing(); return;
   } 
   std::lock_guard<std::mutex> locker(MutexImageAccess);
 
@@ -194,7 +201,12 @@ void FinderObjectMoving::SlotProcessImage()
 
 void FinderObjectMoving::SlotStartProcessing() 
 { 
-   qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]"; 
+  qDebug() << Qt::endl;
+  qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]"; 
+
+  for(auto& Tracker: Links) Tracker->SetBlockInput(true);
+  QTimer::singleShot(300,[this]() { for(auto& Tracker: Links) Tracker->SetBlockInput(false); });
+  
   for(auto& Tracker: Links) Tracker->SetStateIdle();
 
     StateProcessing = StatesModule::Idle; SetBlockOutput(true);
@@ -208,20 +220,12 @@ void FinderObjectMoving::SlotStartProcessing()
 
 void FinderObjectMoving::SlotResetProcessing() 
 { 
+  qDebug() << Qt::endl;
   qDebug() << TAG_NAME.c_str() << "[RESET PROCESSING]";
-  resetState();
 
-  SlotStartProcessing();
+  if(isIdle()) return; resetState(); SlotStartProcessing();
 }
 
-void FinderObjectMoving::SlotStopProcessing() 
-{
-  qDebug() << TAG_NAME.c_str() << "[STOP PROCESSING]" << "[DISABLED]";
-  resetState(); 
-
-  if(timerProcessImage.isActive()) timerProcessImage.stop(); 
-  StateProcessing = StatesModule::Disabled; 
-}
 
 void FinderObjectMoving::resetState()
 {

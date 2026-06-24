@@ -27,22 +27,23 @@ TrackerFirst::~TrackerFirst() { tracker.release(); }
 void TrackerFirst::resetRectTrack(const cv::Mat& image, cv::Rect rectAim)
 {
 
-   //qDebug() << TAG_NAME.toStdString().c_str() << "[RESET INIT]" << "[IMAGE]" << image.cols << image.rows 
-   //                                                             << "[RECT ]" << rectAim.x << rectAim.y << rectAim.width << rectAim.height;
-   qDebug() << TAG_NAME.toStdString().c_str() << "[SET RECT TRACK]";
-                if(image.empty()) {  errorEmptyImage(false); return;}
-   if(!IsROIValid(rectAim,image)) { errorRectInvalid(false); return;}
-   reset();
+//   qDebug() << TAG_NAME.toStdString().c_str() << "[RESET INIT]" << "[IMAGE]" << image.cols << image.rows 
+//                                              << "[RECT ]" << rectAim.x 
+//                                                           << rectAim.y << rectAim.width 
+//                                                                        << rectAim.height;
 
-   rect_template = rectAim;
+                if(image.empty()) {  errorEmptyImage(true); return;}
+   if(!IsROIValid(rectAim,image)) { errorRectInvalid(true); return;}
 
-   tracker->init(image, rect_template);
+                                 rect_template = rectAim;
+   reset(); tracker->init(image, rect_template);
    State = StatesModule::WorkTrack;              
+
+   qDebug() << TAG_NAME.toStdString().c_str() << "[SET RECT TRACK]";
 }
 
 void TrackerFirst::reset() 
 {
-   qDebug() << TAG_NAME.toStdString().c_str() << "[RESET STATE]";
    if(State == StatesModule::WorkTrack)
    {
    tracker.release();
