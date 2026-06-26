@@ -8,71 +8,72 @@
 #include <thread>
 #include <atomic>
 #include <chrono>
+#include <interface_pass_coord.h>
 
-using MessageAimingMonitoring = MessageGenericExt<CommandAiming<0>,MESSAGE_HEADER_GENERIC>;
-template<typename T_CONNECTION>
-class ModuleAimingMonitoring : public DeviceGenericInterface<T_CONNECTION, MessageAimingMonitoring,MessageAimingMonitoring>
+template<int NUM>
+using MessageCoordMonitoring = MessageGenericExt<CommandMonitoring<NUM>,MESSAGE_HEADER_GENERIC>;
+
+template<typename T_CONNECTION, int NUM>
+class ModuleCoordMonitoring : public DeviceGenericInterface<T_CONNECTION, MessageCoordMonitoring<NUM>,
+                                                                          MessageCoordMonitoring<NUM>>,
+                              public PassCoordClass<float>
 {
 public:
-    using DEVICE_INTERFACE = DeviceGenericInterface<T_CONNECTION, MessageAimingMonitoring, MessageAimingMonitoring>; 
-  explicit ModuleAimingMonitoring(std::shared_ptr<T_CONNECTION> Connection): DEVICE_INTERFACE(Connection, "[AIMING_MONITOR]")
+    using DEVICE_INTERFACE = DeviceGenericInterface<T_CONNECTION, MessageCoordMonitoring<NUM>, MessageCoordMonitoring<NUM>>; 
+
+  explicit ModuleCoordMonitoring(std::shared_ptr<T_CONNECTION> Connection, int NumberModule): 
+    DEVICE_INTERFACE(Connection, QString("[COORD_MONITOR_%1]").arg(NumberModule))
 	{
 
+  StateMonitoring.Number = NumberModule;
 	}
-	~ModuleAimingMonitoring() { FLAG_END = true; };
+	~ModuleCoordMonitoring() { FLAG_END = true; };
+
+	QString TAG_NAME{"[ AIMING_MONITOR ]"};
   std::jthread* thread_watch = nullptr;
 
   std::atomic_bool FLAG_END = false;
   std::atomic_bool FLAG_WORK = false;
+  std::atomic_bool FLAG_INIT_DONE = false;
+  std::atomic_int8_t frequency = 24;
 
-  std::shared_ptr<ModuleImageProcessing> ImageProcessor = nullptr;
-  std::shared_ptr<AimingClass> AimingNode = nullptr;
+  std::shared_ptr<PassCoordClass<float>> ModuleControl = nullptr;
 
-  void linkToModule(std::shared_ptr<AimingClass> Node) { AimingNode = Node; init(); }
-  void linkToModule(std::shared_ptr<ModuleImageProcessing> Node) { ImageProcessor = Node; init(); }
+  void linkToModule(std::shared_ptr<PassCoordClass<float>> Module) { ModuleControl = Module; }
 
 	void setParam (uint16_t CommandID, float    CommandParam) override { }
 
 
-  void startWork(bool OnOff) { FLAG_WORK = OnOff; qDebug() << TAG_NAME.toStdString().c_str() << "[ START WORK ]"; }  
-  CommandAiming<0> StateAiming;
+  void setFrequency(int8_t value) { frequency = value; }
+  void startWork(bool OnOff) 
+  { 
+    qDebug() << TAG_NAME.toStdString().c_str() << "[ START WORK ]"; 
+    FLAG_WORK = OnOff; if(!FLAG_INIT_DONE) init();
+  }  
+
+  CommandMonitoring<NUM> StateMonitoring;
+  CommandMonitoring<NUM> StateRemote;
+
+	void setInput(const QPair<float, float>& Coord) override { PassCoordClass::setInput(Coord); StateRemote.Command = Coord; };
 
   void init()
   {
-    if(AimingNode) 
-    {
-      thread_watch = new std::jthread([this] () 
-          {
-              while(FLAG_END)
-              {
-              if(FLAG_WORK) { StateAiming = AimingNode->GetAimingError(); this->sendCommand(StateAiming); }
+    qDebug() << TAG_NAME.toStdString().c_str() << "[ INIT ] [ FREQUENCY ]" << frequency; 
+    thread_watch = new std::jthread([this] () 
+        {
+            while(!FLAG_END)
+            {
+            StateMonitoring.Command = ModuleControl->getOutput(); 
 
-              std::this_thread::sleep_for(std::chrono::milliseconds(1000/24));
-              }
-          });
-    }
+            this->sendCommand(StateMonitoring);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000/frequency));
+            } 
+        });
 
-    if(ImageProcessor) 
-    {
-      thread_watch = new std::jthread([this] () 
-          {
-              while(!FLAG_END)
-              {
-              if(FLAG_WORK){ StateAiming = ImageProcessor->getPoints()[0]; this->sendCommand(StateAiming); } ;
-              if(FLAG_WORK)
-              { 
-              StateAiming = ImageProcessor->getPoints()[0];
-              } ;
-
-              std::this_thread::sleep_for(std::chrono::milliseconds(1000/24));
-              }
-          });
-
-    }
+    FLAG_INIT_DONE = true;
     thread_watch->detach();
   }
 
-	QString TAG_NAME{"[ AIMING_MONITOR ]"};
 };
 //=========================================================
 

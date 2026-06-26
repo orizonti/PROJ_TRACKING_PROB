@@ -34,14 +34,14 @@
 void OpenCL_Init();
 
 
-template<> constinit const int TypeRegister<CommandSetPosRotary>      ::TYPE_ID{0 };
-template<> constinit const int TypeRegister<CommandSetPosScanator>    ::TYPE_ID{1 };
-template<> constinit const int TypeRegister<RequestPosRotary  >       ::TYPE_ID{2 };
-template<> constinit const int TypeRegister<RequestPosScanator>       ::TYPE_ID{3 };
-template<> constinit const int TypeRegister<CommandAiming1>           ::TYPE_ID{4 };
-template<> constinit const int TypeRegister<CommandAiming2>           ::TYPE_ID{5 };
-template<> constinit const int TypeRegister<RequestAiming >           ::TYPE_ID{6 };
-template<> constinit const int TypeRegister<CommandCheckConnection   >::TYPE_ID{7 };
+template<> constinit const int TypeRegister<CommandSetPosRotary    >::TYPE_ID{0 };
+template<> constinit const int TypeRegister<RequestPosRotary       >::TYPE_ID{1 };
+template<> constinit const int TypeRegister<CommandAiming1         >::TYPE_ID{2 };
+template<> constinit const int TypeRegister<CommandAiming2         >::TYPE_ID{3 };
+template<> constinit const int TypeRegister<RequestAiming          >::TYPE_ID{4 };
+template<> constinit const int TypeRegister<CommandCheckConnection >::TYPE_ID{5 };
+template<> constinit const int TypeRegister<CommandMonitoring<0>   >::TYPE_ID{6 };
+template<> constinit const int TypeRegister<CommandMonitoring<1>   >::TYPE_ID{7 };
 
 template<> constinit const int TypeRegister<CommandSetTwoPair<0>>::TYPE_ID{8 };
 
@@ -69,9 +69,7 @@ template<> class TypeRegisterSizes<sizeof(MESSAGE_HEADER_GENERIC)>
       {
           sizeof(CommandDevice<0>         ),
           sizeof(CommandSetPosRotary      ),
-          sizeof(CommandSetPosScanator    ),
           sizeof(RequestPosRotary         ),
-          sizeof(RequestPosScanator       ),
           sizeof(CommandAiming1           ),
           sizeof(CommandAiming2           ),
           sizeof(RequestAiming            ),
@@ -107,11 +105,11 @@ int main(int argc, char* argv[])
   qDebug() << "===========================================================";
 
   TypeRegister<CommandSetPosRotary  >    ::registerType("SET_POS_ROTARY"); 
-  TypeRegister<CommandSetPosScanator>    ::registerType("SET_POS_SCANATOR");
   TypeRegister<RequestPosRotary  >       ::registerType("REQUEST_POS_SCANATOR");
-  TypeRegister<RequestPosScanator>       ::registerType("REQUEST_POS_SCANATOR");
   TypeRegister<CommandAiming1>           ::registerType("COMMAND_AIMING1");
   TypeRegister<CommandAiming2>           ::registerType("COMMAND_AIMING2");
+  TypeRegister<CommandMonitoring<0>>     ::registerType("COMMAND_MONITORING_0");
+  TypeRegister<CommandMonitoring<1>>     ::registerType("COMMAND_MONITORING_1");
   TypeRegister<RequestAiming >           ::registerType("REQUEST_AIMING");
   TypeRegister<CommandDeviceLaserPower  >::registerType("COMMAND_LASER_POWER");
   TypeRegister<CommandDeviceLaserPointer>::registerType("COMMAND_LASER_POINTER");
@@ -138,14 +136,17 @@ int main(int argc, char* argv[])
   auto WindowProc2Control  = new WidgetDeviceControl("[ЦЕНТРОИД]");
   auto WindowProc3Control  = new WidgetDeviceControl("[ДЕТЕКТОР]");
   auto WindowAimingControl = new WidgetDeviceControl("[КОНТУР  ]");
+  auto WindowCalibrationControl = new WidgetDeviceControl("[ПРИВЯЗКА]");
 
   WindowProc1Control->enableScheme(0,1,0,1,0);  WindowProc1Control->setScheme(0,2,0);
   WindowProc2Control->enableScheme(0,1,0,1,0);  WindowProc2Control->setScheme(0,2,0);
   WindowProc3Control->enableScheme(0,1,0,1,0);  WindowProc3Control->setScheme(0,2,0);
+  WindowCalibrationControl->enableScheme(0,0,0,1,0);  WindowCalibrationControl->setScheme(0,2,0);
 
   WindowProc1Control->setButtonsMode({true,false});  
   WindowProc2Control->setButtonsMode({true,false}); 
   WindowProc3Control->setButtonsMode({true,false});
+  WindowCalibrationControl->setButtonsMode({true,false});
 
   WindowAimingControl->enableScheme(1,0,0,1,0); WindowAimingControl->setScheme(0,2,0);
 
@@ -157,6 +158,7 @@ int main(int argc, char* argv[])
   WindowProc2Control->setButtonsName({"ПУСК", "СБРОС"});
   WindowProc3Control->setButtonsName({"ПУСК", "СБРОС"});
   WindowAimingControl->setButtonsName({"ПУСК", "СБРОС"});
+  WindowCalibrationControl->setButtonsName({"ПУСК", "СБРОС"});
 
   WidgetTableGroup WindowTableGroup;
   WindowTableGroup.AddWidget(WindowImageProcessingDisplay);
@@ -164,6 +166,7 @@ int main(int argc, char* argv[])
   WindowTableGroup.AddWidget(WindowProc2Control);
   WindowTableGroup.AddWidget(WindowProc3Control);
   WindowTableGroup.AddWidget(WindowAimingControl);
+  WindowTableGroup.AddWidget(WindowCalibrationControl);
 
   WindowTableGroup.setMaximumSize(720*1.2,540*1.2 + 300);
   WindowTableGroup.setMinimumSize(640*0.7,480*0.6 + 300);
@@ -174,19 +177,21 @@ int main(int argc, char* argv[])
                            ProcessController->setParent(&WindowTableGroup);
 
 
-                           ProcessController->slotSetProcessAiming(true);
+                           //ProcessController->slotSetProcessAiming(true);
+                           ProcessController->slotSetProcessCalibration(true);
                            //ProcessController->slotSetProcessCamera(true);
 
   WindowProc1Control->linkToDevice(ProcessControllerClass::ModuleImageProc1);
   WindowProc2Control->linkToDevice(ProcessControllerClass::ModuleImageProc2);
   WindowProc3Control->linkToDevice(ProcessControllerClass::ModuleImageProc3);
+  WindowCalibrationControl->linkToDevice(ProcessControllerClass::ModuleDataCollector);
 
   WindowAimingControl->linkToDevice(ProcessControllerClass::ModuleAiming1 );
 
   for(auto module: ProcessController->ModulesActive)
   WindowImageProcessingDisplay->linkToModule(module);    
   
-  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc3);
+  WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc3);
   //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc2);
   //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::DeviceCamera);
 

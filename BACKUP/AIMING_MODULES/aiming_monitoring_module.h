@@ -11,15 +11,15 @@
 
 using MessageAimingMonitoring = MessageGenericExt<CommandAiming<0>,MESSAGE_HEADER_GENERIC>;
 template<typename T_CONNECTION>
-class ModuleAimingMonitoring : public DeviceGenericInterface<T_CONNECTION, MessageAimingMonitoring,MessageAimingMonitoring>
+class ModuleCoordMonitoring : public DeviceGenericInterface<T_CONNECTION, MessageAimingMonitoring,MessageAimingMonitoring>
 {
 public:
     using DEVICE_INTERFACE = DeviceGenericInterface<T_CONNECTION, MessageAimingMonitoring, MessageAimingMonitoring>; 
-  explicit ModuleAimingMonitoring(std::shared_ptr<T_CONNECTION> Connection): DEVICE_INTERFACE(Connection, "[AIMING_MONITOR]")
+  explicit ModuleCoordMonitoring(std::shared_ptr<T_CONNECTION> Connection): DEVICE_INTERFACE(Connection, "[AIMING_MONITOR]")
 	{
 
 	}
-	~ModuleAimingMonitoring() { FLAG_END = true; };
+	~ModuleCoordMonitoring() { FLAG_END = true; };
   std::jthread* thread_watch = nullptr;
 
   std::atomic_bool FLAG_END = false;

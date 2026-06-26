@@ -75,7 +75,7 @@ using BufferType2     = RingBufferGeneric<MESSAGE_HEADER_ROTARY , MessageType2::
 using DispatcherType2 = MessageDispatcher<MESSAGE_HEADER_ROTARY , BufferType2>;
 
 //=================================================================================================
-using TypeAimingMonitoring = ModuleAimingMonitoring<UDPConnectionEngine>;
+using TypeAimingMonitoring = ModuleCoordMonitoring<UDPConnectionEngine>;
 
 
 class VideoStreamRTSP;

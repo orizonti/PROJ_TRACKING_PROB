@@ -41,7 +41,8 @@ AimingClass::AimingClass()
 
          PortSetAiming->linkAdapter(this,&AimingClass::SetAimingPosition,   &AimingClass::GetAimPosition);
         PortMoveAiming->linkAdapter(this,&AimingClass::MoveAimingCorrection,&AimingClass::GetAimPosition);
-       PortCalibration->linkAdapter(this,&AimingClass::SetAimingCorrection, &AimingClass::GetBeamPosition);
+       PortCalibration->linkAdapter(this,&AimingClass::SetAimingPositionAbs,   &AimingClass::GetBeamPosition);
+
         PortCorrection->linkAdapter(this,&AimingClass::SetAimingCorrection, &AimingClass::GetAimingError);
   PortCorrectionOutput->linkAdapter(this,&AimingClass::SetOutputCorrection, &AimingClass::GetAimingError);
 
@@ -57,26 +58,30 @@ AimingClass::AimingClass()
   QObject::connect(this, SIGNAL(signalStateActive()), this, SLOT(slotStartProcessing()) , Qt::QueuedConnection); 
   QObject::connect(this, SIGNAL(signalReset())      , this, SLOT(slotReset())           , Qt::QueuedConnection);
 
-  if(TypeAimingSchemeUsed == AIMING_SCHEME_1) qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME 1]";
-  if(TypeAimingSchemeUsed == AIMING_SCHEME_2) qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME 2]";
-  if(TypeAimingSchemeUsed == AIMING_SCHEME_3) qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME 3]";
-  
-  //QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop2()));
-
-  if(TypeAimingSchemeUsed == AIMING_SCHEME_1) 
-  QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop1()));
-
-  if(TypeAimingSchemeUsed == AIMING_SCHEME_2) 
-  QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop2()));
-
-  if(TypeAimingSchemeUsed == AIMING_SCHEME_3) 
-  QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop3()));
-
-
+  setProcessScheme(TypeAimingSchemeUsed);
 
   qDebug() << TAG_NAME.c_str() << "[PERIOD INPUT  ]" << periodProcessInput; 
   qDebug() << TAG_NAME.c_str() << "[PERIOD PROCESS]" << periodProcess; 
   qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME ]" << TypeAimingSchemeUsed; 
+}
+
+void AimingClass::setProcessScheme(int Scheme)
+{
+  timerProcessAiming.disconnect(nullptr,nullptr,nullptr);
+
+  qDebug() << TAG_NAME.c_str() << "[SET SCHEME]";
+  switch(Scheme)
+  {
+    case AIMING_SCHEME_1: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop1()));
+                          break;
+    case AIMING_SCHEME_2: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop2()));
+                          break;
+    case AIMING_SCHEME_3: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop3()));
+                          break;
+    case AIMING_SCHEME_CALIBRATION: 
+    QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoopForCalibration())); break;
+  }
+
 }
 
 
@@ -95,13 +100,15 @@ void AimingClass::setAimingRegim(TypeEnumAiming Aiming)
 }
 
 const QPair<float,float>& AimingClass::GetAimPosition()  { return CoordAim; }
-const QPair<float,float>& AimingClass::GetBeamPosition() { return CoordAimingError; }
+const QPair<float,float>& AimingClass::GetBeamPosition() { return CoordInput; }
 const QPair<float,float>& AimingClass::GetAimingError()  
 { 
   CoordInput >> Substract;
    CoordAim >> Substract >> CoordAimingError;
                      return CoordAimingError; 
 }
+
+float AimingClass::GetAimingErrorAbs() { return std::hypot(CoordAimingError.first, CoordAimingError.second); }
 
 void AimingClass::SetRangeCoords(const QPair<float, float>& Range)
 {
@@ -114,6 +121,11 @@ void AimingClass::SetAimingPosition(const QPair<float,float>& Coord)
   qDebug() << TAG_NAME.c_str() << "[ COORD AIM ]" << CoordAim.first << CoordAim.second;
 }
 
+void AimingClass::SetAimingPositionAbs(const QPair<float,float>& Coord)       
+{ 
+  CoordAim = QPair<float,float>(Coord.first, Coord.second); 
+}
+
 void AimingClass::SetAimingCorrection(const QPair<float,float>& Coord)     { CoordAimCorrection    = Coord; }
 void AimingClass::SetOutputCorrection(const QPair<float,float>& Coord)     { CoordOutputCorrection = Coord; };
 
@@ -122,19 +134,12 @@ void AimingClass::MoveAimingCorrection(const QPair<float,float>& Velocity) { Vel
 
 void AimingClass::PrintpassCoords(QPair<float,float> Coord)
 {
-//    qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "INPUT" << Coord.first << Coord.second 
-//                              << "AIM" << CoordAim.first << CoordAim.second 
-//                              << "ERROR" << CoordAimingError.first << CoordAimingError.second
-//                              << "OUTPUT" << VectorOutput.first << VectorOutput.second
-//                              << "TYPE: " << (int)TypeEnumAiming::AimingLoop;
-
     FrameMeasureInput++;
-    qDebug() << OutputFilter::Filter(200) << TAG_NAME.c_str() 
+    qDebug() << OutputFilter::Filter(600)   << TAG_NAME.c_str() 
+                              << "POS "     << CoordInput.first       << CoordInput.second 
                               << "ERROR "   << CoordAimingError.first << CoordAimingError.second 
                               << "OUTPUT"   << VectorOutput.first     << VectorOutput.second
-                              << "PERIOD: " << FrameMeasureInput.getMilliseconds()
-                              << "GAIN: "   << GainList[3];
-                              //<< "PROLONG"  << VectorOutputProlong.first   << VectorOutputProlong.second
+                              << "PERIOD: " << FrameMeasureInput.getMilliseconds();
 }
 
 void AimingClass::BlockOutput(bool channelx, bool channely)
@@ -187,10 +192,10 @@ void AimingClass::slotProcessLoop1()
 void AimingClass::slotProcessLoop2()
 {
    //LOOP FOR SLOW CONTOUR
-   qDebug() << OutputFilter::Filter(100) << "[ AIMING PROCESS ]" << "[GAINS]"  
-    << ModulePID.GainList[0]  
-    << ModulePID.GainList[2]  
-    << ModulePID.GainList[3];
+   //qDebug() << OutputFilter::Filter(100) << "[ AIMING PROCESS ]" << "[GAINS]"  
+   // << ModulePID.GainList[0]  
+   // << ModulePID.GainList[2]  
+   // << ModulePID.GainList[3];
 
    mutexInput.lock();         isInputAvailable=false;
    if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
@@ -204,12 +209,13 @@ void AimingClass::slotProcessLoop2()
                                                             >> AxisInversion(2) 
                                                             >> FlipCoord >> VectorOutput; 
     
-    PrintpassCoords(CoordInput); 
-    BlockOutput(false,false);
+    //PrintpassCoords(CoordInput); 
+    //BlockOutput(false,false);
     PassCoordClass::passCoord();
    }
 
     CoordAimingError >> Gain(0.1) >> ModulePID >> IntegratorInput(60,20) >> AxisInversion(2) >> FlipCoord >> VectorOutput; 
+
     PassCoordClass::passCoord();
 }
 
@@ -227,6 +233,7 @@ void AimingClass::slotProcessLoop3()
 
                              VectorOutput.second *= GainList[2];
                              VectorOutput = VectorOutput + CoordOutputCorrection; 
+    PassCoordClass::passCoord();
 }
 
 void AimingClass::slotProcessLoop4() 
@@ -235,20 +242,13 @@ void AimingClass::slotProcessLoop4()
 
    CoordInput >> Substract;
      CoordAim >> Substract >> CoordAimingError >> PassFilter >> ModulePID >> IntegratorInput >> Saturation >> VectorOutput;
+     PassCoordClass::passCoord();
 }
 
 
 void AimingClass::slotProcessLoopForCalibration()
 {
-   if (this->StateBlock != StateBlockAtWork) return; 
-
-             CoordAim >> Substract;
-   CoordAimCorrection >> Substract >> Substract;
-                        CoordInput >> Substract >> CoordAimingError >> 
-                                                    IntegratorInput >> 
-                                                        Gain(10000) >> 
-                                                   AxisInversion(0) >> VectorOutput ; //BlockOutput(false,true);
-
+   slotProcessLoop2();
 }
 
 

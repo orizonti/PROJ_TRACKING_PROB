@@ -143,6 +143,7 @@ public:
 	QPair<float, float> PositionTarget         {0,0};
 	QPair<float, float> PositionTargetDevice   {0,0};
 	QPair<float, float> PositionRelativeAnchor {0,0};
+	QPair<float, float> PositionTargetShifted  {0,0};
 
   //================================================
 	QPair<float, float> PositionDevice{0,0};
@@ -190,7 +191,7 @@ public:
     };
   //===============================================================================================
 
-	const QPair<float,float>& getPos()            { return PositionTarget;} //       POS SET TO DEVICE
+	const QPair<float,float>& getPos() override   { PositionTargetShifted = PositionTarget + 360; return PositionTargetShifted;} //       POS SET TO DEVICE
 	const QPair<float,float>& getPosDevice()      { return PositionDevice;} //ACTUAL POS FROM DEVICE
 	const QPair<float,float>& getVelocity()       { return VelocityDevice;};
 

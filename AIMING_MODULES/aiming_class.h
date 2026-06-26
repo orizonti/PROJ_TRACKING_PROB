@@ -130,6 +130,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
           StatisticValue<float> StatValue{100};
 
   NodeCoordDifference<float> Substract;
+  NodeCoordDifference<float> Substract2;
          NodeCoordSum<float> Sum;
         NodeCoordGain<float> Gain{10};
   NodeCoordSaturation<float> Saturation{30000};
@@ -141,6 +142,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   const QPair<float, float>& GetAimPosition();  //AIM POSITION IS SET MANUAL OR FROM CAMERA 
   const QPair<float, float>& GetBeamPosition(); //BEAM POSITION IS SET FROM CAMERA 
   const QPair<float, float>& GetAimingError(); 
+
+  float GetAimingErrorAbs(); 
   
   std::mutex mutexInput;
   bool isInputAvailable=false;
@@ -174,7 +177,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 
   void moveToThread(QThread* thread);
   //========================================================
-  void SetAimingPosition  (const QPair<float, float>& Coord);
+  void SetAimingPosition   (const QPair<float, float>& Coord);
+  void SetAimingPositionAbs(const QPair<float, float>& Coord);
+
   void SetRangeCoords  (const QPair<float, float>& Range);
 
   void SetAimingCorrection(const QPair<float, float>& Coord);
@@ -183,6 +188,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 
   void setAimingRegim(TypeEnumAiming Aiming);
   //========================================================
+  void setProcessScheme(int Scheme);
   
   
   bool isAimingFault();

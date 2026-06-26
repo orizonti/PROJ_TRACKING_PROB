@@ -43,14 +43,13 @@ using TypeCamera = CameraInterfaceUniversal;
 #endif
 
 //=================================================================================================
-   using CommandPlatform = MessageGenericExt<ControlTX, MESSAGE_HEADER_ROTARY>;
-       using CommandScanator = CommandSetPosScanator;
+using CommandPlatform = MessageGenericExt<ControlTX, MESSAGE_HEADER_ROTARY>;
 
 using TypeRotaryPlatform     = DeviceRotaryControl<UDPConnectionEngine    , CommandPlatform, ControlRX>;
 using TypeRotaryPlatform2    = DeviceRotaryControl<CANOpenConnectionEngine, CommandSetPosRotary, RequestPosRotary>;
 using TypeRotaryMirrorRemote = DeviceRotaryControl<EmptyConnectionEngine  , CommandSetPosRotary, RequestPosRotary>;
 
-using TypeRotaryScanator = DeviceRotaryControl<CANConnectionEngine  , CommandScanator, RequestPosScanator>;
+using TypeRotaryScanator = DeviceRotaryControl<CANConnectionEngine  , CommandSetPosRotary, CommandSetPosRotary>;
 
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_PLATFORM)
 using TypeDeviceRotary    = TypeRotaryPlatform;
@@ -78,7 +77,7 @@ using BufferType2     = RingBufferGeneric<MESSAGE_HEADER_ROTARY , MessageType2::
 using DispatcherType2 = MessageDispatcher<MESSAGE_HEADER_ROTARY , BufferType2>;
 
 //=================================================================================================
-using TypeAimingMonitoring = ModuleAimingMonitoring<UDPConnectionEngine>;
+using TypeAimingMonitoring = ModuleCoordMonitoring<UDPConnectionEngine,0>;
 
 
 class VideoStreamRTSP;
@@ -173,7 +172,8 @@ void slotSetProcessCamera(bool OnOff);
 void slotSetProcessAiming(bool OnOff);
 void slotSetProcessAiming2(bool OnOff);
 void slotStartProcessRTSP(bool OnOff);
-void slotStartProcessCalibration(bool OnOff);
+
+void slotSetProcessCalibration(bool OnOff);
 
 
 signals:
