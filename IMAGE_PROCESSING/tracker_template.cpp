@@ -1,70 +1,63 @@
 #include "tracker_template.h"
+#include "module_image_processing.h"
 #include <qnamespace.h>
 #include <QThread>
 
-void ImageTrackerTemplate::SlotProcessImage()
+void ImageTrackerTemplate::slotProcessImage()
 {
   //==================================================================================
-   if(SourceImage->empty()) return; 
-
-                                                FrameMeasureProcess++; FrameMeasureInput++;
-
-                               if(SourceImage->getAvailableFrames() > 2) skipFrames();
-                    *ImageInput = SourceImage->getImageToProcess().clone(); if((*ImageInput).empty()) return;  
-
-  if(isTrackMiss()) 
-  { MutexImageAccessDisplay.lock(); *ImageOutput = *ImageInput; 
-    MutexImageAccessDisplay.unlock(); 
-    return; }
-
-  if(isIdle()) return;
-                                          std::lock_guard<std::mutex> locker1(MutexImageAccess);
-                                          std::lock_guard<std::mutex> locker2(MutexInput); 
   //==================================================================================
-  ImageProcessing = *ImageInput; 
-  //ProcessInput(); 
+   //if(SourceImage->empty()) qDebug() << "[STORAGE]" << SourceImage->getNumber() << "[EMPTY]";                            
 
+                                                               std::lock_guard<std::mutex> locker1(MutexInput);
+   if(SourceImage->empty()) return;                            FrameMeasureProcess++; FrameMeasureInput++;
+
+
+                    BufferInput.push_copy(SourceImage->getImageToProcess()); 
+  ImageProcessing = BufferInput.front(); if(ImageProcessing.empty())  return;   
+
+  if(isTrackMiss()) { BufferOutput.push(ImageProcessing); isOutputAvailable = true; }
+
+  //====================================================================
+  if(isTrackHold()) PassCoordClass<float>::passCoord(); FrameMeasureProcess++;
+  if(isIdle()     ) return;
+  //==================================================================================
+  //ProcessInput(); 
 	try                                { if(isTrackHold()) ProcessInput(); else SlotResetProcessing(); }
 	catch (const cv::Exception& cv_ec) { SlotResetProcessing(); std::cout << TAG_NAME.c_str() << cv_ec.what() << cv_ec.code;	}
-	catch (const std::exception& e)    { std::cout << TAG_NAME.c_str() << "[CAUGTH EXCEPTION]" << e.what();	}
-                     ImageInput++; 
-                  if(ImageInput == ImagesInput.end()) ImageInput = ImagesInput.begin(); 
 
-  if( NodeTracker.isTrackHold()) PassCoordClass<float>::passCoord(); else StateProcessing=StatesModule::Idle;
+  if( NodeTracker.isTrackHold()) PassCoordClass<float>::passCoord(); else SlotResetProcessing();
   //==================================================================================
-                                                 FrameMeasureProcess++;
+                                                                FrameMeasureProcess++;
+  //qDebug() << OutputFilter::Filter(20) 
+  //         << TAG_NAME.c_str() 
+  //         << "[ PERIOD INPUT   ]" << FrameMeasureInput.getMilliseconds()
+  //         << "[ PERIOD PROCESS ]" << FrameMeasureProcess.getMilliseconds()
+  //         << "[ TRACK MISS     ]" << isTrackMiss() << SourceImage->empty();
   
-  MutexImageAccessDisplay.lock(); *ImageOutput = ImageProcessing; MutexImageAccessDisplay.unlock();
+  BufferOutput.push(ImageProcessing); isOutputAvailable = true;
 }
 
 
 void ImageTrackerTemplate::ProcessInput()
 {
                     NodeTracker.trackObject(ImageProcessing); 
-  CoordsObject[0] = NodeTracker.GetObjectPos();
+  CoordsObject[COORD_STABLE] = NodeTracker.GetObjectPos();
    RectsObject[0] = NodeTracker.GetObjectRect(); 
 }
 
 void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative)
 {
-  if(SourceImage == nullptr) return; 
+  if(SourceImage == nullptr) return; std::lock_guard<std::mutex> guard(MutexInput);
 
                               auto Size = SourceImage->getSizeImage();
-  CoordsObject[1] = std::make_pair(Size.first*PointRelative.first, Size.second*PointRelative.second);
+  CoordsObject[COORD_AUXIL] = std::make_pair(Size.first*PointRelative.first, Size.second*PointRelative.second);
 
-  if(ImageInput->empty())
-  {
-     *ImageInput = SourceImage->getImageToProcess().clone(); 
-   if(ImageInput->empty()) return;   
-  }
-
-  std::lock_guard<std::mutex> guard(MutexInput);
-
-  RectsObject[0] = cv::Rect(CoordsObject[1].first  - SizeROI/2, 
-                            CoordsObject[1].second - SizeROI/2 , SizeROI, SizeROI);
+  RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
+                            CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
                        CheckCorrectROI(RectsObject[0]);
-  NodeTracker.setRectTrack(*ImageInput,RectsObject[0]);
+  NodeTracker.setRectTrack(ImageProcessing,RectsObject[0]);
 
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
   qDebug() << TAG_NAME << "[ SELECT OBJECT ]" << CoordsObject[0].first << CoordsObject[0].second;
@@ -73,24 +66,32 @@ void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative
 
 void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord) 
 {
+  //return;
+                                  
+                                   if(SourceImage == nullptr) return; 
                                    if(BlockInput || isDisabled()) return;   
                                    if(isTrackHold() && isModuleMaster()) return;
 
-  if(SourceImage == nullptr) return; 
-     ImageTemp3 = SourceImage->getImageToProcess().clone(); 
+
+
+  if(ImageProcessing.empty() ) 
+     ImageProcessing = SourceImage->getImageToProcess().clone(); 
 
   std::lock_guard<std::mutex> guard(MutexInput);
-  CoordsObject[1] = Coord;                  
+
+  CoordsObject[COORD_AUXIL] = Coord;                  
 
   RectsObject[0] = cv::Rect(Coord.first  - SizeROI/2, 
                             Coord.second - SizeROI/2 , SizeROI, SizeROI);
 
                       CheckCorrectROI(RectsObject[0]);
-  NodeTracker.setRectTrack(ImageTemp3,RectsObject[0]);
+  NodeTracker.setRectTrack(ImageProcessing,RectsObject[0]);
 
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
 
   qDebug() << TAG_NAME << "[ INPUT COORD ]" << Coord.first << Coord.second << "[ ACTIVATE TRACK ]" << SizeROI;
+
+  this->SetBlockInput(true,1000); //PREVENT FREQUENT INPUT 
 };
 
 void ImageTrackerTemplate::resetState() 

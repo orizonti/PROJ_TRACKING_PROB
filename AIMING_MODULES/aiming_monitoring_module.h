@@ -2,7 +2,7 @@
 #define AIMING_MONITORING
 #include "device_generic_interface.h"
 #include "message_command_structures.h"
-#include "image_processing_node.h"
+#include "module_image_processing.h"
 #include "aiming_class.h"
 #include <QTimer>
 #include <thread>
@@ -35,7 +35,7 @@ public:
   std::atomic_bool FLAG_END = false;
   std::atomic_bool FLAG_WORK = false;
   std::atomic_bool FLAG_INIT_DONE = false;
-  std::atomic_int8_t frequency = 24;
+  std::atomic_int8_t frequency = 50;
 
   std::shared_ptr<PassCoordClass<float>> ModuleControl = nullptr;
 

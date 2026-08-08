@@ -15,15 +15,18 @@ class DeviceGenericHandleControl
 	virtual void setValue ( float    Value) { setParam(0,Value); };
 	virtual void setPair  ( std::pair<float,float> Coord)    {};
 	virtual void setEnable(bool OnOff, uint16_t Number = 0) {};
+	virtual void setString(std::string) {};
 
 	virtual std::pair<float,float> getPair()  { return std::pair<float,float>(0,0); };
 	virtual                  float getValue() { return 0; };
 
 	virtual void  setParam (uint16_t CommandID, float    CommandParam) {} ;
 	virtual float getParam (uint16_t CommandID) { return 0;} ;
+	virtual bool isEnabled(int channel =0) { return false; }
+	virtual bool isActive() { return false; }
 
-  virtual bool isEnabled(int channel)    { return false; } 
-  virtual bool isActive() { return false; } 
+	virtual std::vector<float> getListParameters() { return std::vector<float>(); }; 
+	virtual std::vector<std::tuple<float,float,int>> getListRanges() { return decltype(getListRanges())(); }; 
 };
 
 

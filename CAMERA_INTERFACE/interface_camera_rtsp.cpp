@@ -9,17 +9,24 @@
 #include <QThread>
 
 
-using CameraStorageType = CameraImageStorage<CameraInterfaceUniversal>;
-std::shared_ptr<SourceImageInterface> CameraInterfaceUniversal::getImageSourceChannel() 
+std::shared_ptr<SourceImageInterface> CameraInterfaceUniversal::getImageSourceChannel(int channels) 
 { 
 
-  auto ChannelStore = ImageStore.back(); 
-                      ImageStore.push_back(std::make_shared<CameraStorageType>(this, SIZE_CAMERA));
-  qDebug() << "GET IMAGE SOURCE STORE" << ImageStore.size();
+  if(channels == 1)
+  {
+  auto ChannelStore = ImageStore1.back(); 
+                      ImageStore1.push_back(std::make_shared<CameraStorageType >(this, SIZE_CAMERA));
+  qDebug() << TAG_NAME.c_str() << "[GET 1 CHANNELS STORE]";
+  return ChannelStore;
+  }
+
+  qDebug() << TAG_NAME.c_str() << "[GET 3 CHANNELS STORE]";
+  auto ChannelStore = ImageStore3.back(); 
+                      ImageStore3.push_back(std::make_shared<CameraStorageType3>(this, SIZE_CAMERA));
   return ChannelStore;
 }
 
-void CameraInterfaceUniversal::slotStartStream() { timerGetFrame.start(10); qDebug() << "[ START RTSP ]"; }
+void CameraInterfaceUniversal::slotStartStream() { timerGetFrame.start(20); qDebug() << "[ START RTSP ]"; }
 void CameraInterfaceUniversal::slotStopStream()  { timerGetFrame.stop(); }
 
 CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number, QString NAME) : TAG_NAME(NAME.toStdString())
@@ -28,6 +35,8 @@ CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, u
   qDebug() << TAG_NAME << "[CAMERA RESOLUTION]" << SIZE_CAMERA.first << SIZE_CAMERA.second;
   qDebug() << TAG_NAME << "[PROCESS SIZE]"      << SIZE_ROI.first    << SIZE_ROI.second;
   qDebug() << TAG_NAME << "[PROCESS OFFSET]"    << OFFSET_ROI.first  << OFFSET_ROI.second;
+
+  CameraStorageType3::setFrameFilter(4);
 
   capture.open(strVideoSource, cv::CAP_GSTREAMER);
 
@@ -39,8 +48,13 @@ CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, u
   QObject::connect(this,SIGNAL(signalStart()), this, SLOT(slotStartStream()), Qt::QueuedConnection);
   QObject::connect(this,SIGNAL(signalStop()) , this, SLOT(slotStopStream()) , Qt::QueuedConnection);
   QObject::connect(this,SIGNAL(signalReset()), this, SLOT(slotReset())      , Qt::QueuedConnection);
+  QObject::connect(this,SIGNAL(signalResetSource()), this, SLOT(slotResetSource())  , Qt::QueuedConnection);
 
-  ImageStore.push_back(std::make_shared<CameraStorageType>(this, SIZE_CAMERA));
+  ImageStore1.push_back(std::make_shared<CameraStorageType >(this, SIZE_CAMERA));
+  ImageStore3.push_back(std::make_shared<CameraStorageType3>(this, SIZE_CAMERA));
+
+  QObject::connect(this,SIGNAL(signalRecord(bool)),this, SLOT(slotRecord(bool)));
+  //recorder.startRecording("/home/orangepi/VIDEO/drone1.avi", 640, 640, 30); 
 }
 
 CameraInterfaceUniversal::~CameraInterfaceUniversal() { qDebug() << "[ THERMAL CAMERA INTERFACE DEINIT]" << TAG_NAME; }
@@ -52,10 +66,10 @@ void CameraInterfaceUniversal::getImageToDisplay(QImage& ImageDst)
     mutexStorage.lock(); ImageDst = CameraStorageType::ImageToDisplay.copy(); mutexStorage.unlock();
 }
 
-cv::Mat& CameraInterfaceUniversal::getImageToProcess()                  { return ImageStore[0]->getImageToProcess(); };
-    void CameraInterfaceUniversal::getImageToProcess(cv::Mat& ImageDst) {        ImageStore[0]->getImageToProcess(ImageDst);};
+cv::Mat& CameraInterfaceUniversal::getImageToProcess()                  { return ImageStore1[0]->getImageToProcess(); };
+    void CameraInterfaceUniversal::getImageToProcess(cv::Mat& ImageDst) {        ImageStore1[0]->getImageToProcess(ImageDst);};
 
-int CameraInterfaceUniversal::getAvailableFrames() { return ImageStore[0]->getAvailableFrames(); }
+int CameraInterfaceUniversal::getAvailableFrames() { return ImageStore1[0]->getAvailableFrames(); }
 
 std::string getDepthString(const cv::Mat& mat) 
 {
@@ -72,6 +86,15 @@ std::string getDepthString(const cv::Mat& mat)
     }
 }
 
+void CameraInterfaceUniversal::slotRecord(bool OnOff)
+{
+  qDebug() << TAG_NAME << "[RECORD ON]" << OnOff;
+    if(OnOff)
+    recorder.startRecording("/home/orangepi/VIDEO/drone1.avi", 640, 640, 30);
+    else
+    recorder.stopRecording();
+}
+
 void CameraInterfaceUniversal::slotGetFrame()
 {
   bool isFrameGrabbed = capture.grab();
@@ -80,27 +103,23 @@ void CameraInterfaceUniversal::slotGetFrame()
        isFrameGrabbed = capture.retrieve(inputImage);
   if (!isFrameGrabbed) return; 
 
-
-    FrameMeasureInput.PushTick();
-  FrameMeasureProcess.PushTick();
-
+                                                       FrameMeasureProcess.PushTick();
+                                                       FrameMeasureInput.PushTick();
       
                   cv::rotate(inputImage, inputImageRotated,cv::ROTATE_90_COUNTERCLOCKWISE);
-                     inputImageResized = inputImageRotated(rectCrop); 
+                     inputImageCropped = inputImageRotated(rectCrop); 
+        cv::cvtColor(inputImageCropped, inputImageCropped ,cv::COLOR_BGR2RGB); 
+        cv::cvtColor(inputImageCropped, inputImageGray ,cv::COLOR_RGB2GRAY); 
+  //qDebug() << TAG_NAME.c_str() << "[GET FRAME ]" << inputImageColor.channels();
 
-               inputImageProcess = inputImageResized;
-  cv::cvtColor(inputImageProcess, inputImageGray,cv::COLOR_BGR2GRAY); inputImageProcess = inputImageGray;
-
-  CameraStorageType::putNewFrameToStorage(inputImageProcess); 
+  CameraStorageType ::putNewFrameToStorage(inputImageGray); 
+  CameraStorageType3::putNewFrameToStorage(inputImageCropped); 
 
   FrameMeasureProcess.PushTick();
+  //qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() << "[GET FRAME PERIOD]" << FrameMeasureInput.getMilliseconds()
+  //                                                         << "[PROCESS PERIOD]" << FrameMeasureProcess.getMilliseconds();
 }
-//cv::resize  (inputImage ,inputImageResized,cv::Size(SIZE_CAMERA.first,SIZE_CAMERA.second));
-//             inputImageResized = inputImage(rectCrop);
-//qDebug() << OutputFilter::Filter(20) 
-//         << "GET IMAGE: " << inputImageProcessed.cols << inputImageProcessed.rows  
-//                          << inputImageProcessed.depth() << inputImageProcessed.channels();
-//qDebug() << OutputFilter::Filter(10) << "[ RTSP FRAME PERIOD2 ]" << FrameMeasureInput.getMilliseconds();
+  //recorder.writeFrame(inputImageCropped);
 
 void CameraInterfaceUniversal::slotEndWork() 
 { 
@@ -110,7 +129,7 @@ void CameraInterfaceUniversal::slotEndWork()
 }
 
 
-std::pair<int,int> CameraInterfaceUniversal::getSizeImage() { return ImageStore[0]->getSizeImage(); };
+std::pair<int,int> CameraInterfaceUniversal::getSizeImage() { return ImageStore1[0]->getSizeImage(); };
 
 void CameraInterfaceUniversal::enumerateCameras() { }
 void CameraInterfaceUniversal::initCamera()       { }
@@ -135,3 +154,24 @@ void CameraInterfaceUniversal::moveToThread(QThread* thread)
 }
 
 
+void CameraInterfaceUniversal::slotResetSource()
+{
+  timerGetFrame.stop();
+  if(capture.isOpened()) capture.release();
+
+  auto SourcePipe = QString("filesrc location=%1 ! avidemux ! jpegparse ! mppjpegdec ! video/x-raw,format=NV12 ! videorate ! video/x-raw,framerate=20/1 ! videoconvert ! video/x-raw,format=RGBx ! appsink sync=false async=true").arg(QString::fromStdString(StringSourceLink));
+
+//"filesrc location=/home/orangepi/VIDEO/VIDEO_SET_1/drone4.avi ! avidemux ! jpegparse ! mppjpegdec ! video/x-raw,format=NV12 ! videorate ! video/x-raw,framerate=30/1 ! videoconvert ! video/x-raw,format=RGBx ! appsink sync=false async=true",
+
+  capture.open(SourcePipe.toStdString(), cv::CAP_GSTREAMER);
+  if (!capture.isOpened()) qDebug() << "[ERROR] [BAD LINK]" << SourcePipe;
+  else qDebug() << TAG_NAME << "[LINK]" << SourcePipe << "[OPENED]";
+  timerGetFrame.start();
+}
+
+//cv::resize  (inputImage ,inputImageResized,cv::Size(SIZE_CAMERA.first,SIZE_CAMERA.second));
+//             inputImageResized = inputImage(rectCrop);
+//qDebug() << OutputFilter::Filter(20) 
+//         << "GET IMAGE: " << inputImageProcessed.cols << inputImageProcessed.rows  
+//                          << inputImageProcessed.depth() << inputImageProcessed.channels();
+//qDebug() << OutputFilter::Filter(10) << "[ RTSP FRAME PERIOD2 ]" << FrameMeasureInput.getMilliseconds();

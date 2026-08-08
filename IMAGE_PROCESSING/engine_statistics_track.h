@@ -162,8 +162,8 @@ class EstimatorVelocityAvarageStep: public PassCoordClass<T>
   {
 
     Coord >> Thinning1(2)  >> NodeAvarageStep1 >> Norm >> Velocity1 >> Categorizer1 >> Velocity1Level;
-    Coord >> Thinning2(4)  >> NodeAvarageStep2 >> Norm >> Velocity2 >> Categorizer2 >> Velocity2Level;
-    Coord >> Thinning3(10) >> NodeAvarageStep3 >> Norm >> Velocity3 >> Categorizer3 >> Velocity3Level;
+    Coord >> Thinning2(2)  >> NodeAvarageStep2 >> Norm >> Velocity2 >> Categorizer2 >> Velocity2Level;
+    Coord >> Thinning3(2)  >> NodeAvarageStep3 >> Norm >> Velocity3 >> Categorizer3 >> Velocity3Level;
 
     probabiltyMoving = 100*(Velocity1Level/10 + Velocity2Level/10 + Velocity3Level/10)/3;
     //qDebug() <<  "[ VELOCITY ESTIMATOR ]" << Velocity1 << Velocity2 << Velocity3 
@@ -187,7 +187,7 @@ class EstimatorVelocityAvarageStep: public PassCoordClass<T>
   }
 
     float getMovingProbability() { return probabiltyMoving;        }
-                 bool isMoving() { return probabiltyMoving > 80;}
+                 bool isMoving() { return probabiltyMoving > 40;}
 
     T Velocity1{0};
     T Velocity2{0};
@@ -206,13 +206,13 @@ class EstimatorVelocityAvarageStep: public PassCoordClass<T>
     NodeCoordPassThinning<T> Thinning2{4};
     NodeCoordPassThinning<T> Thinning3{8};
 
-    NodeValueCategorizer<T> Categorizer1{2,10};
+    NodeValueCategorizer<T> Categorizer1{1,10};
     NodeValueCategorizer<T> Categorizer2{4,10};
     NodeValueCategorizer<T> Categorizer3{8,10};
 
     NodeCoordAvarageStep<T> NodeAvarageStep1{10};
-    NodeCoordAvarageStep<T> NodeAvarageStep2{10};
-    NodeCoordAvarageStep<T> NodeAvarageStep3{10};
+    NodeCoordAvarageStep<T> NodeAvarageStep2{6 };
+    NodeCoordAvarageStep<T> NodeAvarageStep3{4 };
 };
 
 class EstimatorObjectMovingParams: public PassCoordClass<float>
@@ -332,9 +332,9 @@ class EstimatorTrackHold: public PassCoordClass<T>
        T DispersionLevel{0};
     bool isDispersionLimit{false};
 
-    NodeValueCategorizer<T> Categorizer1{5,10};
-    NodeValueCategorizer<T> Categorizer2{20,20};
-    NodeValueCategorizer<T> Categorizer3{40,20};
+    NodeValueCategorizer<T> Categorizer1{1,10};
+    NodeValueCategorizer<T> Categorizer2{2,20};
+    NodeValueCategorizer<T> Categorizer3{4,20};
 
     NodeCoordAvarageStep<T> NodeAvarageStep1{10};
     NodeCoordAvarageStep<T> NodeAvarageStep2{10};

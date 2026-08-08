@@ -42,6 +42,7 @@ template<> constinit const int TypeRegister<RequestAiming          >::TYPE_ID{4 
 template<> constinit const int TypeRegister<CommandCheckConnection >::TYPE_ID{5 };
 template<> constinit const int TypeRegister<CommandMonitoring<0>   >::TYPE_ID{6 };
 template<> constinit const int TypeRegister<CommandMonitoring<1>   >::TYPE_ID{7 };
+template<> constinit const int TypeRegister<RequestState<0,int32_t>   >::TYPE_ID{9 };
 
 template<> constinit const int TypeRegister<CommandSetTwoPair<0>>::TYPE_ID{8 };
 
@@ -49,6 +50,7 @@ template<> constinit const int TypeRegister<CommandDevice<0>   >::TYPE_ID{20 };
 template<> constinit const int TypeRegister<CommandDevice<1>   >::TYPE_ID{21 };
 template<> constinit const int TypeRegister<CommandDevice<2>   >::TYPE_ID{22 };
 template<> constinit const int TypeRegister<CommandDevice<3>   >::TYPE_ID{23 };
+
 
 template<> constinit const int TypeRegister<CommandDeviceLaserPointer>::TYPE_ID{0x110};
 template<> constinit const int TypeRegister<CommandDeviceLaserPower  >::TYPE_ID{0x120};
@@ -79,7 +81,8 @@ template<> class TypeRegisterSizes<sizeof(MESSAGE_HEADER_GENERIC)>
           sizeof(RequestDeviceLaserPower  ),
           sizeof(RequestDeviceLaserPointer),
           sizeof(CommandCheckConnection   ),
-          sizeof(CommandSetTwoPair<0>   )
+          sizeof(CommandSetTwoPair<0>   ),
+          sizeof(RequestState<0,int32_t>   )
       };
 
       static constexpr int HEADER_SIZE = sizeof(MESSAGE_HEADER_GENERIC);
@@ -125,6 +128,7 @@ int main(int argc, char* argv[])
                 TypeRegister<CommandDevice<1>  >::registerType("CommandDevice1");
                 TypeRegister<CommandDevice<2>  >::registerType("CommandDevice2");
                 TypeRegister<CommandDevice<3>  >::registerType("CommandDevice3");
+                TypeRegister<RequestState<0,int32_t>>::registerType("PlatformState");
 
   TypeRegister<>::TYPES_INFO.printTypesSignature();
   qDebug() << "===========================================================";
@@ -135,50 +139,61 @@ int main(int argc, char* argv[])
   auto WindowProc1Control  = new WidgetDeviceControl("[ШАБЛОН  ]"); 
   auto WindowProc2Control  = new WidgetDeviceControl("[ЦЕНТРОИД]");
   auto WindowProc3Control  = new WidgetDeviceControl("[ДЕТЕКТОР]");
+  auto WindowVideoControl  = new WidgetDeviceControl("[ЗАПИСЬ]");
   auto WindowAimingControl = new WidgetDeviceControl("[КОНТУР  ]");
   auto WindowCalibrationControl = new WidgetDeviceControl("[ПРИВЯЗКА]");
 
+  WindowVideoControl->enableScheme(0,1,0,1,0);  WindowVideoControl->setScheme(0,1,0);
   WindowProc1Control->enableScheme(0,1,0,1,0);  WindowProc1Control->setScheme(0,2,0);
-  WindowProc2Control->enableScheme(0,1,0,1,0);  WindowProc2Control->setScheme(0,2,0);
+  WindowProc2Control->enableScheme(0,1,0,1,0);  WindowProc2Control->setScheme(0,4,0);
+                                                WindowProc2Control->setAutoReset({2,3});
+
   WindowProc3Control->enableScheme(0,1,0,1,0);  WindowProc3Control->setScheme(0,2,0);
   WindowCalibrationControl->enableScheme(0,0,0,1,0);  WindowCalibrationControl->setScheme(0,2,0);
 
   WindowProc1Control->setButtonsMode({true,false});  
-  WindowProc2Control->setButtonsMode({true,false}); 
+  WindowProc2Control->setButtonsMode({true,false,true,true}); 
   WindowProc3Control->setButtonsMode({true,false});
   WindowCalibrationControl->setButtonsMode({true,false});
 
+
   WindowAimingControl->enableScheme(1,0,0,1,0); WindowAimingControl->setScheme(0,2,0);
+  WindowAimingControl->setButtonsMode({true,false});
 
   WindowProc1Control->setParamList(1000,50,100);
   WindowProc2Control->setParamList(1000,50,100);
   WindowProc3Control->setParamList(1000,50,100);
 
   WindowProc1Control->setButtonsName({"ПУСК", "СБРОС"});
-  WindowProc2Control->setButtonsName({"ПУСК", "СБРОС"});
+  WindowProc2Control->setButtonsName({"ПУСК", "СБРОС","ЯРКИЙ","ТЕМНЫЙ"});
   WindowProc3Control->setButtonsName({"ПУСК", "СБРОС"});
   WindowAimingControl->setButtonsName({"ПУСК", "СБРОС"});
   WindowCalibrationControl->setButtonsName({"ПУСК", "СБРОС"});
+  WindowVideoControl->setButtonsName({"ПУСК"});
 
   WidgetTableGroup WindowTableGroup;
   WindowTableGroup.AddWidget(WindowImageProcessingDisplay);
+
+//                          if(WindowImageProcessingDisplay->LinkedWidget)
+//  WindowTableGroup.AddWidget(WindowImageProcessingDisplay->LinkedWidget);
+
   WindowTableGroup.AddWidget(WindowProc1Control);
   WindowTableGroup.AddWidget(WindowProc2Control);
   WindowTableGroup.AddWidget(WindowProc3Control);
   WindowTableGroup.AddWidget(WindowAimingControl);
   WindowTableGroup.AddWidget(WindowCalibrationControl);
+  WindowTableGroup.AddWidget(WindowVideoControl);
 
-  WindowTableGroup.setMaximumSize(720*1.2,540*1.2 + 300);
-  WindowTableGroup.setMinimumSize(640*0.7,480*0.6 + 300);
-  WindowTableGroup.move(300,300);
-  WindowTableGroup.linkToWidget(WindowImageProcessingDisplay->LinkedWidget);
+  //WindowTableGroup.setMinimumSize(720,1100);
+  WindowTableGroup.setMaximumSize(720,1000);
 
   ProcessControllerClass*  ProcessController = ProcessControllerClass::GetInstance();
                            ProcessController->setParent(&WindowTableGroup);
 
 
-                           //ProcessController->slotSetProcessAiming(true);
-                           ProcessController->slotSetProcessCalibration(true);
+                           ProcessController->slotSetProcessAiming(true);
+                           //ProcessController->slotSetProcessCalibration(true);
+                           //ProcessController->slotSetProcessCalibration2(true);
                            //ProcessController->slotSetProcessCamera(true);
 
   WindowProc1Control->linkToDevice(ProcessControllerClass::ModuleImageProc1);
@@ -188,10 +203,13 @@ int main(int argc, char* argv[])
 
   WindowAimingControl->linkToDevice(ProcessControllerClass::ModuleAiming1 );
 
+  WindowVideoControl->linkToDevice(ProcessControllerClass::DeviceCamera);
+
   for(auto module: ProcessController->ModulesActive)
   WindowImageProcessingDisplay->linkToModule(module);    
-  
-  WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc3);
+
+  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc4);
+  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc3);
   //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc2);
   //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::DeviceCamera);
 

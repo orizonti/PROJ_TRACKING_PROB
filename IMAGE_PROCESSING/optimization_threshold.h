@@ -10,7 +10,7 @@
 #include "thread_operation_nodes.h"
 #include "debug_output_filter.h"
 #include <QtConcurrent/QtConcurrent>
-#include "contour_processing.h"
+#include "node_contour_processing.h"
 
 //class ContoursProcessorClass;
 

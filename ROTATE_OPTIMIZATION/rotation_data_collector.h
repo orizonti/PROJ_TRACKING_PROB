@@ -43,7 +43,7 @@ public:
    std::pair<float,float> getAvarage(NodeCoordStorage<float>& Storage);
    void SetAvaraging(int avarage_window) { window_size = avarage_window; };
    
-   int window_size = 16;
+   int window_size = 8;
    int data_size = 512*2;
    
    QTimer timerStepper;

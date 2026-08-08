@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.14)
 project(ImageProcProject)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -66,6 +66,12 @@ function(LINK_QT_LIBS PROJECT_NAME)
         endif()
 
         message("[ LINK ] QT WIDGETS NETWORK CORE PRINT_SUPPORT")
+endfunction()
+
+function(LINK_RKNN PROJECT_NAME)
+        include_directories("/home/orangepi/LIBRARY/RKNN/rknn-toolkit2-2.3.2/rknpu2/runtime/Linux/librknn_api/include")
+        target_link_libraries(ImageProcProject /usr/lib/librknnrt.so)
+        message("[ LINK ] RKNN")
 endfunction()
 
 function(INCLUDE_ARAVIS_HEADERS PROJECT_NAME)
@@ -215,17 +221,17 @@ list(APPEND GUI_SOURCES_LIST "./gui_sources/node.cpp")
 #list(APPEND GUI_SOURCES_LIST "./gui_sources/GRAPHICS_WINDOW/widget_graphics_plot.ui")
 
         set(IMAGE_PROCESSING_SOURCES "")
-list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/image_processing_node.cpp")
+list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/module_image_processing.cpp")
 list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/tracker_centroid.cpp")
 list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/tracker_template.cpp")
-list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/finder_moving_centroid.cpp")
 list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/tracker_neural.cpp")
-list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/image_finder.cpp")
-list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/filter_blotch.cpp")
-list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/contour_processing.cpp")
-list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/image_estimations.cpp")
+list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/module_finder_moving.cpp")
+list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/tracker_neural.cpp")
+list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/node_contour_processing.cpp")
 list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/optimization_threshold.cpp")
 list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/TRACKER_ROBUST/Tracker.cpp")
+list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/interface_rockchip_neural.cpp")
+list(APPEND IMAGE_PROCESSING_SOURCES "./IMAGE_PROCESSING/node_detector_track_loss.cpp")
 
         set(TRANSMISSION_MODULE_SOURCES "")
 list(APPEND TRANSMISSION_MODULE_SOURCES "./TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_udp_interface.cpp")
@@ -292,6 +298,7 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
                 "controller_process_class.cpp"
                 "stream_video_rtsp.cpp"
 
+                "./AIMING_MODULES/node_kalman_filter.cpp"
                 "./AIMING_MODULES/nodes_track_approximation.cpp"
                 "./AIMING_MODULES/aiming_class.cpp"
                 "./AIMING_MODULES/pid_class.cpp"
@@ -323,6 +330,7 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
         LINK_ROTATE_OPTIMIZATION(ImageProcProject)
         endif()
         LINK_HIK_VISION(ImageProcProject)
+	LINK_RKNN(ImageProcProject)
         #LINK_ONNX(ImageProcProject)
         #LINK_ARAVIS_AARCH64(ImageProcProject)
         INCLUDE_ARAVIS_HEADERS(ImageProcProject)

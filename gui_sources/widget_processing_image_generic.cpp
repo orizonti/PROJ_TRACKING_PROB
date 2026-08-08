@@ -25,11 +25,18 @@ WidgetProcessingImage::WidgetProcessingImage(QString ModuleName, QWidget* parent
                   auto ImageSize = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE");
         DisplayImage = QImage(ImageSize.first,ImageSize.second,QImage::Format_RGB888); 
 
-        LabelImageAiming->setFixedSize(ImageSize.first, ImageSize.second);
+        LabelImageAiming->setFixedSize(ImageSize.first*0.9, ImageSize.second*0.9);
+        LabelImageAiming->setScaledContents(true);
 
-   auto Widget  = new WidgetMiniLabelsGroup;
-        Widget->layout()->setSpacing(6);
-        Widget->layout()->setContentsMargins(2,2,2,2);
+        this->layout()->setSpacing(1);
+        this->layout()->setContentsMargins(1,1,1,1);
+
+        this->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::MinimumExpanding));
+        this->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::MinimumExpanding));
+
+   auto Widget  = new WidgetMiniLabelsGroup(this);
+        Widget->layout()->setSpacing(1);
+        Widget->layout()->setContentsMargins(1,1,1,1);
 
         Widget->setStyleSheet(
         " QWidget { background-color: rgba(46, 65, 83,100);"
@@ -42,7 +49,8 @@ WidgetProcessingImage::WidgetProcessingImage(QString ModuleName, QWidget* parent
 
    QObject::connect(Widget, SIGNAL(SignalChannelChanged(int)),this, SLOT(slotSetActiveChannel(int)));
    LinkedWidget = Widget;
-   LinkedWidget->show();
+   //LinkedWidget->show();
+   this->layout()->addWidget(LinkedWidget);
 
    connect(&timerDisplay, &QTimer::timeout, this, static_cast<void (WidgetProcessingImage::*)()>(&WidgetProcessingImage::slotDisplayImage));
    connect(&timerDisplayMiniLabels, &QTimer::timeout, this, &WidgetProcessingImage::slotDisplayMiniLabels);
@@ -54,14 +62,11 @@ void WidgetProcessingImage::AddMiniLabel()
    DisplayImagesMini.append(QImage(ImageSize.first,ImageSize.second,QImage::Format_RGB888));
 
    auto Widget = reinterpret_cast<WidgetMiniLabelsGroup*>(LinkedWidget);
-   auto Label = new LabelImage; Label->setFixedSize(100,100); Label->setStyleSheet(ui->labelImageDisplay->styleSheet()); Widget->AddLabel(Label);
+   auto Label = new LabelImage(Widget); Label->setFixedSize(80,80); 
+        Label->setStyleSheet(ui->labelImageDisplay->styleSheet()); 
+        Widget->AddLabel(Label);
 }
 
-void WidgetProcessingImage::moveEvent(QMoveEvent* event)
-{
-  if(LinkedWidget != 0) LinkedWidget->move(LinkedWidget->pos() + event->pos() - event->oldPos());
-  QWidget::moveEvent(event);
-}
 
 
 void WidgetProcessingImage::CopyImageToDisplayImage(const QImage& Image)
@@ -94,6 +99,7 @@ void WidgetProcessingImage::slotDisplayMiniLabels()
 
 void WidgetProcessingImage::slotDisplayImage()
 {
+
    if(!ImageSourceActive){ qDebug() << TAG_NAME << "SOURCE NOT LINKED";  return; };
 
    if(ImageSourceActive->isSourceActive()) ImageSourceActive->getImageToDisplay(DisplayImage); 
@@ -120,8 +126,8 @@ void WidgetProcessingImage::slotDisplayImage()
 
    auto pen_it = pens.begin();
    QFont font("Ubunt Sans");
-   font.setWeight(QFont::Thin);
-   font.setPixelSize(8);
+   font.setWeight(QFont::ExtraLight);
+   font.setPixelSize(10);
    QPainter paint;
             paint.begin(&DisplayImage);
             paint.setFont(font);
@@ -129,7 +135,7 @@ void WidgetProcessingImage::slotDisplayImage()
             for(auto& rect: RectsImage){paint.setPen(*pen_it); 
                                         paint.drawRect(rect); pen_it++;} pen_it = pens.begin();
                                                                          paint.setPen(pen1);
-                                        paint.drawText(20,20,QString("%1 %2").arg(CoordsImage[0].first - 61).arg(CoordsImage[0].second - 62));
+                                        paint.drawText(20,20,QString("%1 %2").arg(CoordsImage[0].first).arg(CoordsImage[0].second));
                                         paint.drawPoint(CoordsImage[0].first, 
                                                         CoordsImage[0].second);
                                         paint.drawPoint(ui->labelImageDisplay->PosPressed.first*DisplayImage.width(), 
@@ -158,7 +164,7 @@ void WidgetProcessingImage::linkToModule(std::shared_ptr<SourceImageDisplayInter
    ImageSources.push_back(Source);
 
 
-   timerDisplay.start(1000/10);
+   timerDisplay.start(1000/24);
    this->AddMiniLabel();
 }
 
@@ -208,4 +214,8 @@ void WidgetMiniLabelsGroup::AddLabel(LabelImage* label)
                                label->setStyleSheet("border-width: 3px; border-color: rgb(120, 61, 27); border-radius: 2px; background-color: rgb(39, 39, 36)");
 
    Labels.append(label);
+
+  //auto spacer = new QSpacerItem(100,20,QSizePolicy::Fixed, QSizePolicy::Fixed);
+  //((QHBoxLayout*)groupButtonsOnOff->layout())->addSpacerItem(spacer);
+
 }

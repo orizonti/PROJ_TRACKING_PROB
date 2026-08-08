@@ -14,8 +14,9 @@
 class GenericApproximation: public PassCoordClass<float>
 {
   public:
-  GenericApproximation(int Size = 100, int SizeRollbak=10, int StepsFuture = 2) 
+  GenericApproximation(int Size = 100, int SizeRollbak=10, float StepsFuture = 2) 
   {
+      qDebug() << "APPROX SET SIZE: " << Size << SizeRollbak;
       TrackInput.setSize(Size); 
       TrackFuture.setSize(Size); 
       SizeWindow = Size;
@@ -24,11 +25,10 @@ class GenericApproximation: public PassCoordClass<float>
   }
   int   SizeWindow = 100;
   int   StepsRollback = SizeWindow/10;
-  float StepTimeScale = 3; //MILLI
-  float StepsForecasting = 1.0*float(StepsRollback)/SizeWindow;
+  float StepTimeScale = 0.5;
+  float StepsForecasting = 1;
 
-  NodeValueAvarageStep<float>    NodeAvarageStep{10};
-  NodeValueAvarageGliding<float> NodeAvarage{10};
+  NodeValueAvarageStep<float> NodeAvarageStep{10};
   NodeCoordStorage<float> TrackInput;
   NodeCoordStorage<float> TrackFuture;
 
@@ -55,9 +55,9 @@ class GenericApproximation: public PassCoordClass<float>
     virtual std::tuple<float,float,float,float,bool> getResult() = 0;
 
     friend void operator>>(const std::vector<std::pair<float,float>>& coords, GenericApproximation& receiver) { for(auto& coord: coords) coord >> receiver;}
+    void setStepsForecasting(float value) { StepsForecasting = value; }
 
     virtual const std::pair<float,float>& getFutureStep() = 0;
-    virtual const std::pair<float,float>& getFutureStep(float Step) = 0;
     virtual NodeCoordStorage<float>& getFuture() = 0;
 
     virtual std::vector<float> getApproximation(std::vector<std::pair<float,float>>& track) = 0;  
@@ -69,7 +69,7 @@ template<int NUM_PARAM>
 class PolynomApproximation: public GenericApproximation
 {
   public:
-    PolynomApproximation(int Size = 100, int SizeRollback = 10, int StepsFuture = 2) : GenericApproximation(Size, SizeRollback, StepsFuture)
+    PolynomApproximation(int Size = 100, int SizeRollback = 10, float StepsFuture = 2) : GenericApproximation(Size, SizeRollback, StepsFuture)
     { 
       A_MAT1 = Eigen::MatrixXd(static_cast<Eigen::Index>(Size), 1);
       A_MAT3 = Eigen::MatrixXd(static_cast<Eigen::Index>(Size), 3);
@@ -102,7 +102,6 @@ class PolynomApproximation: public GenericApproximation
     std::tuple<float,float,float,float,bool> getResult() override { return { trackPolynom[3], trackPolynom[2], trackPolynom[1], trackPolynom[0],true};};
 
     const std::pair<float,float>& getFutureStep() override;
-    const std::pair<float,float>& getFutureStep(float Step) override;
     NodeCoordStorage<float>& getFuture() override;
 };
 
@@ -120,26 +119,12 @@ void PolynomApproximation<NUM_PARAM>::operator=(const PolynomApproximation<NUM_P
 template<int NUM_PARAM>
 const std::pair<float,float>& PolynomApproximation<NUM_PARAM>::getFutureStep()
 {
-    posFuture.first += StepsForecasting*StepTimeScale;  
+    posFuture.first = posLast.first + StepsForecasting*StepTimeScale;  
     posFuture.second = trackPolynom[2]*std::pow(posFuture.first,2) +
                        trackPolynom[1]*posFuture.first +
                        trackPolynom[0];
-    //qDebug() << OutputFilter::Filter(20) << "[POS LAST]" << posLast.first 
-    //                                                     << posLast.second 
-    //                                                     << "[FUTURE]" << posFuture.first 
-    //                                                     << posFuture.second
-    //                                     << "[STEPS]" << StepsForecasting << "[PERIOD]" << StepTimeScale; 
+    //qDebug() << "POS LAST: " << posLast.first << posLast.second << "FUTURE: " << posFuture.first << posFuture.second; 
     return posFuture;
-}
-
-template<int NUM_PARAM>
-const std::pair<float,float>& PolynomApproximation<NUM_PARAM>::getFutureStep(float Step) 
-{
-posFuture.first += Step*StepTimeScale;  
-posFuture.second = trackPolynom[2]*std::pow(posFuture.first,2) +
-                   trackPolynom[1]*posFuture.first +
-                   trackPolynom[0];
-return posFuture;
 }
 
 template<int NUM_PARAM>
@@ -172,13 +157,14 @@ template<int NUM_PARAM>
 class ApproximationTwoAxis: public PassCoordClass<float>
 {
   public:
-    explicit ApproximationTwoAxis(int Size = 100, int SizeRollback = 10, int StepsFuture = 2):
+    explicit ApproximationTwoAxis(int Size = 100, int SizeRollback = 10, float StepsFuture = 2):
     trackApprox1(Size, SizeRollback, StepsFuture),
     trackApprox2(Size, SizeRollback, StepsFuture)
     { 
+      Storage.setSize(50); Storage.setContinousMode(true);
     };
 
-    bool isLoaded() { return trackApprox1.isLoaded();}
+    bool isLoaded() { return FLAG_LOADED;}
 
     void reset() { trackApprox1.reset(); trackApprox2.reset(); }
 
@@ -186,13 +172,25 @@ class ApproximationTwoAxis: public PassCoordClass<float>
        NodeCoordJoinValue<float> JoinValue;
      NodeCoordSplitToTime<float> SplitToTime; 
 
+
     PolynomApproximation<NUM_PARAM> trackApprox1;
     PolynomApproximation<NUM_PARAM> trackApprox2;
+    NodeCoordStorage<float> Storage;
+    bool FLAG_LOADED = false;
 
+    int counter = 0;
     void setInput(const QPair<float,float>& Coord) override
     {
+     if(!FLAG_LOADED) 
+     {
+     FLAG_LOADED = trackApprox1.isLoaded();
+     //qDebug() << "[APPROX SET INPUT]" << counter++ << "[LOADED]" << this->isLoaded() << trackApprox1.IndexInput << trackApprox1.SizeWindow;
+     }
+
      Coord >> SplitToTime(0) >> trackApprox1 >>  PickValue(1) >> JoinValue; 
               SplitToTime(1) >> trackApprox2 >>  PickValue(1) >> JoinValue >> PassCoordClass<float>::OutputCoord;  
+              PassCoordClass<float>::OutputCoord >> Storage;
+              //Coord >> Storage;
     }
 
 };

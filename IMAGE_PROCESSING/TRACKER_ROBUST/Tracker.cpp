@@ -18,6 +18,10 @@ TrackerFirst::TrackerFirst()
                                 params.desc_npca       = cv::TrackerKCF::GRAY;
                                 params.desc_pca        = cv::TrackerKCF::GRAY;
                                 params.compressed_size = 1;
+
+                                //params.detect_thresh = 0.4;
+                                //params.interp_factor = 0.4;
+                                //params.sigma = 0.4;
   tracker = TypeTracker::create(params);
     
 }
@@ -78,10 +82,23 @@ void TrackerFirst::trackObject(cv::Mat& image)
 {
                            if(image.empty()) return;
                            if(State == StatesModule::Disabled) return;
-        
         isTrackSuccess = tracker->update(image, rect_template); 
 
-    if(!isTrackSuccess    ) { State = StatesModule::Active; }; 
+//	try{ isTrackSuccess = tracker->update(image, rect_template); }
+//	catch (const cv::Exception& cv_ec) 
+//  { qDebug() << "[TEMPLATE TRACKER EXCEPT]" << cv_ec.what() << cv_ec.code;	
+//    qDebug() << "[RECT ]" << rect_template.x << rect_template.y << rect_template.width << rect_template.height;
+//    qDebug() << "[IMAGE]" << image.rows << image.cols << image.channels() << image.type();
+//     reset(); }
+
+    if(!isTrackSuccess    ) 
+    { 
+      qDebug() << "[TEMPLATE TRACKER FAIL]";	
+      qDebug() << "[RECT ]" << rect_template.x << rect_template.y << rect_template.width << rect_template.height;
+      qDebug() << "[IMAGE]" << image.rows << image.cols << image.channels() << image.type();
+    }; 
+
+    if(!isTrackSuccess    ) { reset(); }; 
     if(!isTrackRectValid()) { State = StatesModule::Disabled;      tracker.release(); }; 
     
     printState();

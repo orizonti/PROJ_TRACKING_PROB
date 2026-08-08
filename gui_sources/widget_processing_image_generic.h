@@ -27,7 +27,7 @@ class WidgetMiniLabelsGroup : public WidgetAdjustable
     public: 
     WidgetMiniLabelsGroup(QWidget* parent = 0): WidgetAdjustable(parent) 
     {
-        this->setLayout(new QVBoxLayout);
+        this->setLayout(new QHBoxLayout);
     };
     void AddLabel(LabelImage* label); 
     
@@ -66,7 +66,7 @@ ThinningCounter Thinning;
         QImage  DisplayImage;
 QVector<QImage> DisplayImagesMini;
 
-std::shared_ptr<SourceImageDisplayInterface> ImageSourceActive;
+            std::shared_ptr<SourceImageDisplayInterface> ImageSourceActive;
 std::vector<std::shared_ptr<SourceImageDisplayInterface>> ImageSources;
 
 QPolygonF Trajectory;
@@ -86,12 +86,13 @@ QString strFreq;
 QString strPeriodProcess; 
 QString strDisplayData; 
 
-WidgetAdjustable* LinkedWidget = nullptr;
+WidgetMiniLabelsGroup LabelsWidget{this};
+
+
 int NumberActiveChannel = -1;
 LabelImage* LabelImageAiming = nullptr;
 
 void AddMiniLabel();
-void moveEvent(QMoveEvent* event);
 
 signals:
 void signalChannelChanged(int);

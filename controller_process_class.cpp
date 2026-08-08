@@ -8,7 +8,7 @@
 #include "state_block_enum.h"
 #include "thread_operation_nodes.h"
 #include "tracker_template.h"
-#include "finder_moving_centroid.h"
+#include "module_finder_moving.h"
 
 
 #undef signals
@@ -24,13 +24,17 @@ std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer2  = 
 std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher2  = nullptr;
 
 std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer3 = nullptr;
-std::shared_ptr<DispatcherType2>         ProcessControllerClass::Dispatcher3 = nullptr;
+std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher3 = nullptr;
+
+//std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer3 = nullptr;
+//std::shared_ptr<DispatcherType2>         ProcessControllerClass::Dispatcher3 = nullptr;
 
 
 ProcessControllerClass* ProcessControllerClass::ProcessControllerInstance = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc1  = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc2 = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc3 = nullptr;
+shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc4 = nullptr;
 
 
 std::shared_ptr<TypeCamera>       ProcessControllerClass::DeviceCamera = nullptr;
@@ -84,11 +88,12 @@ ProcessControllerClass::ProcessControllerClass(QObject* parrent): QObject(parren
 
 qDebug() << "======================================================" << Qt::endl;
 qDebug() << TAG_NAME.c_str() << "[ CREATE PROCESS CONTROLLER ]";
-
+std::string path_model("/home/orangepi/MODELS/YOLO26_MODEL3.rknn");
 
 ModuleImageProc1   = make_shared<ImageTrackerTemplate>();
 ModuleImageProc2   = make_shared<ImageTrackerCentroid>();
 ModuleImageProc3   = make_shared<FinderObjectMoving>();
+ModuleImageProc4   = make_shared<TrackerNeural>(path_model);
 
 //================================================================================================
 qDebug() << "======================================================" << Qt::endl;
@@ -137,17 +142,32 @@ ConnectionCAN_OPEN     = make_shared<CANOpenConnectionEngine>("can0");
                   RingBuffer2 = make_shared<BufferType    >();
                   Dispatcher2 = make_shared<DispatcherType>();
 
-                  RingBuffer3 = make_shared<BufferType2    >();
-                  Dispatcher3 = make_shared<DispatcherType2>();
+                  RingBuffer3 = make_shared<BufferType    >();
+                  Dispatcher3 = make_shared<DispatcherType>();
 
  *ConnectionControlUDP   | RingBuffer  | Dispatcher;
  *ConnectionProcessorUDP | RingBuffer2 | Dispatcher2;
+   *ConnectionCAN_OPEN   | RingBuffer3 | Dispatcher3;
 
   initMessageDispatchers();
 
 // if(TypeRotaryUsed == ROTARY_TYPE_PLATFORM) *ConnectionRotaryUDP | RingBuffer3 | Dispatcher3;
 qDebug() << "======================================================";
  //================================================================================================
+ //
+DeviceLaserIllum  = make_shared<TypeDeviceLaserIllum>(ConnectionControlUDP);
+DeviceLaserPower  = make_shared<TypeDeviceLaserPower>(ConnectionControlUDP);
+
+ModuleAiming1       = make_shared<AimingClass>();
+ModuleAiming2       = make_shared<AimingClass>();
+ModuleAimingMonitor1 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,0);
+ModuleAimingMonitor2 = make_shared<TypeAimingMonitoring>(ConnectionProcessorUDP,1);
+ModuleAimingMonitor3 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,2);
+
+ModuleAimingMonitor1->linkToModule(ModuleImageProc1);
+
+ModuleAimingMonitor2->setFrequency(30);
+ModuleAimingMonitor2->linkToModule(ModuleImageProc2);
 
 
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_SCANATOR)
@@ -170,6 +190,7 @@ DeviceRotary->setNull(QPair<float,float>(66,5.3));
 #endif
 
 
+
 auto ROTARY_NULL_X = SettingsRegister::GetValue("ROTARY_NULL_X");
 auto ROTARY_NULL_Y = SettingsRegister::GetValue("ROTARY_NULL_Y");
 qDebug() << TAG_NAME.c_str() << "[ROTARY NULL]" << ROTARY_NULL_X << ROTARY_NULL_Y;
@@ -180,26 +201,16 @@ DeviceRotary = std::make_shared<TypeRotaryPlatform2>(ConnectionCAN_OPEN, CONTROL
 DeviceRotary->setLimits({0,220 },{-20,20});
 DeviceRotary->setNull  ({-180,0});
 DeviceRotary->setGainDevice(5000);
-DeviceRotary->moveToPos({ROTARY_NULL_X,ROTARY_NULL_Y});
+DeviceRotary->setPositionInit({ROTARY_NULL_X,ROTARY_NULL_Y});
 
 //DeviceRotary->ModuleMoveSinus.setFreq(0.2);
 //DeviceRotary->ModuleMoveSinus.setAmplitude(20*5000);
 //DeviceRotary->ModuleMoveSinus.enableMove(true);
+QObject::connect(ModuleAiming1.get(),&AimingClass::signalReset, &DeviceRotary->ModuleReset, &ResetModule::slotReset);
 }
 #endif
 
 
-DeviceLaserIllum  = make_shared<TypeDeviceLaserIllum>(ConnectionControlUDP);
-DeviceLaserPower  = make_shared<TypeDeviceLaserPower>(ConnectionControlUDP);
-
-ModuleAiming1       = make_shared<AimingClass>();
-ModuleAiming2       = make_shared<AimingClass>();
-ModuleAimingMonitor1 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,0);
-ModuleAimingMonitor2 = make_shared<TypeAimingMonitoring>(ConnectionProcessorUDP,1);
-ModuleAimingMonitor3 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,2);
-
-ModuleAimingMonitor1->linkToModule(ModuleImageProc2);
-ModuleAimingMonitor2->linkToModule(ModuleImageProc2);
 
 //DeviceCamera  = make_shared<TypeCamera>("[HIK CAMERA]", 0);
 //if(TypeCameraUsed == CAMERA_TYPE_HIK)  DeviceCamera  = make_shared<TypeCamera>("[HIK CAMERA]", 0);
@@ -262,53 +273,76 @@ void ProcessControllerClass::slotStartProcessRTSP (bool OnOff)
   ConnectionControlUDP->slotSendMessage(CheckConnection.toByteArray()); });
 }
 
-void ProcessControllerClass::slotSetProcessCalibration(bool OnOff)
+void ProcessControllerClass::initProcessCalibration()
 {
-
   qDebug() << Qt::endl << TAG_NAME.c_str() << "[SET PROCESS CALIBRATION]";
   ModuleImageProc1->moveToThread(&ThreadProcess1);
   ModuleImageProc2->moveToThread(&ThreadProcess2);
      ModuleAiming1->moveToThread(&ThreadProcessAiming);
       DeviceCamera->moveToThread(&ThreadCamera);
 
-  ModuleImageProc1->SetPeriodProcess(12);
-  ModuleImageProc2->SetPeriodProcess(2);
+  ModuleImageProc2->SetPeriodProcess(10);
 
   ModuleAiming1->setAimingRegim(AimingLoop);
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
-   
-                                        auto RotaryControlPort = DeviceRotary->ControlRotaryPosRelative;
-  if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
+  ModuleAiming1->ModulePID1.setGainList(0.06,0.02,0,1);
 
-  setScheme2(RotaryControlPort);
   ModuleAiming1->setProcessScheme(AIMING_SCHEME_CALIBRATION);
-  ModuleAiming1->ModulePID.setGainList(0.04,0.0016,0,1);
 
              slotStartProcessRTSP(true);
   ModuleAimingMonitor1->startWork(true);
+  ModuleAimingMonitor2->startWork(true);
 
   QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;
   QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;
   QTimer::singleShot(400, [this]() { ThreadCamera.start(QThread::LowPriority);       }) ;
   QTimer::singleShot(500, [this]() { ThreadProcessAiming.start(QThread::NormalPriority);}) ;
-   
+
   DeviceCamera->CameraStartStream(true);
-   
+
   ModuleImageProc1->printInfo();
   ModuleImageProc2->printInfo();
               this->printInfo();
 
   qDebug() << Qt::endl << "======================================================" << Qt::endl;
+}
+
+
+void ProcessControllerClass::slotSetProcessCalibration(bool OnOff)
+{
+
+  initProcessCalibration();
+
+                                        auto RotaryControlPort = DeviceRotary->ControlRotaryPosRelative;
+  if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
+
+  setScheme2(RotaryControlPort);
 
   auto DeviceBase    = ModuleAiming1->PortCalibration;
   auto DeviceRotated = DeviceRotary;
 
-  //auto DeviceBase    = DeviceRotary;
-  //auto DeviceRotated = ModuleImageProc2;
-
 if(ModuleDataCollector)
    ModuleDataCollector = std::make_shared<RotationDataCollector>(DeviceBase, DeviceRotated, ConnectionControlUDP);
    ModuleDataCollector->GenerateTestPoints(130, {640/2,480/2},ModuleDataCollector->data_size);
+   ModuleDataCollector->setTolerance(2.4);
+   ModuleDataCollector->moveToThread(&ThreadProcessAiming);
+}
+
+void ProcessControllerClass::slotSetProcessCalibration2(bool OnOff)
+{
+  initProcessCalibration();
+  
+                                        auto RotaryControlPort = DeviceRotary->ControlRotaryPosRelative;
+  if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
+
+  setScheme2(RotaryControlPort);
+
+  auto DeviceBase    = ModuleAiming1->PortCalibration;
+  auto DeviceRotated = ModuleAimingMonitor2;
+
+if(ModuleDataCollector)
+   ModuleDataCollector = std::make_shared<RotationDataCollector>(DeviceBase, DeviceRotated, ConnectionControlUDP);
+   ModuleDataCollector->GenerateTestPoints(20, {640/2,480/2},ModuleDataCollector->data_size);
    ModuleDataCollector->setTolerance(1);
    ModuleDataCollector->moveToThread(&ThreadProcessAiming);
 
@@ -323,6 +357,10 @@ void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> D
    DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
                                      ModuleImageProc2 | ModuleImageProc1;
 
+                                     DeviceRotary | ModuleAiming1->PortSetPosDevice;
+
+   ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
+   ModuleImageProc2->SetThreshold(70);
                   //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
 
    ModulesActive.push_back(ModuleImageProc1);
@@ -331,6 +369,8 @@ void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> D
 
 
    //QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
+   QTimer::singleShot(500 , [this]() { ModuleImageProc1->SetStateWork();}) ;
+   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;
 }
 
 void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> DeviceControl)
@@ -341,7 +381,7 @@ void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> D
    DeviceCamera | ModuleImageProc1 | ModuleImageProc2; 
    DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
 
-                  ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
+                  //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
 
    ModulesActive.push_back(ModuleImageProc1);
    ModulesActive.push_back(ModuleImageProc2);
@@ -405,7 +445,7 @@ void ProcessControllerClass::setScheme7(std::shared_ptr<PassCoordClass<float>> D
    qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
    DeviceCamera | ModuleImageProc1; 
    DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2;
+   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
                                      ModuleImageProc2 | ModuleImageProc1;
                                      ModuleImageProc3 | ModuleImageProc1;
 
@@ -415,12 +455,39 @@ void ProcessControllerClass::setScheme7(std::shared_ptr<PassCoordClass<float>> D
    ModulesActive.push_back(ModuleImageProc2);
    ModulesActive.push_back(ModuleImageProc3);
 
-   //QTimer::singleShot(200 , [this]() { ModuleImageProc1->SetStateWork();}) ;
-   //QTimer::singleShot(500 , [this]() { ModuleImageProc2->SetStateWork();}) ;
-   //QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
+   QTimer::singleShot(200 , [this]() { ModuleImageProc1->SetStateWork();}) ;
+   QTimer::singleShot(500 , [this]() { ModuleImageProc2->SetStateWork();}) ;
+   QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
 }
 
 
+void ProcessControllerClass::setScheme8(std::shared_ptr<PassCoordClass<float>> DeviceControl)
+{
+   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
+                                << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
+
+   DeviceCamera | ModuleImageProc1;
+   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
+                      DeviceRotary | ModuleAiming1->PortSetPosDevice;
+
+   DeviceCamera | ModuleImageProc4 | ModuleImageProc2;
+                  ModuleImageProc4 | ModuleImageProc1;
+
+   ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
+   ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
+   ModuleImageProc2->SetThreshold(30);
+   ModuleImageProc2->SetPeriodProcess(5);
+
+   ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
+
+   ModulesActive.push_back(ModuleImageProc1);
+   ModulesActive.push_back(ModuleImageProc2);
+   ModulesActive.push_back(ModuleImageProc4);
+
+   //QTimer::singleShot(100, [this]() { ModuleImageProc1->SetStateWork();}) ;
+   QTimer::singleShot(200, [this]() { ModuleImageProc2->SetStateWork();}) ;
+   QTimer::singleShot(300, [this]() { ModuleImageProc4->SetStateWork();}) ;
+}
 
 
 void ProcessControllerClass::slotSetProcessAiming(bool OnOff)
@@ -430,38 +497,50 @@ void ProcessControllerClass::slotSetProcessAiming(bool OnOff)
   ModuleImageProc1->moveToThread(&ThreadProcess1);
   ModuleImageProc2->moveToThread(&ThreadProcess2);
   ModuleImageProc3->moveToThread(&ThreadProcess3);
+  ModuleImageProc4->moveToThread(&ThreadProcess4);
+
      ModuleAiming1->moveToThread(&ThreadProcessAiming);
       DeviceCamera->moveToThread(&ThreadCamera);
   qDebug() << Qt::endl << "======================================================" << Qt::endl;
 
-  ModuleImageProc1->SetPeriodProcess(12);
-  ModuleImageProc2->SetPeriodProcess(2);
-  ModuleImageProc3->SetPeriodProcess(22);
+  ModuleImageProc1->SetPeriodProcess(5);
+  ModuleImageProc2->SetPeriodProcess(5);
+  ModuleImageProc3->SetPeriodProcess(5);
+  ModuleImageProc4->SetPeriodProcess(5);
 
   ModuleAiming1->setAimingRegim(AimingLoop);
   ModuleAiming2->setAimingRegim(AimingLoop);
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
    
-                                        auto RotaryControlPort = DeviceRotary->ControlRotaryPosRelative;
+                                        auto RotaryControlPort  = DeviceRotary->ControlRotaryPosRelative;
   if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
 
   //=====================================================
-     TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
-  if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1(RotaryControlPort);
-  if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2(RotaryControlPort);
-  if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3(RotaryControlPort);
-  if(TypeProcessingUsed == PROCESSING_SCHEME_4) setScheme4(RotaryControlPort);
-  if(TypeProcessingUsed == PROCESSING_SCHEME_5) setScheme5(RotaryControlPort);
-  qDebug() << TAG_NAME.c_str() << "[PROCESSING SCHEME ]" << TypeProcessingUsed;
+ //    TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
+ // if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1(RotaryControlPort);
+ // if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2(RotaryControlPort);
+ // if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3(RotaryControlPort);
+ // if(TypeProcessingUsed == PROCESSING_SCHEME_4) setScheme4(RotaryControlPort);
+ // if(TypeProcessingUsed == PROCESSING_SCHEME_5) setScheme5(RotaryControlPort);
+ // qDebug() << TAG_NAME.c_str() << "[PROCESSING SCHEME ]" << TypeProcessingUsed;
+ 
+  if(USE_AIMING_SCHEME == AIMING_SCHEME_5)
+  setScheme1(DeviceRotary->ControlRotaryPos);
+  //setScheme8(DeviceRotary->ControlRotaryPos);
 
+  if(USE_AIMING_SCHEME == AIMING_SCHEME_2)
+  setScheme8(DeviceRotary->ControlRotaryPosRelative);
+  //setScheme7(DeviceRotary->ControlRotaryPos);
   //=====================================================
 
              slotStartProcessRTSP(true);
-  //ModuleAimingMonitor1->startWork(true);
+  ModuleAimingMonitor1->startWork(true);
 
   QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;
   QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;
   QTimer::singleShot(300, [this]() { ThreadProcess3.start(QThread::LowPriority);     }) ;
+  QTimer::singleShot(300, [this]() { ThreadProcess4.start(QThread::LowPriority);     }) ;
+
   QTimer::singleShot(400, [this]() { ThreadCamera.start(QThread::LowPriority);       }) ;
   QTimer::singleShot(500, [this]() { ThreadProcessAiming.start(QThread::NormalPriority);}) ;
    
@@ -500,7 +579,7 @@ Dispatcher->AppendCallback<CommandSetPosRotary>( [this](MessageType& message)
                      auto data = DispatcherType::ExtractData<CommandSetPosRotary>(&message);
                      this->DeviceRotary->moveToPos(data->Command); 
                      //qDebug() << OutputFilter::Filter(10) << "SET POS ROTARY: " << data->Command.first << data->Command.second;
-                     qDebug() << "SET POS ROTARY: " << data->Command.first << data->Command.second;
+                     qDebug() << "[ SET POS ROTARY ]" << data->Command.first << data->Command.second;
                   }
                   );
 
@@ -573,8 +652,6 @@ Dispatcher->AppendCallback<CommandDevice<1>>( [this](MessageType& message)
 
                      ModuleImageProc3->SetStateWork();
                      }
-
-
                   }
                   );
 
@@ -593,13 +670,25 @@ Dispatcher->AppendCallback<CommandDevice<3>>( [this](MessageType& message)
                   }
                   );
 
+
 Dispatcher2->AppendCallback<CommandMonitoring<0>>( [this](MessageType& message)
                   {
                      auto data = DispatcherType::ExtractData<CommandMonitoring<0>>(&message);
-                     qDebug() << "[ COMMAND MONITORING ]" << data->Command.first << data->Command.second ;
+                     //qDebug() << "[ COMMAND MONITORING ]" << data->Command.first << data->Command.second ;
                      data->Command >> *ModuleAimingMonitor2;
                   }
                   );
+
+Dispatcher3->AppendCallback<RequestState<0,int32_t>>( [this](MessageType& message)
+                  {
+                     auto data = DispatcherType::ExtractData<RequestState<0,int32_t>>(&message);
+                     //qDebug() << OutputFilter::Filter(200) << "[ ROTARY POS ]" << data->Param1/5000 << data->Param2/5000;
+                     DeviceRotary->putMessage(*data);
+                  }
+                  );
+
+
+
 
 qDebug() << "===============================================";
 }

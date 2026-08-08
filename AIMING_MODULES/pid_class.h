@@ -24,8 +24,8 @@ public:
 
 	void Reset();
 
-	void setGainList(std::vector<float> Gains);
 	void setGainList(float gain1, float gain2, float gain3, float gain4);
+  void setGain(float gain, int number);
 
 	void setFrameRate(double Rate);
 

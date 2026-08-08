@@ -42,7 +42,23 @@ class DeviceRotaryInterface : public PassCoordClass<float>
 	virtual const QPair<float,float>& getVelocity() = 0;
 
 	       virtual QPair<float,float> getLimits(int axis)  = 0;
+   virtual void resetPosition() = 0;
+
 };
+
+class ResetModule: public QObject
+{
+  Q_OBJECT
+  public:
+  explicit ResetModule(DeviceRotaryInterface* DeviceRotary) { Device = DeviceRotary; };
+
+  public slots:
+    void slotReset() { Device->resetPosition(); }
+
+  private:
+  DeviceRotaryInterface* Device = nullptr;
+};
+
 
 class DynamicModule: public QObject
 {
@@ -125,13 +141,13 @@ public:
 
 	~DeviceRotaryControl() { qDebug() << TAG_NAME << "DELETE"; }
   //================================================
-
   std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>> ControlRotaryPos;
   std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>> ControlRotaryPosRelative;
   std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>> ControlRotaryVel;
 
-  StateRotaryControl ControlEngineTarget;
-  StateRotaryControl ControlEngineState ;
+  //USED FOR MAGNITOGORSK ENGINES
+  //StateRotaryControl ControlEngineTarget;
+  //StateRotaryControl ControlEngineState ;
 
 	std::array<QPair<float, float>,2> Limits
   {
@@ -139,16 +155,21 @@ public:
     QPair<float,float>{-20 ,80 },
   };
 
-	QPair<float, float> PositionOffset         {0,0};
-	QPair<float, float> PositionTarget         {0,0};
-	QPair<float, float> PositionTargetDevice   {0,0};
-	QPair<float, float> PositionRelativeAnchor {0,0};
-	QPair<float, float> PositionTargetShifted  {0,0};
+	QPair<float, float> PositionInit          {0,0};
+	QPair<float, float> PositionOffset        {0,0};
+	QPair<float, float> PositionTarget        {0,0};
+	QPair<float, float> PositionTargetDevice  {0,0};
+	QPair<float, float> PositionRelativeAnchor{0,0};
+	QPair<float, float> PositionTargetShifted {0,0};
 
   //================================================
 	QPair<float, float> PositionDevice{0,0};
 	QPair<float, float> VelocityDevice{0,0};
+                float GainSensorPos = 1.0/5000;
 
+  void setPositionInit(QPair<float,float> Position) { PositionInit = Position; moveToPos(PositionInit); };
+
+  void resetPosition() override { moveToPos(PositionInit); } 
 	void moveToPos        (const QPair<float, float>& Pos) override;
 	void moveToPosRelative(const QPair<float, float>& Pos) override;
 	void moveOnStep       (const QPair<float, float>& Pos) override;
@@ -164,7 +185,8 @@ public:
   };
 
 
-	void setLimits(std::pair<float,float> axis1, std::pair<float,float> axis2 ) override
+
+	void setLimits(std::pair<float,float> axis1, std::pair<float,float> axis2 ) 
                 { 
                   axis1 = axis1 + PositionOffset.first; 
                   axis2 = axis2 + PositionOffset.second;
@@ -195,7 +217,9 @@ public:
 	const QPair<float,float>& getPosDevice()      { return PositionDevice;} //ACTUAL POS FROM DEVICE
 	const QPair<float,float>& getVelocity()       { return VelocityDevice;};
 
-	const QPair<float, float>& getOutput() { PassCoordClass<float>::OutputCoord = getPos(); return PassCoordClass<float>::OutputCoord;};
+	const QPair<float, float>& getOutput() { PassCoordClass<float>::OutputCoord = PositionDevice; 
+                                           return PassCoordClass<float>::OutputCoord;};
+
 	void setInput(const QPair<float, float>& Coord) { moveToPos(Coord); };
 
   bool isAtLimit();
@@ -210,12 +234,17 @@ public:
 
   void putMessage(T_MESSAGE Message) override 
   {
-      ControlEngineTarget << Message;
-     PositionDevice.first = ControlEngineTarget.Engine1.Position;
-    PositionDevice.second = ControlEngineTarget.Engine2.Position;
+     PositionDevice.first = Message[0]*GainSensorPos - PositionOffset.first;
+    PositionDevice.second = Message[1]*GainSensorPos - PositionOffset.second;
+  
 
-     VelocityDevice.first = ControlEngineTarget.Engine1.Velocity;
-    VelocityDevice.second = ControlEngineTarget.Engine2.Velocity;
+     VelocityDevice.first = Message[2]*GainSensorPos;
+    VelocityDevice.second = Message[3]*GainSensorPos;
+
+    PassCoordClass<float>::passCoord();
+    //qDebug() << OutputFilter::Filter(200) << TAG_NAME.toStdString().c_str() << "[GET POS]" 
+    //                                      << PositionDevice.first
+    //                                      << PositionDevice.second;
   }; 
   //===============================================================================================
 
@@ -228,6 +257,7 @@ public:
 
 	  DynamicModule ModuleMoveVelocity{this};
 	SinusMoveModule ModuleMoveSinus{this};
+      ResetModule ModuleReset{this};
 private:
 	RotateVectorClass<int>   RotAxis;
   //std::vector<WidgetMainControl*> ControlWindows;
@@ -237,7 +267,7 @@ template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>
 DeviceRotaryControl<T_CONNECTION, T_COMMAND, T_MESSAGE>::DeviceRotaryControl(std::shared_ptr<T_CONNECTION> Connection, CONTROL_PARAM ControlType, QString Name): 
 DeviceGenericInterface<T_CONNECTION,T_COMMAND, T_MESSAGE>(Connection, Name)
 {
-  setMode(ControlType);
+  //setMode(ControlType);
 
   ControlRotaryPos = std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>();
   ControlRotaryVel = std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>();
@@ -296,8 +326,9 @@ void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveToPos(const QPai
                     PositionTarget = Pos + PositionOffset; checkPositionOffset();
                     PositionTargetDevice = PositionTarget*Gain; 
   this->sendCommand(PositionTargetDevice);                  PositionRelativeAnchor = PositionTarget;
-  //qDebug() << OutputFilter::Filter(10) << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
   //qDebug() << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
+  //qDebug() << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second 
+  //                     << "[ OFFSET ]" << PositionOffset.first << PositionOffset.second;
 }
 
 template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>
@@ -325,18 +356,18 @@ void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveToPosRelative(co
 template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>
 void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::loadSettings()
 {
-  //auto RotateParamCamEng = SettingsRegister::GetString(QString("ROTATE_CAM_ENG"));
-  //auto RotateParamEngCam = SettingsRegister::GetString(QString("ROTATE_ENG_CAM"));
-  //this->RotEngineToCamera.LoadRotationFromFile(RotateParamEngCam);
 }
 
 template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>
 void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::setMode  (CONTROL_PARAM Mode) 
-{                                   ControlEngineTarget.Engine1.Mode = (int)Mode; 
-                                    ControlEngineTarget.Engine2.Mode = (int)Mode; 
-  DEVICE_INTERFACE::Command.setData(ControlEngineTarget); 
-  if(Mode == CONTROL_PARAM::VEL) PortMoveActive = PortMoveVelocity;
-  if(Mode == CONTROL_PARAM::POS) PortMoveActive = PortMovePosition; };
+{                                   
+//USED FOR MAGNITOGORSK ENGINES
+//                                    ControlEngineTarget.Engine1.Mode = (int)Mode; 
+//                                    ControlEngineTarget.Engine2.Mode = (int)Mode; 
+//  DEVICE_INTERFACE::Command.setData(ControlEngineTarget); 
+//  if(Mode == CONTROL_PARAM::VEL) PortMoveActive = PortMoveVelocity;
+//  if(Mode == CONTROL_PARAM::POS) PortMoveActive = PortMovePosition; 
+};
 
 
 

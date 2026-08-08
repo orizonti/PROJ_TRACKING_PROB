@@ -23,50 +23,70 @@
 #include "interface_image_source.h"
 #include "engine_statistics.h"
 
+#include "module_period_measure.h"
 #include "thread_operation_nodes.h"
 #include "utilite.h"
 
 #include "optimization_threshold.h"
 #include "./TRACKER_ROBUST/Tracker.h"
-#include "image_processing_node.h"
-#include "contour_processing.h"
-#include "image_processing_node.h"
-#include "filter_blotch.h"
-
+#include "module_image_processing.h"
+#include "node_contour_processing.h"
+#include "module_image_processing.h"
+#include "nodes_track_approximation.h"
+#include "node_detector_track_loss.h"
+#include "node_kalman_filter.h"
 
 class ImageTrackerCentroid : public ModuleImageProcessing
 {
     Q_OBJECT
 public:
+
+
     ImageTrackerCentroid(QObject* parent = 0);
     ImageTrackerCentroid(int width, int height, int size ,QObject* parent = 0); 
 
+    void printInfo() override ;
+    void init();
+
    ~ImageTrackerCentroid();
 
-        FilterBlotchClass FilterBlotch;
+    static int CounterTrackers;
+           int NumberTracker = 0;
+     bool operator==(ImageTrackerCentroid& Tracker) { return NumberTracker = Tracker.NumberTracker; };
 
-    ThresholdOptimizatorEngine ThresholdAdjuster{PROCESS_METHOD::PARALLEL_BY_DISPERSION};
+    DetectorTrackLoss DetectorLoss{{0.6,0.6,0.6,0.5,0.5,0.8,0.8},{20,20,20,20,20}};
+    ContoursProcessorClass ProcContours;
+    StatisticValue<float> Stat1{50};
+
+    KalmanPixelTracker<3> FilterKalman{{1.0f/30.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<3> FilterKalman3{{1.0f/30.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<2> FilterKalman2{{1.0f/30.0f, 1.0f, 20.0f}};
+    MeasurePeriodNode MeasurePeriod1; 
+
+    ApproximationTwoAxis<3> TrackApproximation{30,2,5};
+
     cv::Ptr<cv::BackgroundSubtractor> backSubstractor;
     bool FLAG_SUBSTRACT_BACKGROUND = false;
 
-    void TrackObjectCentroid(cv::Mat& Image, cv::Rect& ROI);
-    bool ProcessImage(cv::Mat& Image);
+    bool processImage (cv::Mat& Image, cv::Rect& ROI);
+    void processImage2(cv::Mat& Image, cv::Rect& ROI);
+    void correctOutput();
+    void checkTrack();
+    void resetState() override;
 
-    QPair<float,float> GetCentroid(cv::Mat& Image);
+    float getThreshold(cv::Mat& Image);
+    bool getFeatures(cv::Mat& Image);
+    bool getCentroid(cv::Mat& Image);
 
-    bool isIntersects(ImageTrackerCentroid& Tracker);
+    bool isIntersects(std::vector<std::shared_ptr<ImageTrackerCentroid>>& Trackers);
+
     bool isIntersects(std::shared_ptr<ImageTrackerCentroid> Tracker);
     bool isIntersects(const QPair<float,float>& Coord);
 
     void SlotSelectObject(std::pair<float,float> PointRelative);
 
-    void SetThreshold(float Value) override  
-    { 
-      qDebug() << TAG_NAME.c_str() << "[THRESHOLD LEVEL]" << Value;
-      if(Value > 100) Value = 100; this->ThresholdLevel = Value/100.0; 
-    };
-
-
+    void setGains(std::vector<float> List){ Gains = List; };
+    std::vector<float> Gains{0.7, 1.3, 1.4 ,1.6 ,1.9,2,2};
     //====================================================
     std::function<void (cv::Mat&, cv::Mat&)> FilterSharpen;
     std::function<void (cv::Mat&, cv::Mat&)> FilterSobel;
@@ -82,13 +102,22 @@ public:
     //====================================================
     double MinPixel;
     double MaxPixel;
-     float ThresholdLevel = 0.5;
-     float ThresholdExposure = 255*SizeROI*SizeROI*0.7;
+     float Threshold = 100;
+     float ThresholdExposure = 255*SizeROI*SizeROI*0.3;
+
+     cv::Rect rectObjectLast{1,1,SizeROI-1,SizeROI-1};
+
+     bool isObjectTracking = false;
+
+    bool isTrackMiss() override; 
+    bool isTrackHold() override;
+
+    void setInput(const QPair<float,float>& Coord) override;
 
 public  slots:
-   void SlotProcessImage(const cv::Mat& Image) override;
+   void slotProcessImage(const cv::Mat& Image) override;
 private slots:
-   void SlotProcessImage() override;
+   void slotProcessImage() override;
 };
 
 

@@ -33,6 +33,7 @@ public:
     //================================================================
 
     void enableScheme(bool enableState, bool enableParam, bool enableLevels, bool enableOnOff, bool enableArrows, bool enableLabel = true);
+    void setAutoReset(std::vector<int> buttons);
     void setScheme(int numberLevels, int numberDevice, int schemeArrows = 0);
     void setButtonsName(QVector<QString> names);
     void setButtonsMode(QVector<bool> modes);

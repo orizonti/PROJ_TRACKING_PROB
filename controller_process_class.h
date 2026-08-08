@@ -10,15 +10,16 @@
 #include "aiming_class.h"
 //#include "rotation_find_executor.h"
 
-#include "IMAGE_PROCESSING/tracker_centroid.h"
-#include "IMAGE_PROCESSING/tracker_template.h"
+#include "tracker_centroid.h"
+#include "tracker_template.h"
+#include "tracker_neural.h"
 
 #include "engine_udp_interface.h"
 #include "engine_can_interface.h"
 #include "engine_canopen_interface.h"
 #include "engine_uart_interface.h"
 
-#include "image_processing_node.h"
+#include "module_image_processing.h"
 #include "message_command_structures.h"
 #include "device_rotary_interface.h"
 #include "device_laser_interface.h"
@@ -46,7 +47,7 @@ using TypeCamera = CameraInterfaceUniversal;
 using CommandPlatform = MessageGenericExt<ControlTX, MESSAGE_HEADER_ROTARY>;
 
 using TypeRotaryPlatform     = DeviceRotaryControl<UDPConnectionEngine    , CommandPlatform, ControlRX>;
-using TypeRotaryPlatform2    = DeviceRotaryControl<CANOpenConnectionEngine, CommandSetPosRotary, RequestPosRotary>;
+using TypeRotaryPlatform2    = DeviceRotaryControl<CANOpenConnectionEngine, CommandSetPosRotary, RequestPosRotaryInt>;
 using TypeRotaryMirrorRemote = DeviceRotaryControl<EmptyConnectionEngine  , CommandSetPosRotary, RequestPosRotary>;
 
 using TypeRotaryScanator = DeviceRotaryControl<CANConnectionEngine  , CommandSetPosRotary, CommandSetPosRotary>;
@@ -91,7 +92,7 @@ std::string TAG_NAME = QString("[%1 ]").arg("CONTROLLER",15).toStdString();
 static ProcessControllerClass* GetInstance(QObject* parent = nullptr);
 void printInfo();
 void initMessageDispatchers();
-
+void initProcessCalibration();
 
 //=============================================================
 static std::shared_ptr<TypeCamera>      DeviceCamera;
@@ -108,6 +109,7 @@ static constexpr int TypeRotaryUsed = USE_ROTARY_TYPE;
 static std::shared_ptr<ModuleImageProcessing > ModuleImageProc1;
 static std::shared_ptr<ModuleImageProcessing>  ModuleImageProc2;
 static std::shared_ptr<ModuleImageProcessing>  ModuleImageProc3;
+static std::shared_ptr<ModuleImageProcessing>  ModuleImageProc4;
 
 static std::shared_ptr<AimingClass>            ModuleAiming1;
 static std::shared_ptr<AimingClass>            ModuleAiming2;
@@ -128,7 +130,8 @@ static std::shared_ptr<MessageStorageInterface> RingBuffer2 ;
 static std::shared_ptr<DispatcherType>          Dispatcher2 ;
 
 static std::shared_ptr<MessageStorageInterface> RingBuffer3 ;
-static std::shared_ptr<DispatcherType2>         Dispatcher3 ;
+static std::shared_ptr<DispatcherType>          Dispatcher3 ;
+//static std::shared_ptr<DispatcherType2>          Dispatcher3 ; //PLATFORM MAGNITOGORSK
 //=============================================================
 static std::shared_ptr<VideoStreamRTSP>      ModuleVideoOutput;
 static std::shared_ptr<TypeAimingMonitoring> ModuleAimingMonitor1;
@@ -153,8 +156,9 @@ private:
 QThread ThreadProcess1;
 QThread ThreadProcess2;
 QThread ThreadProcess3;
-QThread ThreadProcessAiming;
+QThread ThreadProcess4;
 
+QThread ThreadProcessAiming;
 QThread ThreadCamera;
 QThread ThreadUtilite;
 
@@ -165,6 +169,7 @@ void setScheme4(std::shared_ptr<PassCoordClass<float>> DeviceControl);
 void setScheme5(std::shared_ptr<PassCoordClass<float>> DeviceControl);
 void setScheme6(std::shared_ptr<PassCoordClass<float>> DeviceControl);
 void setScheme7(std::shared_ptr<PassCoordClass<float>> DeviceControl);
+void setScheme8(std::shared_ptr<PassCoordClass<float>> DeviceControl);
 
 public slots:
 
@@ -174,6 +179,7 @@ void slotSetProcessAiming2(bool OnOff);
 void slotStartProcessRTSP(bool OnOff);
 
 void slotSetProcessCalibration(bool OnOff);
+void slotSetProcessCalibration2(bool OnOff);
 
 
 signals:

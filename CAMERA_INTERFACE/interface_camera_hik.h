@@ -13,7 +13,7 @@
 #include "device_generic_interface.h"
 
 class CameraInterfaceHIK;
-using CameraTypeStorage = CameraImageStorage<CameraInterfaceHIK>;
+using CameraTypeStorage = CameraImageStorage<CameraInterfaceHIK,QImage::Format_Grayscale8>;
 class CameraInterfaceHIK :public QObject, 
                           public SourceImageInterface, 
                           public SourceImageDisplayInterface, 
@@ -35,7 +35,7 @@ class CameraInterfaceHIK :public QObject,
   MeasurePeriodNode FrameMeasureProcess;
 
   QString getName() override { return QString::fromStdString(TAG_NAME); };
-  std::shared_ptr<SourceImageInterface> getImageSourceChannel() override;
+  std::shared_ptr<SourceImageInterface> getImageSourceChannel(int channels = 1) override;
   static cv::Mat inputImage;
   static std::mutex mutexGetImage;
 
@@ -112,7 +112,15 @@ class CameraInterfaceHIK :public QObject,
            std::vector<std::shared_ptr<CameraTypeStorage>> ImageChanneledStore;
   typename std::vector<std::shared_ptr<CameraTypeStorage>>::iterator CurrentStoreChannel;
 
+  std::vector<float> ListParameters{0.5};
+  std::vector<std::tuple<float,float,int>> ListRanges{{0.01,1.0,100}};
+  void appendParameter(float Value, std::tuple<float,float,int> Range)
+  { ListParameters.push_back(Value); ListRanges.push_back(Range); }
+
+  std::vector<float> getListParameters() { return ListParameters ; }
+  std::vector<std::tuple<float,float,int>> getListRanges() { return ListRanges; } 
   //=====================================================
+  
 
   bool PrintDeviceInfo(MV_CC_DEVICE_INFO* pstMVDevInfo);
   void EnumerateCameras();

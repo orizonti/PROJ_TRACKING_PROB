@@ -18,7 +18,7 @@
 #include "engine_canopen_interface.h"
 #include "engine_uart_interface.h"
 
-#include "image_processing_node.h"
+#include "module_image_processing.h"
 #include "message_command_structures.h"
 #include "device_rotary_interface.h"
 #include "device_laser_interface.h"

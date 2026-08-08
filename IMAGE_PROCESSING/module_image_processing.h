@@ -20,7 +20,6 @@
 #include "register_settings.h"
 #include "thread_operation_nodes.h"
 
-
 class NodeRectToCoord: public PassCoordClass<float>
 {
   public:
@@ -38,6 +37,50 @@ class NodeRectToCoord: public PassCoordClass<float>
 };
 
 
+#include "storage_ring_buffer.h"
+#include <expected>
+template<>
+class RingBuffer<cv::Mat> 
+{
+private:
+    std::vector<cv::Mat> buffer;
+    size_t head {0};  // index of the oldest element
+    size_t tail {0};  // index where the next element will be written
+    size_t count{0};  // current number of stored elements
+    size_t size_buffer;
+    std::mutex lock_buffer;
+       int last{-1};
+
+public:
+    explicit RingBuffer(size_t capacity) : buffer(capacity), size_buffer(capacity) {} 
+
+    RingBuffer(const RingBuffer&) = delete;
+    RingBuffer& operator=(const RingBuffer&) = delete;
+    cv::Mat element_empty;
+
+    void push_copy(const cv::Mat& value);
+    void push(const cv::Mat& value); 
+    cv::Mat& pop();
+    auto try_pop() -> std::expected<std::reference_wrapper<cv::Mat>,bool>;
+    auto try_front() -> std::expected<std::reference_wrapper<cv::Mat>, bool>;
+    auto try_back() -> std::expected<cv::Mat, bool>;
+    cv::Mat& front();  
+    cv::Mat& back(); 
+
+
+    size_t available()const { return count; }
+    size_t capacity() const { return buffer.size(); }
+      bool empty()    const { return count == 0; }
+      bool full()     const { return count == buffer.size(); }
+
+    void clear() 
+    {
+        head = tail = 0;
+        count = 0;
+    }
+
+};
+
 
 class ModuleImageProcessing : public QObject, 
                               public SourceImageInterface, 
@@ -49,25 +92,39 @@ class ModuleImageProcessing : public QObject,
 Q_OBJECT
 public:
           enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};
+          enum class ModesProcessing  {ModeProcess1 = 0, ModeProcess2 = 1, ModeProcess3 = 2};
           enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};
+
+          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; 
+          enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; 
+          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FILTER=4}; 
+
           std::atomic<bool> BlockInput{false};
 
-ModuleImageProcessing(QString name = "[TRACKER]", QObject* parent = 0); 
-ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]" , QObject* parent = 0); 
+ModuleImageProcessing(QString name = "TRACKER", QObject* parent = 0); 
+ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" , QObject* parent = 0); 
 
 ~ModuleImageProcessing() { } 
 
     //==================================================
-                   int periodProcess = 20;
                    QTimer timerProcessImage;
-                   void printInfo();
+
+    virtual void printInfo();
+    void init();
+
+    RingBuffer<cv::Mat> BufferInput {20};
+    RingBuffer<cv::Mat> BufferOutput{20};
+
     public slots:
-    virtual void SlotProcessImage(const cv::Mat& Image) {};
-    virtual void SlotProcessImage() = 0;
+    virtual void slotProcessImage(const cv::Mat& Image) {};
+    virtual void slotProcessImage() = 0;
     friend ModuleImageProcessing& operator>>(const cv::Mat& Image, ModuleImageProcessing& Module);
     friend std::shared_ptr<ModuleImageProcessing> operator>>(const cv::Mat& Image, std::shared_ptr<ModuleImageProcessing> Module);
     
     public:
+    ModesProcessing ModeProcessingState = ModesProcessing::ModeProcess1;
+    void setModeProcessing(ModesProcessing Mode) { ModeProcessingState = Mode; 
+                                                   qDebug() << TAG_NAME.c_str() << "[MODE]" << (int)Mode; }
 
     NodeCoordPassNop<float> NopNode;
     PassCoordClass<float>& operator>>(PassCoordClass<float>& Receiver) override 
@@ -91,7 +148,9 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
     //SourceImageDisplayInterface
         bool isSourceActive() override { return isEnabled(0); }
         void getImageToDisplay(QImage& ImageDst)   override;
+        bool isTrackAvailable() override { return true; }
 
+               NodeCoordStorage<float>* getTrack() override { return &CoordsTrack; };  
     const std::vector<QPair<int,int>>& getPoints() override;  
     const std::vector<QRect>&           getRects() override;  
     const std::string&                   getInfo() override;  
@@ -115,7 +174,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
     std::vector<std::shared_ptr<ModuleImageProcessing>> Links;
     //===================================================================================
                           void setInput(const QPair<float,float>& Coord) override;
-    const QPair<float,float>& getOutput()           override  { return CoordsObject[0]; }
+    const QPair<float,float>& getOutput()           override  { return CoordsObject[COORD_STABLE]; }
     
     void SetSlaveMode(ModesModule Mode)   { ModeProcessing  = Mode; StateProcessing = StatesModule::Idle; }
 
@@ -129,6 +188,14 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
       qDebug() << TAG_NAME.c_str() << "[BLOCK INPUT]" << OnOff;
       this->BlockInput  = OnOff; 
     } ;
+
+    void SetBlockInput (bool OnOff, int Delay) 
+    { 
+      qDebug() << TAG_NAME.c_str() << "[BLOCK INPUT]" << OnOff << "[DELAY]" << Delay;
+                                            BlockInput = true;
+      QTimer::singleShot(Delay,[this](){BlockInput = false; });
+    } ;
+
 
     bool isDisabled()  { return StateProcessing == StatesModule::Disabled; } 
     bool isIdle()      { return StateProcessing == StatesModule::Idle;     } 
@@ -148,65 +215,86 @@ ModuleImageProcessing(int width, int height, int size,QString name = "[TRACKER]"
     virtual void SlotStartProcessing();
 
     virtual void SlotSelectObject(std::pair<float,float> PointRelative) {};
+
+    virtual int getNumberChannelsWait() { return 1; };
     //===================================================================================
     public:
     void resetOutput();
 
-    virtual void SetThreshold(float Value)    { this->Threshold = Value; } ;
-            void SetPeriodProcess(int period) { periodProcess = period; };
+            void SetPeriodProcess(int period) { timerProcessImage.setInterval(period); };
+    virtual void SetThreshold(float Value)    { ListParameters[0] = Value/100; } ;
     //===================================================
     //DeviceGenericHandleControl
-	  void setParam (uint16_t CommandID, float    CommandParam) override {};
-	  void setValue (float Value) override { SetThreshold((int)Value); };
+	  void setParam (uint16_t CommandID, float    CommandParam) override;
+	  void setValue (float Value) override { SetThreshold(Value); };
 	  void setEnable(bool OnOff, uint16_t Number = 0) override;
     bool isEnabled(int channel)  override { return !isDisabled(); } 
     bool isActive() override { return true; } 
 
-
     NodeSignalAdapter NodeSignalEnable{this,0};
     NodeSignalAdapter NodeSignalFault {this,1};
-    //===================================================
+    NodeSignalAdapter NodeSignalStep  {this,5};
 
+    std::vector<std::shared_ptr<PortAdapterParam<ModuleImageProcessing>>> PortInput;
+    std::vector<std::shared_ptr<NodeParamSignalAdapter                 >> PortOutput;
+    NodeValueThinning<float> Thinning;
+
+    virtual void setValue1(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value; };
+    virtual void setValue2(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value; };
+    virtual void setValue3(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value; };
+
+    virtual void setInput1(const QPair<float,float>& Coord){ CoordsInput[0] = Coord; };
+    virtual void setInput2(const QPair<float,float>& Coord){ CoordsInput[1] = Coord; };
+    virtual void setInput3(const QPair<float,float>& Coord){ CoordsInput[2] = Coord; };
+    //===================================================
     protected:
-    std::mutex MutexImageAccess;
-    std::mutex MutexImageAccessDisplay;
     std::mutex MutexInput;
 
-    std::vector<cv::Mat> ImagesInput{10};
-    std::vector<cv::Mat> ImagesOutput{10};
-
-    std::vector<cv::Mat>::iterator ImageInput {ImagesInput.begin()};
-    std::vector<cv::Mat>::iterator ImageOutput{ImagesOutput.begin()};
+    std::atomic<bool> isOutputAvailable = false;
 
     cv::Mat  ImageTemp1;
     cv::Mat  ImageTemp2;
     cv::Mat  ImageTemp3;
     cv::Mat  ImageProcessing;
     cv::Mat  ImageProcessingROI;
-      QImage ImageToDisplay;
+    cv::Mat  ImageProcessingROI2;
+    cv::Mat  ImageProcessingROIBinary;
+    cv::Mat  ImageToDisplay;
+     QImage  ImageToDisplayGray;
 
     //==================================================
             bool IsROIValid(cv::Rect& ROI);
             void CheckCorrectROI(cv::Rect& ROI);
     //===================================================
-
     public:
     //PROCESSING DATA
-    std::vector<QPair<float,float>> CoordsObject {3};
+    cv::Rect RectCurrent;
+            NodeCoordStorage<float> CoordsTrack{60};
+    std::vector<QPair<float,float>> CoordsObject{4};
+    std::vector<QPair<float,float>> CoordsInput {3};
+                 std::vector<float> ValuesInput {3};
+
              std::vector<cv::Rect > RectsObject  {2};
              std::vector<cv::Point> PointsProcess{2};
-                                int Threshold = 50;
                                 int SizeROI  = SettingsRegister::GetValue("PROCESSING_ROI1");
                  QPair<float,float> SizeImage{SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE")};
 
                StatesModule StateProcessing { StatesModule::Disabled }; 
                 ModesModule ModeProcessing  { ModesModule::Master}; 
+
+    std::vector<float> ListParameters{0.5};
+    std::vector<std::tuple<float,float,int>> ListRanges{{0.01,1.0,100}};
+    void appendParameter(float Value, std::tuple<float,float,int> Range)
+    { ListParameters.push_back(Value); ListRanges.push_back(Range); }
+
+    std::vector<float> getListParameters() { return ListParameters ; }
+    std::vector<std::tuple<float,float,int>> getListRanges() { return ListRanges; } 
     //=======================================================================================
     public:
     //DISPLAY DATA
     std::string TAG_NAME = "[ TRACKER ]";
     std::string INFO     = "[ NO DATA ]";
-    std::vector<QPair<int,int>> CoordsImage{2};
+    std::vector<QPair<int,int>> CoordsImage{100};
     std::vector<QRect>          RectsImage {2};
     std::vector<double>         ValuesImage{0,0,0,0,0,0,0,0,0,0,0};
     //=======================================================================================
@@ -234,3 +322,4 @@ cv::Rect& operator*(cv::Rect& rect, T Scale)
 }
 
 #endif 
+

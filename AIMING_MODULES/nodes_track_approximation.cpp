@@ -1,5 +1,6 @@
 #include "nodes_track_approximation.h"
 
+
 template<>
 void PolynomApproximation<2>::reset()
 {
@@ -18,30 +19,10 @@ void PolynomApproximation<2>::reset()
 }
 
 template<>
-void PolynomApproximation<3>::reset()
-{
-    //================================================
-    TrackInput.rollbackStore(SizeWindow - StepsRollback);
-           IndexInput = 0;
-
-    for(auto& coord_last: TrackInput)
-    {
-    A_MAT3(IndexInput, 0) = coord_last.first * coord_last.first;
-    A_MAT3(IndexInput, 1) = coord_last.first;
-    A_MAT3(IndexInput, 2) = 1.0;
-     Y_VEC(IndexInput) = coord_last.second;   IndexInput++; 
-    }
-    //================================================
-}
-
-template<>
 void PolynomApproximation<2>::setInput(const QPair<float,float>& Coord) 
 {
-    Coord >> TrackInput; 
-    Coord.first >> NodeAvarageStep >> StepTimeScale;
-                      posLast = Coord; 
-    posFuture.first = posLast.first + StepTimeScale*StepsForecasting;  
-
+              Coord >> TrackInput; Coord.first >> NodeAvarageStep >> StepTimeScale;
+    posLast = Coord;
     if(isLoaded()) reset();
 
     sums[0] += Coord.first;
@@ -52,7 +33,6 @@ void PolynomApproximation<2>::setInput(const QPair<float,float>& Coord)
     trackPolynom[2] = 0;
     trackPolynom[1] = (SizeWindow * sums[2] - sums[0] * sums[1]) / (SizeWindow * sums[3] - sums[0] * sums[0]);
     trackPolynom[0] = (sums[1] - trackPolynom[1] * sums[0]) / SizeWindow;
-
 
     getFuture();
 }
@@ -83,6 +63,7 @@ std::vector<float> PolynomApproximation<2>::getApproximation(NodeCoordStorage<fl
 
 }
 
+
 template<>
 std::vector<float> PolynomApproximation<2>::getApproximation(std::span<std::pair<float,float>> track)   
 {
@@ -104,14 +85,29 @@ std::vector<float> PolynomApproximation<2>::getApproximation(std::span<std::pair
 }
 
 //=====================================================================================
+
+template<>
+void PolynomApproximation<3>::reset()
+{
+    //================================================
+    TrackInput.rollbackStore(SizeWindow - StepsRollback);
+           IndexInput = 0;
+
+    for(auto& coord_last: TrackInput)
+    {
+    A_MAT3(IndexInput, 0) = coord_last.first * coord_last.first;
+    A_MAT3(IndexInput, 1) = coord_last.first;
+    A_MAT3(IndexInput, 2) = 1.0;
+     Y_VEC(IndexInput) = coord_last.second;   IndexInput++; 
+    }
+    //================================================
+}
+
 template<>
 void PolynomApproximation<3>::setInput(const QPair<float,float>& Coord) 
 {
-
-    Coord >> TrackInput; 
-    Coord.first >> NodeAvarageStep >> StepTimeScale;
-                      posLast = Coord; 
-          posFuture = posLast;  
+              Coord >> TrackInput; Coord.first >> NodeAvarageStep >> StepTimeScale;
+    posLast = Coord;
     if(isLoaded()) reset();
 
     //qDebug() << "[ TRACK INPUT ]" << Coord.first << Coord.second << "IDX: " << IndexInput;
@@ -130,7 +126,6 @@ void PolynomApproximation<3>::setInput(const QPair<float,float>& Coord)
     trackPolynom[1] = RESULT(1);
     trackPolynom[2] = RESULT(0); getFuture(); 
 
-    //qDebug() << OutputFilter::Filter(50) << "[TIME SCALE]" << StepTimeScale << "[MILLI]";
                                                             //MeasurePeriod++;
     //qDebug() << OutputFilter::Filter(10) << "[ GET APPOROX TIME]" << StepTimeScale;
     //qDebug() << "[ GET APPOROX ]" << trackPolynom[0] << trackPolynom[1] << trackPolynom[2] << "INDEX: " <<  IndexInput << "TIME: " << MeasurePeriod.getMicroseconds();

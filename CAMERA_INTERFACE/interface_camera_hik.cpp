@@ -36,10 +36,10 @@ void __stdcall CameraInterfaceHIK::ImageCallBackEx(unsigned char * pData, MV_FRA
 }
 
 std::pair<float,float> CameraInterfaceHIK::getTickPeriod() { return std::pair<float,float>(FrameMeasureInput.TickPeriod, 
-                                                                                    FrameMeasureProcess.TickPeriod);};
+                                                                                           FrameMeasureProcess.TickPeriod);};
 
 
-std::shared_ptr<SourceImageInterface> CameraInterfaceHIK::getImageSourceChannel()
+std::shared_ptr<SourceImageInterface> CameraInterfaceHIK::getImageSourceChannel(int channels)
 {
   auto ImageSourceChannel = ImageChanneledStore.back();
                             ImageChanneledStore.push_back(std::make_shared<CameraTypeStorage>(this,SizeImage));

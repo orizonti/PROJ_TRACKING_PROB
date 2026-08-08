@@ -11,10 +11,8 @@
 #include <opencv2/opencv.hpp>
 #include <QFile> 
 
-#include "optimization_threshold.h"
-#include "image_processing_node.h"
-#include "image_processing_node.h"
-#include "filter_blotch.h"
+#include "module_image_processing.h"
+#include "node_contour_processing.h"
 #include "engine_statistics_track.h"
 #include "tracker_centroid.h"
 
@@ -28,7 +26,6 @@ public:
     FinderObjectMoving(int width, int height, int size ,QObject* parent); 
    ~FinderObjectMoving();
 
-         FilterBlotchClass FilterBlotch;
     ContoursProcessorClass FindContours;
     ThresholdOptimizatorEngine ThresholdAdjuster{PROCESS_METHOD::PARALLEL_BY_DISPERSION};
 
@@ -41,6 +38,7 @@ public:
     bool CheckCentroid(); 
 
     void ProcessImage(cv::Mat& Image);
+    void init();
 
     using TrackerIterator = std::vector<std::shared_ptr<ImageTrackerCentroid>>::iterator ;
 
@@ -49,9 +47,8 @@ public:
     std::vector<std::shared_ptr<ImageTrackerCentroid>      > TrackersIdle;
 
     std::vector<std::shared_ptr<EstimatorTrackHold<float>> > TrackEstimators;
-
-    std::vector<NodeCoordPassThinning<float>> NodesThinning{10};
                            std::vector<float> TrackEstimations{10};
+    std::vector<NodeCoordPassThinning<float>> NodesThinning{10};
 
     bool isTrackerHasDublicate(std::shared_ptr<ImageTrackerCentroid> TrackerCheck);
     bool isRectOnTrack(cv::Rect rect);
@@ -69,12 +66,13 @@ public:
     void makeFilters();
     //=====================================================
 
+   void initTrackers();
    void resetState() override;
 public  slots:
    void SlotResetProcessing() override;
    void SlotStartProcessing() override;
 private  slots:
-   void SlotProcessImage()    override;
+   void slotProcessImage()    override;
 };
 
 #endif 

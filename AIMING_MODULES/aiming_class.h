@@ -31,7 +31,7 @@ class TimeIntegratorClass : public PassCoordClass<T>
 
     std::chrono::time_point<std::chrono::high_resolution_clock> LastTimePoint;
 	         float StepPeriod = 0;
-  void Reset() { StepPeriod = 0;}
+  void Reset() { StepPeriod = 0; PassCoordClass<float>::OutputCoord = {0,0}; }
 
 	void setInput(const QPair<T,T>& Coord) override
 	{
@@ -44,6 +44,7 @@ class TimeIntegratorClass : public PassCoordClass<T>
     CoordTemp = PassCoordClass<float>::OutputCoord + Coord*StepPeriod;
     CoordTemp >> Saturation >> PassCoordClass<float>::OutputCoord;
 	}
+  void setOffset(std::pair<float,float> Coord) { PassCoordClass<float>::OutputCoord += Coord; }  
 
 };
 
@@ -97,33 +98,41 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   TypeEnumAiming AimingState = AimingDirect;
   static constexpr int TypeAimingSchemeUsed = USE_AIMING_SCHEME;
 
-  float sizeWindowApprox = 20;
+  float sizeWindowApprox = 60;
   float sizeRollbackApprox = 10;
   float sizeFutureStep = sizeRollbackApprox/sizeWindowApprox;
-  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox};
-  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox};
+  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.0001};
+  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.0001};
 
-         int periodProcessInput = 20;
-         int periodProcess = 2;
+         int periodProcessInput = 5;
+         int periodProcess = 1;
          //int periodProcess = periodProcessInput/sizeRollbackApprox;
 
   NodeCoordPassValue<float> PickValue; NodeCoordJoinValue<float> JoinValue;
   NodeCoordSplitToTime<float> SplitToTime1; 
   NodeCoordSplitToTime<float> SplitToTime2; 
+  NodeCoordAvarageStep<float> AvarageStep{8};
 
-  
+
+  NodeCoordGain<float> GainPixelAngle{0.0134};
+
   std::vector<float> GainList {0.1,
-                               0.0,
-                               0.0,
-                               1.0,
+                               0.1,
+                               1.0 ,
+                               1.0 ,
                                1.0};
+
+  void setZoom(float Pos);
 
   void setGain(float Gain, int Number); 
   void setGainList(float Gain1, float Gain2, float Gain3, float Gain4);
   void setCommand(CommandDevice<0> Command);
+  void setHaltDelayed(int delay);
+  bool BlockInput = false;
   
 
   MeasurePeriodNode FrameMeasureInput;
+  MeasurePeriodNode FrameMeasureControl;
   
        RotateVectorClass<float> Rotation;
   NodeCoordAxisInversion<float> AxisInversion{0};
@@ -132,7 +141,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   NodeCoordDifference<float> Substract;
   NodeCoordDifference<float> Substract2;
          NodeCoordSum<float> Sum;
-        NodeCoordGain<float> Gain{10};
+        NodeCoordGain<float> Gain {10};
+        NodeCoordGain<float> Gain2{10};
   NodeCoordSaturation<float> Saturation{30000};
   NodeCoordPassFilter<float> PassFilter{30};
         NodeCoordFlip<float> FlipCoord;
@@ -142,6 +152,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   const QPair<float, float>& GetAimPosition();  //AIM POSITION IS SET MANUAL OR FROM CAMERA 
   const QPair<float, float>& GetBeamPosition(); //BEAM POSITION IS SET FROM CAMERA 
   const QPair<float, float>& GetAimingError(); 
+  const QPair<float, float>& GetDevicePosition();  
 
   float GetAimingErrorAbs(); 
   
@@ -155,9 +166,10 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void slotProcessLoop2();
   void slotProcessLoop3();
   void slotProcessLoop4();
-
-  void slotProcessLoopForCalibration();
-  void slotProcessDirect1();
+  void slotProcessLoop5();
+  void slotProcessLoop6();
+  void slotProcessLoop7();
+  void slotProcessCalibration();
 
 
   void slotStartProcessing();
@@ -179,6 +191,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   //========================================================
   void SetAimingPosition   (const QPair<float, float>& Coord);
   void SetAimingPositionAbs(const QPair<float, float>& Coord);
+  void SetDevicePos(const QPair<float, float>& Coord);
 
   void SetRangeCoords  (const QPair<float, float>& Range);
 
@@ -204,10 +217,12 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 
   NodeSignalAdapter NodeSignalEnable{this,0};
   NodeSignalAdapter NodeSignalFault {this,1};
+  NodeSignalAdapter NodeSignalStep {this,5};
   //======================================================
   
   BlockCounterClass PassCounter = BlockCounterClass(200,true);
   
+  std::shared_ptr<PortAdapter<AimingClass>> PortSetPosDevice  = nullptr;
   std::shared_ptr<PortAdapter<AimingClass>> PortSetAiming  = nullptr;
   std::shared_ptr<PortAdapter<AimingClass>> PortMoveAiming = nullptr;
   std::shared_ptr<PortAdapter<AimingClass>> PortCalibration= nullptr;
@@ -217,13 +232,16 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   
   SignalPortAdapter PortSignalSetAiming;
   
-  PIDClass ModulePID;
+  PIDClass ModulePID1;
+  PIDClass ModulePID2;
+  PIDClass ModulePID3;
   
   StatisticNode<float> AimingStatistic;
   StatisticNode<float> FaultStatistic;
   
   
   //DESIERED COORDS THAT GET FROM CAMERA OR SET MANUAL
+  float ErrorNorm = 0;
   QPair<float, float> CoordNullPosition {0.0,0.0}; 
   QPair<float, float> CoordAim          {0.0,0.0}; 
   QPair<float, float> CoordInput        {0.0,0.0}; 
@@ -235,8 +253,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   QPair<float, float> CoordOutputCorrection{0.0,0.0}; 
   QPair<float, float> CoordCorrectCalib{0.0,0.0}; 
 
-  QPair<float, float> CoordBeamPos      {0.0,0.0}; 
-  QPair<float, float> ZeroCoord      {0.0,0.0}; 
+  QPair<float, float> CoordDevicePos    {0.0,0.0}; 
+  QPair<float, float> ZeroCoord         {0.0,0.0}; 
   
   //PROCESSING COORDS DURING AIMING
   QPair<float, float> CoordAimingError    {0.0,0.0};
@@ -244,12 +262,17 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   QPair<float, float> VectorVelocityOutput{0.0,0.0};
   QPair<float, float> VectorAccelOutput   {0.0,0.0};
   QPair<float, float> VectorOutput        {0.0,0.0};
+  QPair<float, float> VectorOutput2        {0.0,0.0};
+  QPair<float, float> VectorCorrection    {0.0,0.0};
   QPair<float, float> VectorOutputProlong {0.0,0.0};
+  QPair<float, float> VectorStep          {0.0,0.0};
   //==========================================
   std::queue<QPair<float,float>> CoordsInput;  
 
   TimeIntegratorClass<float> Integrator;
   TimeIntegratorClass<float> IntegratorInput;
+  TimeIntegratorClass<float> IntegratorInput2;
+  bool TestFlag = false;
 };
 
 

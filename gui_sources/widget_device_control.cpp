@@ -257,6 +257,12 @@ void WidgetDeviceControl::enableScheme(bool enableState,
     if(!enableArrows) groupArrows->hide();
 }
 
+void WidgetDeviceControl::setAutoReset(std::vector<int> buttons)
+{
+  buttonsOnOff[buttons[0]]->setChecked(true);
+  for(auto number: buttons) buttonsOnOff[number]->setAutoExclusive(true);
+}
+
 void WidgetDeviceControl::setScheme(int numberLevels, int numberDevice, int schemeArrows) {
 
     for(int n = 0; n < numberLevels; n++)
