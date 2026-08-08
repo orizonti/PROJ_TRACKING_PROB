@@ -480,6 +480,9 @@ void ProcessControllerClass::setScheme8(std::shared_ptr<PassCoordClass<float>> D
 
    ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
 
+   ModuleAiming1->setPeriodProcess(5);
+   ModuleAiming1->setPeriodInput(50);
+
    ModulesActive.push_back(ModuleImageProc1);
    ModulesActive.push_back(ModuleImageProc2);
    ModulesActive.push_back(ModuleImageProc4);

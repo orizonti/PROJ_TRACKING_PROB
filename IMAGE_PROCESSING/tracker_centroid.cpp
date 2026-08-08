@@ -90,15 +90,15 @@ void ImageTrackerCentroid::slotProcessImage()
 //                                                          << "[ PERIOD INPUT ]" << FrameMeasureInput.getMilliseconds()
 //                                                          << SourceImage->empty();
 
-  if(SourceImage->empty()) { if(!FilterKalman2.isLoaded) return;
-                                 FilterKalman2 >> CoordsTrack;
-                            //FilterKalman >> TrackApproximation >> CoordsTrack;
-                            FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput(); 
-                            passCoord(); 
-
-                            return; }
+//  if(SourceImage->empty()) { if(!FilterKalman2.isLoaded) return;
+//                                 FilterKalman2 >> CoordsTrack;
+//                            //FilterKalman >> TrackApproximation >> CoordsTrack;
+//                            FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput(); 
+//                            passCoord(); 
+//
+//                            return; }
   
-  //if(SourceImage->empty()) return;                      
+  if(SourceImage->empty()) return;                      
                                                        
   //====================================================================
                     BufferInput.push_copy(SourceImage->getImageToProcess()); 
@@ -111,8 +111,8 @@ void ImageTrackerCentroid::slotProcessImage()
   {
    processImage(ImageProcessing, RectsObject[0]); 
    //CoordsObject[COORD_PROCESS] >> FilterKalman3; //FilterKalman >> TrackApproximation;
-   CoordsObject[COORD_PROCESS] >> FilterKalman2 >> CoordsObject[COORD_STABLE];
-   //CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
+   //CoordsObject[COORD_PROCESS] >> FilterKalman2 >> CoordsObject[COORD_STABLE];
+   CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
    correctOutput(); 
 
    //qDebug() << TAG_NAME.c_str() << "[OUTPUT]" << CoordsObject[COORD_STABLE].first << CoordsObject[COORD_STABLE].second

@@ -79,7 +79,7 @@ void AimingClass::setProcessScheme(int Scheme)
 
   qDebug() << TAG_NAME.c_str() << "[SET SCHEME]" << Scheme;
 
-	ModulePID1.setGainList(0.05,0.0003,0.0001,1);
+	ModulePID1.setGainList(0.38,0.0220,0.0050,1);
 
 	ModulePID2.setGainList(0.01,0.00,0,1);
 	ModulePID3.setGainList(0.01,0.00,0,1);
@@ -224,7 +224,7 @@ void AimingClass::slotProcessLoop2()
      CoordAim >> Substract >> CoordAimingError; 
      ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
 
-   if(BlockInput && ErrorNorm < 90) { BlockInput = false; }
+   //if(BlockInput && ErrorNorm < 90) { BlockInput = false; }
    if(BlockInput) return;
 
      FrameMeasureInput++;
@@ -245,7 +245,7 @@ void AimingClass::slotProcessLoop2()
        qDebug() << TAG_NAME.c_str() << "[STEP]" << VectorOutput.first << VectorOutput.second
        << "[INT]" << IntegratorInput.OutputCoord.first << IntegratorInput.OutputCoord.second;
 
-       PassCoordClass::passCoord(); setHaltDelayed(1000); 
+       PassCoordClass::passCoord(); setHaltDelayed(400); 
        true >> NodeSignalStep; 
        return;
      }   
@@ -261,9 +261,11 @@ void AimingClass::slotProcessLoop2()
    }
 
 
-   //if(BlockInput) return;
-   //CoordAimingError >> Gain(1.0/5.0) >> ModulePID1 >> IntegratorInput(120,20) >> AxisInversion(2) >> VectorOutput; 
-   //PassCoordClass::passCoord();
+   if(BlockInput) return;
+
+   auto Ratio = float(periodProcess)/float(periodProcessInput);
+   CoordAimingError >> Gain(Ratio) >> ModulePID1 >> IntegratorInput(120,20) >> AxisInversion(2) >> VectorOutput; 
+   PassCoordClass::passCoord();
 
 
 }

@@ -106,6 +106,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 
          int periodProcessInput = 5;
          int periodProcess = 1;
+
+  void setPeriodProcess(int period){ periodProcess = period;      }
+  void setPeriodInput(int period)  { periodProcessInput = period; }
          //int periodProcess = periodProcessInput/sizeRollbackApprox;
 
   NodeCoordPassValue<float> PickValue; NodeCoordJoinValue<float> JoinValue;
