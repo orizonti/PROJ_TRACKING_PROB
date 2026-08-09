@@ -28,7 +28,7 @@ void TrackerNeural::slotProcessImage()
   try 
   {
                     BufferInput.push_copy(SourceImage->getImageToProcess()); 
-  ImageProcessing = BufferInput.front(); if(ImageProcessing.empty())  return;   
+  ImageProcessing = BufferInput.front()*1.0; if(ImageProcessing.empty())  return;   
 
   //==================================================================================
   //cv::cvtColor(ImageProcessing,ImageProcessing,cv::COLOR_RGBA2BGR); 

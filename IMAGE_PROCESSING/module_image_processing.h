@@ -237,7 +237,10 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
 
     std::vector<std::shared_ptr<PortAdapterParam<ModuleImageProcessing>>> PortInput;
     std::vector<std::shared_ptr<NodeParamSignalAdapter                 >> PortOutput;
-    NodeValueThinning<float> Thinning;
+    std::vector<std::shared_ptr<NodeCoordSignalAdapter                 >> PortOutputCoord;
+
+    NodeValueThinning<float> ThinningValue;
+    NodeCoordPassThinning<float> ThinningCoord;
 
     virtual void setValue1(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value; };
     virtual void setValue2(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value; };

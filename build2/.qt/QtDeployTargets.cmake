@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_ImageProcProject_FILE /home/orangepi/DEVELOPMENT/PROJECTS/CURRENT/PROJ_TRACKING_PROB/build2/ImageProcProject)
+set(__QT_DEPLOY_TARGET_ImageProcProject_TYPE EXECUTABLE)

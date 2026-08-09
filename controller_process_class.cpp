@@ -164,10 +164,8 @@ ModuleAimingMonitor1 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,
 ModuleAimingMonitor2 = make_shared<TypeAimingMonitoring>(ConnectionProcessorUDP,1);
 ModuleAimingMonitor3 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,2);
 
-ModuleAimingMonitor1->linkToModule(ModuleImageProc1);
-
-ModuleAimingMonitor2->setFrequency(30);
-ModuleAimingMonitor2->linkToModule(ModuleImageProc2);
+ModuleAimingMonitor1->linkToModule(ModuleImageProc2->PortOutputCoord[0]);
+ModuleAimingMonitor2->linkToModule(ModuleImageProc2->PortOutputCoord[0]);
 
 
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_SCANATOR)
@@ -290,8 +288,8 @@ void ProcessControllerClass::initProcessCalibration()
   ModuleAiming1->setProcessScheme(AIMING_SCHEME_CALIBRATION);
 
              slotStartProcessRTSP(true);
-  ModuleAimingMonitor1->startWork(true);
-  ModuleAimingMonitor2->startWork(true);
+  ModuleAimingMonitor1->startWork(true,20);
+  //ModuleAimingMonitor2->startWork(true);
 
   QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;
   QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;

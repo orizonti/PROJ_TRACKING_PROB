@@ -19,6 +19,7 @@
 #include "SETTINGS_PATH.h"
 #include PATH_SETTINGS_DEFINES
 #include "node_kalman_filter.h"
+#include "interface_node_signal_adapter.h"
 
 template<typename T>
 class TimeIntegratorClass : public PassCoordClass<T>
@@ -221,6 +222,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   NodeSignalAdapter NodeSignalEnable{this,0};
   NodeSignalAdapter NodeSignalFault {this,1};
   NodeSignalAdapter NodeSignalStep {this,5};
+
   //======================================================
   
   BlockCounterClass PassCounter = BlockCounterClass(200,true);

@@ -402,9 +402,9 @@ void WidgetDeviceControl::linkSignals()
 
         QObject::connect(&timerCheckDevice, &QTimer::timeout, [this]() mutable
         {
-            NodeSynchronizer.synchronizePeers();
-            State = DeviceLinked->getPair(); 
-            labelState->setText(QString("%1\n%2").arg(State.first).arg(State.second));
+            //NodeSynchronizer.synchronizePeers();
+            //State = DeviceLinked->getPair(); 
+            //labelState->setText(QString("%1\n%2").arg(State.first).arg(State.second));
         });
     }
 

@@ -298,6 +298,7 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
                 "controller_process_class.cpp"
                 "stream_video_rtsp.cpp"
 
+                "./AIMING_MODULES/aiming_monitoring_module.cpp"
                 "./AIMING_MODULES/node_kalman_filter.cpp"
                 "./AIMING_MODULES/nodes_track_approximation.cpp"
                 "./AIMING_MODULES/aiming_class.cpp"

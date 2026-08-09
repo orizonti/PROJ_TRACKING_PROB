@@ -115,21 +115,17 @@ void ImageTrackerCentroid::slotProcessImage()
    CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
    correctOutput(); 
 
-   //qDebug() << TAG_NAME.c_str() << "[OUTPUT]" << CoordsObject[COORD_STABLE].first << CoordsObject[COORD_STABLE].second
-   //                             << "[FILTERED]" << CoordsObject[COORD_FILTER].first << CoordsObject[COORD_FILTER].second;
    //checkTrack();  if(DetectorLoss.isDetected()) qDebug() << "[LOSS DETECTED] !!!!!" << DetectorLoss.StatSignal.ValueAvarage;
    //               if(DetectorLoss.isDetected()) { resetState(); DetectorLoss.reset(); 
    //                  MeasurePeriod1++;
    //                 return; }
 
-    ValuesImage[SUM] >> Stat1 >> Thinning(200) >> PortOutput[0];
-  }
+    ValuesImage[SUM] >> Stat1 >> ThinningValue(10) >> PortOutput[0];
+    CoordsObject[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0];
 
-  //if(!isTrackHold())
-  //{
-  //  qDebug() << TAG_NAME.c_str() << "[GET OUTPUT FROM FILTER]";
-  //              FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput();
-  //}
+   //qDebug() << TAG_NAME.c_str() << "[OUTPUT]" << CoordsObject[COORD_STABLE].first << CoordsObject[COORD_STABLE].second
+   //                                           << QThread::currentThread();
+  }
 
    CoordsObject[COORD_STABLE] >> CoordsTrack;
 

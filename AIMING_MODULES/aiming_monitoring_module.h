@@ -9,6 +9,41 @@
 #include <atomic>
 #include <chrono>
 #include <interface_pass_coord.h>
+#include <interface_node_signal_adapter.h>
+#include <QTimer>
+
+
+class WorkerMonitoring : public QObject
+{
+  Q_OBJECT
+  public:
+    WorkerMonitoring(PassCoordClass<float>* Source, PassCoordClass<float>* Sink, QObject* parent = nullptr): 
+    QObject(parent)
+    {
+    CoordSink = Sink;
+    CoordSource = Source;
+
+    QObject::connect(&timerSendState, SIGNAL(timeout()), this, SLOT(slotWorker()));
+    timerSendState.setInterval(50);
+    }
+    ~WorkerMonitoring() {};
+
+    QTimer timerSendState;
+    PassCoordClass<float>* CoordSink = nullptr;
+    PassCoordClass<float>* CoordSource = nullptr;
+
+    void setFrequency(int8_t value) { timerSendState.setInterval(1000/value); }
+    void startWork(bool OnOff, int Frequency = 0) 
+    { 
+      if(Frequency) timerSendState.start(1000/Frequency);  
+               else timerSendState.start();
+
+      qDebug() << "[WORKER MONITORING]" << "[ START WORK ]"; 
+    }  
+
+    public slots:
+    void slotWorker() { *CoordSource >> *CoordSink; }
+};
 
 template<int NUM>
 using MessageCoordMonitoring = MessageGenericExt<CommandMonitoring<NUM>,MESSAGE_HEADER_GENERIC>;
@@ -23,58 +58,34 @@ public:
 
   explicit ModuleCoordMonitoring(std::shared_ptr<T_CONNECTION> Connection, int NumberModule): 
     DEVICE_INTERFACE(Connection, QString("[COORD_MONITOR_%1]").arg(NumberModule))
-	{
+	{ StateMonitoring.Number = NumberModule; }
 
-  StateMonitoring.Number = NumberModule;
-	}
-	~ModuleCoordMonitoring() { FLAG_END = true; };
+	~ModuleCoordMonitoring() { };
 
 	QString TAG_NAME{"[ AIMING_MONITOR ]"};
-  std::jthread* thread_watch = nullptr;
 
-  std::atomic_bool FLAG_END = false;
-  std::atomic_bool FLAG_WORK = false;
-  std::atomic_bool FLAG_INIT_DONE = false;
-  std::atomic_int8_t frequency = 50;
-
-  std::shared_ptr<PassCoordClass<float>> ModuleControl = nullptr;
-
-  void linkToModule(std::shared_ptr<PassCoordClass<float>> Module) { ModuleControl = Module; }
-
-	void setParam (uint16_t CommandID, float    CommandParam) override { }
-
-
-  void setFrequency(int8_t value) { frequency = value; }
-  void startWork(bool OnOff) 
-  { 
-    qDebug() << TAG_NAME.toStdString().c_str() << "[ START WORK ]"; 
-    FLAG_WORK = OnOff; if(!FLAG_INIT_DONE) init();
-  }  
-
+  std::shared_ptr<NodeCoordSignalAdapter> PortCoord = std::make_shared<NodeCoordSignalAdapter>();
+                         WorkerMonitoring Worker{PortCoord.get(),this} ;
   CommandMonitoring<NUM> StateMonitoring;
-  CommandMonitoring<NUM> StateRemote;
 
-	void setInput(const QPair<float, float>& Coord) override { PassCoordClass::setInput(Coord); StateRemote.Command = Coord; };
+	void setInput(const QPair<float, float>& Coord) override 
+  {  
+    //qDebug() << TAG_NAME.toStdString().c_str() << "[SEND]" << Coord.first << Coord.second << QThread::currentThread();
+    StateMonitoring.Command = Coord; this->sendCommand(StateMonitoring); };
 
-  void init()
-  {
-    qDebug() << TAG_NAME.toStdString().c_str() << "[ INIT ] [ FREQUENCY ]" << frequency; 
-    thread_watch = new std::jthread([this] () 
-        {
-            while(!FLAG_END)
-            {
-            StateMonitoring.Command = ModuleControl->getOutput(); 
+  void linkToModule(std::shared_ptr<NodeCoordSignalAdapter> Module) 
+  { 
+    PortCoord->linkPeers(Module.get());
+  }
 
-            this->sendCommand(StateMonitoring);
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000/frequency));
-            } 
-        });
-
-    FLAG_INIT_DONE = true;
-    thread_watch->detach();
+  void startWork(bool OnOff, int Frequency = 0) 
+  { 
+    Worker.startWork(OnOff, Frequency); 
   }
 
 };
+
+
 //=========================================================
 
 #endif

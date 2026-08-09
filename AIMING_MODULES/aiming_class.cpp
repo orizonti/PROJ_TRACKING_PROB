@@ -301,7 +301,7 @@ void AimingClass::slotProcessLoop7()
    FrameMeasureInput++;
 
    CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(0.5)
+     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(0.6)
                                                                   >> AxisInversion(2) 
                                                                   >> VectorCorrection; 
 
@@ -334,7 +334,7 @@ void AimingClass::slotProcessLoop7()
    //PassCoordClass::passCoord();
    //}
 
-   if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 30 && FilterKalman3.isLoaded) 
+   if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 40 && FilterKalman3.isLoaded) 
    {
     float tau = 1.0/250;
     auto vel = FilterKalman3.getVelocity();
@@ -349,7 +349,7 @@ void AimingClass::slotProcessLoop7()
    //qDebug() << OutputFilter::Filter(300) << TAG_NAME.c_str() << "[VELOCITY3]" << vel
    //                                                          << "[ACCELERAT]" << acc;
 
-   qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
+   qDebug() << OutputFilter::Filter(500) << TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
                                                              << "[CONTROL]" << FrameMeasureControl.getMilliseconds()
                                                              << "[VELOCITY]" << vel.first << vel.second;
    PassCoordClass::passCoord();

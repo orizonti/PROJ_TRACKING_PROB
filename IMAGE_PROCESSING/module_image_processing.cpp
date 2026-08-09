@@ -42,6 +42,9 @@ CoordsTrack.fill({SizeImage.first/2, SizeImage.first/2});
   PortInput[1]->linkAdapter(this,&ModuleImageProcessing::setValue2, nullptr);
   PortInput[2]->linkAdapter(this,&ModuleImageProcessing::setValue3, nullptr);
 
+  PortOutputCoord.push_back(std::make_shared<NodeCoordSignalAdapter>());
+  PortOutputCoord.push_back(std::make_shared<NodeCoordSignalAdapter>());
+  PortOutputCoord.push_back(std::make_shared<NodeCoordSignalAdapter>());
 };
 
 ModuleImageProcessing::ModuleImageProcessing(QString name, QObject* parent) : QObject(parent), 
