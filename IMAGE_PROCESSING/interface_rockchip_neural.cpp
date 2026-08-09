@@ -1,6 +1,7 @@
 #include "interface_rockchip_neural.h"
 #include <QDebug>
 #include "storage_ring_buffer.h"
+#include "debug_output_filter.h"
 
 
 void InterfaceRockchipNeural::init()
@@ -92,11 +93,14 @@ void DetectorNeural::processInput()
          flag_idle_state = true;
       if(detections.empty()) continue;
 
-      try 
-      {
       if(buffer_output) buffer_output->push(detections.front()); 
-      } 
-      catch (...) { qDebug() << TAG_NAME.c_str() << "[RING BUFFER EXCEPTION]"; }
+
+      //qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() << "[DETECTIONS]" << detections.size();
+      //qDebug() << Qt::endl;
+      //for(auto& det: detections)
+      //{
+      //  qDebug() << "[DETECTION]" << det.score;
+      //}
 
   }
   qDebug() << TAG_NAME.c_str() << "[STOP PROCESS]";

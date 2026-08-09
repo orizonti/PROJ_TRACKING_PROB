@@ -350,27 +350,35 @@ if(ModuleDataCollector)
 
 void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> DeviceControl)
 {
+
    qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
                                 << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
-   DeviceCamera | ModuleImageProc1; 
-   DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
-                                     ModuleImageProc2 | ModuleImageProc1;
 
-                                     DeviceRotary | ModuleAiming1->PortSetPosDevice;
+   DeviceCamera | ModuleImageProc1;
+   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
+                      DeviceRotary | ModuleAiming1->PortSetPosDevice;
 
+   DeviceCamera | ModuleImageProc4 | ModuleImageProc2;
+                  ModuleImageProc4 | ModuleImageProc1;
+
+   ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
    ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
-   ModuleImageProc2->SetThreshold(70);
-                  //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
+   ModuleImageProc2->SetThreshold(30);
+   ModuleImageProc2->SetPeriodProcess(5);
+
+   ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
+
+   ModuleAiming1->setPeriodProcess(4);
+   ModuleAiming1->setPeriodInput(20);
 
    ModulesActive.push_back(ModuleImageProc1);
    ModulesActive.push_back(ModuleImageProc2);
-   ModulesActive.push_back(ModuleImageProc3);
+   ModulesActive.push_back(ModuleImageProc4);
 
+   //QTimer::singleShot(100, [this]() { ModuleImageProc1->SetStateWork();}) ;
+   QTimer::singleShot(200, [this]() { ModuleImageProc2->SetStateWork();}) ;
+   QTimer::singleShot(300, [this]() { ModuleImageProc4->SetStateWork();}) ;
 
-   //QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
-   QTimer::singleShot(500 , [this]() { ModuleImageProc1->SetStateWork();}) ;
-   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;
 }
 
 void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> DeviceControl)

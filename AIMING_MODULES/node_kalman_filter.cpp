@@ -74,6 +74,17 @@ void KalmanPixelTracker<2>::initialize( std::pair<float,float> pos, std::pair<fl
 }
 
 template<>
+void KalmanPixelTracker<2>::predict() 
+{
+        if (!init_done) return;
+    filter.errorCovPost *= 1.02;         // forget factor, e.g. 1.01 – 1.05
+                             prediction_vector = filter.predict();
+    PredictPosition.first  = prediction_vector.at<float>(0);
+    PredictPosition.second = prediction_vector.at<float>(1);
+    StatePosition = PredictPosition;
+}
+
+template<>
 void KalmanPixelTracker<2>::correct(std::pair<float,float> coord) 
 {   
     input_vector.at<float>(0, 0) = coord.first;
@@ -84,16 +95,6 @@ void KalmanPixelTracker<2>::correct(std::pair<float,float> coord)
         StatePosition.second = filter.statePost.at<float>(1,0);
         StateVelocity.first  = filter.statePost.at<float>(2,0);
         StateVelocity.second = filter.statePost.at<float>(3,0);
-}
-
-template<>
-void KalmanPixelTracker<2>::predict() 
-{
-        if (!init_done) return;
-                             prediction_vector = filter.predict();
-    PredictPosition.first  = prediction_vector.at<float>(0);
-    PredictPosition.second = prediction_vector.at<float>(1);
-    StatePosition = PredictPosition;
 }
 
 //========================================================================================================
@@ -215,6 +216,8 @@ template<>
 void KalmanPixelTracker<3>::predict() 
 {
         if (!init_done) return;
+
+    filter.errorCovPost *= 1.00;         // forget factor, e.g. 1.01 – 1.05
                              prediction_vector = filter.predict();
     PredictPosition.first  = prediction_vector.at<float>(0);
     PredictPosition.second = prediction_vector.at<float>(1);
@@ -236,30 +239,6 @@ void KalmanPixelTracker<3>::correct(std::pair<float,float> coord)
     StateAcceleration.second = filter.statePost.at<float>(5,0);
 }
 
-
-void TestKalmanPixelTracker::setInput(const QPair<float, float>& Coord) 
-{ 
-MeasurePeriod++;
-
-if(counter%100 == 0) counter2 = 0; counter++;
-if(counter2 < 20   ) isBlocked = true; else isBlocked = false; counter2++;
-
-if(isBlocked) 
-{
-tracker.predict(); tracker >> CoordStorage1;
-    LastCoord >> Randomize2 >> CoordStorage2; 
-}
-else 
-{
-Coord >> Randomize1 >> tracker >> CoordStorage1;
-Coord >> Randomize2 >> CoordStorage2; LastCoord = Coord; }
-
-MeasurePeriod++;
-qDebug() << OutputFilter::Filter(20) << "[PROCESS PERIOD]" << MeasurePeriod.getMilliseconds();
-
-//if(displayGraph1) displayGraph1->setPoints(CoordStorage1); 
-//if(displayGraph2) displayGraph2->setPoints(CoordStorage2); 
-};
 
 
 //===============================================================================================

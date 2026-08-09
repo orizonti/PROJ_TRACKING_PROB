@@ -19,9 +19,9 @@ public:
       {
         BufferDetection = std::make_shared<RingBuffer<Detection>>(10);
 
-         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.7,0.2,0));
-         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.7,0.2,1));
-         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.7,0.2,2));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.55,0.2,0));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.55,0.2,1));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.55,0.2,2));
 
         *Detectors[0] | BufferDetection;
         *Detectors[1] | BufferDetection;

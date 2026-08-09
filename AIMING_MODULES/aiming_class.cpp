@@ -81,7 +81,7 @@ void AimingClass::setProcessScheme(int Scheme)
 
 	ModulePID1.setGainList(1.00,0.10,0.030,1);
 	ModulePID2.setGainList(0.30,0.02,0.004,1);
-	ModulePID3.setGainList(1,0,0,1);
+	ModulePID3.setGainList(0.5,0,0,1);
 
   switch(Scheme)
   {
@@ -270,6 +270,84 @@ void AimingClass::slotProcessLoop2()
 
 }
 
+void PrintOutput6(std::pair<float,float> Coord1,
+                  std::pair<float,float> Coord2,
+                  std::pair<float,float> Coord3 , float Value1, float Value2)
+{
+    //qDebug() << "[LOOP 6]"
+    qDebug() << OutputFilter::Filter(50)   << "[LOOP 7]"
+             << "[DEVICE]"   << Coord1.first << Coord1.second 
+             << "[OUTPUT]"   << Coord2.first << Coord2.second 
+             << "[STEP]"     << Coord3.first << Coord3.second 
+             << "[GAIN 0]" << Value1
+             << "[GAIN 1]" << Value2;
+}
+
+void AimingClass::slotProcessLoop7() 
+{ 
+  if (this->StateBlock != StateBlockAtWork) return; 
+
+   FrameMeasureControl++;
+
+
+   mutexInput.lock();         isInputAvailable=false;
+   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
+   mutexInput.unlock();
+
+   if(isInputAvailable)
+   {
+   FrameMeasureInput++;
+
+   CoordInput >> Substract;
+     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(0.5)
+                                                                  >> AxisInversion(2) 
+                                                                  >> VectorCorrection; 
+
+    VectorOutput = CoordDevicePos + VectorCorrection; 
+
+    VectorOutput >> FilterKalman3;
+    VectorOutput >> FilterKalman2;
+
+    PassCoordClass::passCoord();
+
+    BlockOutput(false,false); 
+    return;
+   }
+
+   //if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 40) 
+   //{
+   //auto Ratio = 0.3*float(periodProcess)/float(periodProcessInput);
+   //VectorOutput = VectorOutput + VectorStep*Ratio;
+   //PassCoordClass::passCoord();
+   //}
+
+   if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 30 && FilterKalman3.isLoaded) 
+   {
+    float tau = 1.0/250;
+    auto vel = FilterKalman3.getVelocity();
+    auto acc = FilterKalman3.getAcceleration();
+
+    if(StatisticCoord<float>::Norm(FilterKalman3.getVelocity()) > 0.1) 
+    { 
+    VectorOutput.first  = VectorOutput.first  + vel.first *tau + 0.5*acc.first*tau*tau;
+    VectorOutput.second = VectorOutput.second + vel.second*tau + 0.5*acc.second*tau*tau;
+    }
+
+   //qDebug() << OutputFilter::Filter(300) << TAG_NAME.c_str() << "[VELOCITY3]" << vel
+   //                                                          << "[ACCELERAT]" << acc;
+
+   qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
+                                                             << "[CONTROL]" << FrameMeasureControl.getMilliseconds()
+                                                             << "[VELOCITY]" << vel.first << vel.second;
+   PassCoordClass::passCoord();
+   }
+
+}
+
+   //qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() 
+   //         << "[MOVE BY STEP]" << VectorStep.second << VectorStep.second << "[GAIN]" << GainList[3];
+//>> IntegratorInput(20,20)
+
 
 void AimingClass::slotProcessLoop3()
 {
@@ -342,112 +420,6 @@ void AimingClass::slotProcessLoop5()
 
 }
 
-void PrintOutput6(std::pair<float,float> Coord1,
-                  std::pair<float,float> Coord2,
-                  std::pair<float,float> Coord3 , float Value1, float Value2)
-{
-    //qDebug() << "[LOOP 6]"
-    qDebug() << OutputFilter::Filter(50)   << "[LOOP 6]"
-             << "[DEVICE]"   << Coord1.first << Coord1.second 
-             << "[OUTPUT]"   << Coord2.first << Coord2.second 
-             << "[PROLONG]"  << Coord3.first << Coord3.second
-             << "[GAIN 0]" << Value1
-             << "[GAIN 1]" << Value2;
-}
-
-void AimingClass::slotProcessLoop6() 
-{ 
-  if (this->StateBlock != StateBlockAtWork) return; 
-
-
-   mutexInput.lock();         isInputAvailable=false;
-   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
-   mutexInput.unlock();
-
-   if(isInputAvailable)
-   {
-
-    if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 60) GainList[2] = GainList[0];
-    if(std::hypot(CoordAimingError.first, CoordAimingError.second) > 60) GainList[2] = GainList[1];
-
-   CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> Gain2(GainList[2]) >> ModulePID1
-                                                               >> AxisInversion(2) 
-                                                               >> VectorCorrection; 
-    VectorOutput = CoordDevicePos + VectorCorrection; 
-
-    VectorOutput >> SplitToTime1(0) >> trackApproximation1 >> PickValue(1) >> JoinValue;
-    VectorOutput >> SplitToTime1(1) >> trackApproximation2 >> PickValue(1) >> JoinValue >> VectorOutputProlong;
-
-    if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 10) 
-    {
-
-    auto VectorTemp = VectorOutputProlong - VectorOutput;
-    VectorOutput = VectorOutput + VectorTemp*0.3;
-    }
-
-
-    //PrintOutput6(CoordDevicePos,VectorOutput,VectorOutputProlong, 
-    //             std::hypot(CoordAimingError.first, CoordAimingError.second) );
-
-    PassCoordClass::passCoord();
-
-    BlockOutput(false,false); 
-    return;
-   }
-
-    if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 10) 
-    {
-    trackApproximation1 >> PickValue(1) >> JoinValue;
-    trackApproximation2 >> PickValue(1) >> JoinValue >> VectorOutputProlong;
-
-    auto VectorTemp = VectorOutputProlong - VectorOutput;
-    VectorOutput = VectorOutput + VectorTemp*0.3*(2.0/55.0);
-    //PrintOutput6(CoordDevicePos,VectorOutput,VectorOutputProlong);
-    PassCoordClass::passCoord();
-    }
-
-}
-
-void AimingClass::slotProcessLoop7() 
-{ 
-  if (this->StateBlock != StateBlockAtWork) return; 
-
-
-   mutexInput.lock();         isInputAvailable=false;
-   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
-   mutexInput.unlock();
-
-   if(isInputAvailable)
-   {
-
-   CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> ModulePID3
-                                                                  >> AxisInversion(2) 
-                                                                  >> VectorCorrection; 
-
-    VectorOutput = CoordDevicePos + VectorCorrection; 
-    VectorOutput >> AvarageStep >> VectorStep;
-
-    PrintOutput6(CoordDevicePos,VectorOutput,VectorStep, ModulePID1.GainList[0], ModulePID1.GainList[1]);
-
-    PassCoordClass::passCoord();
-
-    BlockOutput(false,false); 
-    return;
-   }
-
-   //if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 40) 
-   //{
-   //VectorOutput = VectorOutput + VectorStep*GainList[3]*(1.0/20.0);
-   //qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() 
-   //         << "[MOVE BY STEP]" << VectorStep.second << VectorStep.second << "[GAIN]" << GainList[3];
-   //PassCoordClass::passCoord();
-   //}
-
-}
-//>> IntegratorInput(20,20)
-
 
 void AimingClass::slotProcessCalibration() { slotProcessLoop2(); }
 
@@ -480,6 +452,8 @@ void AimingClass::slotStopProcessing()
   StateBlock = StateBlockDisabled; PassCoordClass::PassBlocked = true;  
   timerProcessAiming.stop();
   BlockInput = true;
+  FilterKalman2.reset();
+  FilterKalman3.reset();
 };
 
 void AimingClass::slotReset()
@@ -493,8 +467,10 @@ void AimingClass::slotReset()
         ModulePID1.Reset();
        Integrator.Reset();
   IntegratorInput.Reset();
-  PassCoordClass<float>::passCoord(); //RESET ROTARY DEVICE
+  FilterKalman2.reset();
+  FilterKalman3.reset();
 
+  PassCoordClass<float>::passCoord(); //RESET ROTARY DEVICE
 }
 
 

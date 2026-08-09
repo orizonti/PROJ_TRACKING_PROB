@@ -58,9 +58,9 @@ public:
     ContoursProcessorClass ProcContours;
     StatisticValue<float> Stat1{50};
 
-    KalmanPixelTracker<3> FilterKalman{{1.0f/30.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
-    KalmanPixelTracker<3> FilterKalman3{{1.0f/30.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
-    KalmanPixelTracker<2> FilterKalman2{{1.0f/30.0f, 1.0f, 20.0f}};
+    KalmanPixelTracker<3> FilterKalman {{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f}};
     MeasurePeriodNode MeasurePeriod1; 
 
     ApproximationTwoAxis<3> TrackApproximation{30,2,5};

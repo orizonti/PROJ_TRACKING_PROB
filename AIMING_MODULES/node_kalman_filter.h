@@ -31,23 +31,20 @@ class KalmanPixelTracker: public PassCoordClass<float>
 public:
     explicit KalmanPixelTracker(const ParamsKalman& params = ParamsKalman()) : params_filter(params) { }
     std::string TAG_NAME{"[KALMAN FILTER]"};
+    int counter_limit = 0;
     int counter = 0;
     bool isLoaded = false;
 
-	const QPair<float, float>& getOutput() 
+	  const QPair<float, float>& getOutput() { return StatePosition; };
+	  void setInput(const QPair<float, float>& Coord) 
     { 
-        if(!isLoaded) return InputPosition;
-                      return StatePosition; 
-    };
-	void setInput(const QPair<float, float>& Coord) 
-    { 
-        InputPosition = Coord;
         counter++; if(counter > 100) isLoaded = true;
 
-        if (!init_done) { initialize(Coord); return; }
+                          counter_limit++;
+        if (!init_done || counter_limit > 3000) { initialize(Coord); counter_limit = 0; return; }
         predict(); correct(Coord); passCoord(); 
     };
-    void reset() { counter = 0; isLoaded = false; }
+    void reset() { counter = 0; isLoaded = false; init_done = false; counter_limit=0; }
 
     void initialize( std::pair<float,float> pos, std::pair<float,float> vel = {0,0},
                                                  std::pair<float,float> accel = {0,0});
@@ -100,8 +97,9 @@ class TestKalmanPixelTracker: public PassCoordClass<float>
     std::string TAG_NAME{"[TEST_KALMAN3]"};
     MeasurePeriodNode MeasurePeriod;
 
-    KalmanPixelTracker<3> tracker{{1.0f/50.0f, 2.0f, 20.0f, 5.0f,100.0f,500.0f}};
-    //KalmanPixelTracker<2> tracker{1.0f, 1e-3f, 5.0f};
+    KalmanPixelTracker<3> tracker{{1.0f/200.0f, 1.0f, 60.0f, 5.0f,100.0f,500.0f}};
+    //KalmanPixelTracker<3> tracker{{1.0f/50.0f, 1.0f, 60.0f, 5.0f,100.0f,500.0f}};
+    //KalmanPixelTracker<2> tracker{{1.0f/50.0f, 1e-1f, 1e-2f,0,0,0}};
 
     std::vector<std::pair<float,float>> truePoints;
     std::vector<std::pair<float,float>> noisyMeasurements;
@@ -119,14 +117,74 @@ class TestKalmanPixelTracker: public PassCoordClass<float>
     int counter2 = 0;
     bool isBlocked = false;
 
-  void setInput(const QPair<float, float>& Coord) override;
+  void setInput(const QPair<float, float>& Coord) override
+  { 
+    MeasurePeriod++;
 
-  //void linkToGraph(std::shared_ptr<GraphDisplayInterface> graph) { if(displayGraph1 == nullptr) displayGraph1 = graph;
-  //                                                                 else if(displayGraph2 == nullptr) displayGraph2 = graph;}
-  //std::shared_ptr<GraphDisplayInterface> displayGraph1 = nullptr;
-  //std::shared_ptr<GraphDisplayInterface> displayGraph2 = nullptr;
+    if(counter%100 == 0) counter2 = 0; counter++;
+    if(counter2 < 20   ) isBlocked = true; else isBlocked = false; counter2++;
+
+    if(isBlocked) 
+    {
+    //tracker.predict(); tracker >> CoordStorage1;
+    //   LastCoord >> Randomize2 >> CoordStorage2; 
+    }
+    else 
+    {
+    Coord >> Randomize1 >> tracker >> CoordStorage1;
+    Coord >> Randomize2 >> CoordStorage2; LastCoord = Coord; }
+
+    MeasurePeriod++;
+    qDebug() << OutputFilter::Filter(20) << "[PROCESS PERIOD]" << MeasurePeriod.getMilliseconds();
+
+    //if(displayGraph1) displayGraph1->setPoints(CoordStorage1); 
+    //if(displayGraph2) displayGraph2->setPoints(CoordStorage2); 
+  };
+
+//  void linkToGraph(std::shared_ptr<GraphDisplayInterface> graph) { if(displayGraph1 == nullptr) displayGraph1 = graph;
+//                                                                   else if(displayGraph2 == nullptr) displayGraph2 = graph;}
+//
+//  std::shared_ptr<GraphDisplayInterface> displayGraph1 = nullptr;
+//  std::shared_ptr<GraphDisplayInterface> displayGraph2 = nullptr;
 
 };
 
 
+
 #endif
+
+//    void test()
+//    {
+//
+//    cv::RNG rng(12345);
+//    float trueX = 0.0f, trueY = 0.0f;
+//    float vx_true = 2.0f, vy_true = 3.0f;
+//    for (int t = 0; t < 50; ++t) 
+//    {
+//        // Update true position with velocity and small process noise
+//        trueX += vx_true + rng.gaussian(0.1f);
+//        trueY += vy_true + rng.gaussian(0.1f);
+//        truePoints.push_back(std::pair(trueX, trueY));
+//
+//        // Add measurement noise (std dev 5 pixels)
+//        float noiseX = rng.gaussian(5.0f);
+//        float noiseY = rng.gaussian(5.0f);
+//        noisyMeasurements.push_back(std::pair(trueX + noiseX, trueY + noiseY));
+//
+//        // Filter: predict, then correct with measurement
+//        cv::Point2f pred = tracker.predict();
+//                           tracker.correct(noisyMeasurements.back());
+//        cv::Mat state = tracker.getState();
+//
+//        filteredPoints.push_back(std::pair(state.at<float>(0), state.at<float>(1)));
+//    }
+//
+//            // Print results (first 10 points)
+//            //std::cout << "Frame\tTrue\t\tMeasured\tFiltered\n";
+//            //for (int i = 0; i < 10; ++i) 
+//            //{
+//            //    std::cout << i << "\t(" << truePoints[i].x << ", " << truePoints[i].y << ")\t("
+//            //            << noisyMeasurements[i].x << ", " << noisyMeasurements[i].y << ")\t("
+//            //            << filteredPoints[i].x << ", " << filteredPoints[i].y << ")\n";
+//            //}
+//    }

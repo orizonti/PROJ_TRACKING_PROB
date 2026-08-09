@@ -18,6 +18,7 @@
 #include <queue>
 #include "SETTINGS_PATH.h"
 #include PATH_SETTINGS_DEFINES
+#include "node_kalman_filter.h"
 
 template<typename T>
 class TimeIntegratorClass : public PassCoordClass<T>
@@ -54,6 +55,7 @@ class IntegratorClass : public PassCoordClass<T>
 	public:
 	void setInput(const QPair<float,float>& Coord) override 
   { PassCoordClass<T>::OutputCoord = PassCoordClass<float>::OutputCoord + Coord; }
+  void reset() { PassCoordClass<T>::OutputCoord = {0,0}; }
 };
 
 
@@ -111,19 +113,18 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setPeriodInput(int period)  { periodProcessInput = period; }
          //int periodProcess = periodProcessInput/sizeRollbackApprox;
 
-  NodeCoordPassValue<float> PickValue; NodeCoordJoinValue<float> JoinValue;
-  NodeCoordSplitToTime<float> SplitToTime1; 
-  NodeCoordSplitToTime<float> SplitToTime2; 
-  NodeCoordAvarageStep<float> AvarageStep{8};
-
 
   NodeCoordGain<float> GainPixelAngle{0.01322};
 
-  std::vector<float> GainList {0.8,
-                               0.1,
+  std::vector<float> GainList {0.5,
+                               1.0,
                                1.0 ,
                                1.0 ,
                                1.0};
+
+  KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 5.0f, 5.0f,100.0f,500.0f}};
+  KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f}};
+  NodeCoordAvarageStep<float> AvarageStep{8};
 
   void setZoom(float Pos);
 
@@ -170,7 +171,6 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void slotProcessLoop3();
   void slotProcessLoop4();
   void slotProcessLoop5();
-  void slotProcessLoop6();
   void slotProcessLoop7();
   void slotProcessCalibration();
 
@@ -260,7 +260,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   QPair<float, float> ZeroCoord         {0.0,0.0}; 
   
   //PROCESSING COORDS DURING AIMING
-  QPair<float, float> CoordAimingError    {0.0,0.0};
+  QPair<float, float> CoordAimingError    {640.0,640.0};
   QPair<float, float> CoordAimingErrorDisp{0.0,0.0};
   QPair<float, float> VectorVelocityOutput{0.0,0.0};
   QPair<float, float> VectorAccelOutput   {0.0,0.0};
@@ -275,6 +275,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   TimeIntegratorClass<float> Integrator;
   TimeIntegratorClass<float> IntegratorInput;
   TimeIntegratorClass<float> IntegratorInput2;
+      IntegratorClass<float> IntegratorInput3;
   bool TestFlag = false;
 };
 
