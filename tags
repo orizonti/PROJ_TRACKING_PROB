@@ -1,26 +1,118 @@
+AIMINGCLASS_H	AIMING_MODULES/aiming_class.h	/^#define AIMINGCLASS_H$/;"	d
 AimingClass	AIMING_MODULES/aiming_class.cpp	/^AimingClass::AimingClass()$/;"	f	class:AimingClass
+AimingClass	AIMING_MODULES/aiming_class.h	/^class AimingClass : public QObject, public PassCoordClass<float>, public DeviceGenericHandleCont/;"	c
+AimingState	AIMING_MODULES/aiming_class.h	/^  TypeEnumAiming AimingState = AimingDirect;$/;"	m	class:AimingClass	typeref:typename:TypeEnumAiming
+AimingStatistic	AIMING_MODULES/aiming_class.h	/^  StatisticNode<float> AimingStatistic;$/;"	m	class:AimingClass	typeref:typename:StatisticNode<float>
+AvarageStep	AIMING_MODULES/aiming_class.h	/^  NodeCoordAvarageStep<float> AvarageStep{8};$/;"	m	class:AimingClass	typeref:typename:NodeCoordAvarageStep<float>
+AxisInversion	AIMING_MODULES/aiming_class.h	/^  NodeCoordAxisInversion<float> AxisInversion{0};$/;"	m	class:AimingClass	typeref:typename:NodeCoordAxisInversion<float>
+BlockInput	AIMING_MODULES/aiming_class.h	/^  bool BlockInput = false;$/;"	m	class:AimingClass	typeref:typename:bool
 BlockOutput	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::BlockOutput(bool channelx, bool channely)$/;"	f	class:AimingClass	typeref:typename:void
+CenterPoint	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CenterPoint       {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CheckCorrectROI	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::CheckCorrectROI(cv::Rect& ROI)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+ConnectionCAN	controller_process_class.cpp	/^std::shared_ptr<CANConnectionEngine    > ProcessControllerClass::ConnectionCAN      = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANConnectionEngine>
+ConnectionCAN_OPEN	controller_process_class.cpp	/^std::shared_ptr<CANOpenConnectionEngine> ProcessControllerClass::ConnectionCAN_OPEN = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANOpenConnectionEngine>
+ConnectionControlUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionControlUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
+ConnectionEmpty	controller_process_class.cpp	/^std::shared_ptr<EmptyConnectionEngine> ProcessControllerClass::ConnectionEmpty = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<EmptyConnectionEngine>
+ConnectionProcessorUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionProcessorUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
+ConnectionRotaryUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionRotaryUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
+ConnectionUART	controller_process_class.cpp	/^std::shared_ptr<UARTConnectionEngine> ProcessControllerClass::ConnectionUART = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UARTConnectionEngine>
+CoordAim	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAim          {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordAimCorrection	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAimCorrection{0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordAimingError	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAimingError    {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordAimingErrorDisp	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAimingErrorDisp{0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordCorrectCalib	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordCorrectCalib{0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordDevicePos	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordDevicePos    {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordInput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordInput        {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordNullPosition	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordNullPosition {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordOutputCorrection	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordOutputCorrection{0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordProc	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordProc         {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+CoordTemp	AIMING_MODULES/aiming_class.h	/^	QPair<T,T> CoordTemp{0,0};$/;"	m	class:TimeIntegratorClass	typeref:typename:QPair<T,T>
+CoordsInput	AIMING_MODULES/aiming_class.h	/^  std::queue<QPair<float,float>> CoordsInput;  $/;"	m	class:AimingClass	typeref:typename:std::queue<QPair<float,float>>
+DeleteModulesLinks	controller_process_class.cpp	/^void ProcessControllerClass::DeleteModulesLinks() { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
+DeviceCamera	controller_process_class.cpp	/^std::shared_ptr<TypeCamera>       ProcessControllerClass::DeviceCamera = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<TypeCamera>
+DeviceLaserIllum	controller_process_class.cpp	/^shared_ptr<TypeDeviceLaserIllum> ProcessControllerClass::DeviceLaserIllum = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeDeviceLaserIllum>
+DeviceLaserPower	controller_process_class.cpp	/^shared_ptr<TypeDeviceLaserPower> ProcessControllerClass::DeviceLaserPower = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeDeviceLaserPower>
+DeviceRotary	controller_process_class.cpp	/^    shared_ptr<TypeDeviceRotary> ProcessControllerClass::DeviceRotary      = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeDeviceRotary>
+DeviceRotaryMirror	controller_process_class.cpp	/^    shared_ptr<TypeRotaryMirrorRemote> ProcessControllerClass::DeviceRotaryMirror  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeRotaryMirrorRemote>
+Dispatcher	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
+Dispatcher2	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher2  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
+Dispatcher3	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
+ErrorNorm	AIMING_MODULES/aiming_class.h	/^  float ErrorNorm = 0;$/;"	m	class:AimingClass	typeref:typename:float
+FaultStatistic	AIMING_MODULES/aiming_class.h	/^  StatisticNode<float> FaultStatistic;$/;"	m	class:AimingClass	typeref:typename:StatisticNode<float>
 FilterOutput2	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput2{100};$/;"	v	typeref:typename:OutputFilter
 FilterOutput3	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput3{2};$/;"	v	typeref:typename:OutputFilter
 FilterOutput4	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput4{200};$/;"	v	typeref:typename:OutputFilter
 FilterOutput50	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput50{20};$/;"	v	typeref:typename:OutputFilter
+FlipCoord	AIMING_MODULES/aiming_class.h	/^        NodeCoordFlip<float> FlipCoord;$/;"	m	class:AimingClass	typeref:typename:NodeCoordFlip<float>
+FrameMeasureControl	AIMING_MODULES/aiming_class.h	/^  MeasurePeriodNode FrameMeasureControl;$/;"	m	class:AimingClass	typeref:typename:MeasurePeriodNode
+FrameMeasureInput	AIMING_MODULES/aiming_class.h	/^  MeasurePeriodNode FrameMeasureInput;$/;"	m	class:AimingClass	typeref:typename:MeasurePeriodNode
+Gain	AIMING_MODULES/aiming_class.h	/^        NodeCoordGain<float> Gain {10};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
+Gain2	AIMING_MODULES/aiming_class.h	/^        NodeCoordGain<float> Gain2{10};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
+GainList	AIMING_MODULES/aiming_class.h	/^  std::vector<float> GainList {0.8,$/;"	m	class:AimingClass	typeref:typename:std::vector<float>
+GainPixelAngle	AIMING_MODULES/aiming_class.h	/^  NodeCoordGain<float> GainPixelAngle{0.01322};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
 GetAbsError	AIMING_MODULES/aiming_class.cpp	/^float AimingClass::GetAbsError() { return std::hypot(CoordAimingError.first, CoordAimingError.se/;"	f	class:AimingClass	typeref:typename:float
 GetAimPosition	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetAimPosition()  { return CoordAim; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
 GetAimingError	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetAimingError()  $/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
 GetAimingErrorAbs	AIMING_MODULES/aiming_class.cpp	/^float AimingClass::GetAimingErrorAbs() { return std::hypot(CoordAimingError.first, CoordAimingEr/;"	f	class:AimingClass	typeref:typename:float
 GetBeamPosition	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetBeamPosition() { return CoordInput; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
 GetDevicePosition	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetDevicePosition()  { return CoordDevicePos; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
+GetInstance	controller_process_class.cpp	/^ProcessControllerClass* ProcessControllerClass::GetInstance(QObject* parent)$/;"	f	class:ProcessControllerClass	typeref:typename:ProcessControllerClass *
+Integrator	AIMING_MODULES/aiming_class.h	/^  TimeIntegratorClass<float> Integrator;$/;"	m	class:AimingClass	typeref:typename:TimeIntegratorClass<float>
+IntegratorClass	AIMING_MODULES/aiming_class.h	/^class IntegratorClass : public PassCoordClass<T>$/;"	c
+IntegratorInput	AIMING_MODULES/aiming_class.h	/^  TimeIntegratorClass<float> IntegratorInput;$/;"	m	class:AimingClass	typeref:typename:TimeIntegratorClass<float>
+IntegratorInput2	AIMING_MODULES/aiming_class.h	/^  TimeIntegratorClass<float> IntegratorInput2;$/;"	m	class:AimingClass	typeref:typename:TimeIntegratorClass<float>
 IsROIValid	IMAGE_PROCESSING/module_image_processing.cpp	/^bool ModuleImageProcessing::IsROIValid(cv::Rect& ROI)$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
+JoinValue	AIMING_MODULES/aiming_class.h	/^  NodeCoordPassValue<float> PickValue; NodeCoordJoinValue<float> JoinValue;$/;"	m	class:AimingClass	typeref:typename:NodeCoordJoinValue<float>
+LastTimePoint	AIMING_MODULES/aiming_class.h	/^    std::chrono::time_point<std::chrono::high_resolution_clock> LastTimePoint;$/;"	m	class:TimeIntegratorClass	typeref:typename:std::chrono::time_point<std::chrono::high_resolution_clock>
+ModuleAiming1	controller_process_class.cpp	/^    shared_ptr<AimingClass>          ProcessControllerClass::ModuleAiming1 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<AimingClass>
+ModuleAiming2	controller_process_class.cpp	/^    shared_ptr<AimingClass>          ProcessControllerClass::ModuleAiming2 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<AimingClass>
+ModuleAimingMonitor1	controller_process_class.cpp	/^    shared_ptr<TypeAimingMonitoring> ProcessControllerClass::ModuleAimingMonitor1 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeAimingMonitoring>
+ModuleAimingMonitor2	controller_process_class.cpp	/^    shared_ptr<TypeAimingMonitoring> ProcessControllerClass::ModuleAimingMonitor2 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeAimingMonitoring>
+ModuleAimingMonitor3	controller_process_class.cpp	/^    shared_ptr<TypeAimingMonitoring> ProcessControllerClass::ModuleAimingMonitor3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeAimingMonitoring>
 ModuleCounter	AIMING_MODULES/aiming_class.cpp	/^int AimingClass::ModuleCounter = 0;$/;"	m	class:AimingClass	typeref:typename:int
+ModuleCounter	AIMING_MODULES/aiming_class.h	/^  static int ModuleCounter;$/;"	m	class:AimingClass	typeref:typename:int
+ModuleDataCollector	controller_process_class.cpp	/^    shared_ptr<RotationDataCollector> ProcessControllerClass::ModuleDataCollector = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<RotationDataCollector>
+ModuleImageProc1	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc1  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
+ModuleImageProc2	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc2 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
+ModuleImageProc3	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
+ModuleImageProc4	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc4 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
 ModuleImageProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^ModuleImageProcessing::ModuleImageProcessing(QString name, QObject* parent) : QObject(parent), $/;"	f	class:ModuleImageProcessing
 ModuleImageProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^ModuleImageProcessing::ModuleImageProcessing(int width, int height, int size, QString name, QObj/;"	f	class:ModuleImageProcessing
+ModulePID1	AIMING_MODULES/aiming_class.h	/^  PIDClass ModulePID1;$/;"	m	class:AimingClass	typeref:typename:PIDClass
+ModulePID2	AIMING_MODULES/aiming_class.h	/^  PIDClass ModulePID2;$/;"	m	class:AimingClass	typeref:typename:PIDClass
+ModulePID3	AIMING_MODULES/aiming_class.h	/^  PIDClass ModulePID3;$/;"	m	class:AimingClass	typeref:typename:PIDClass
+ModuleVideoOutput	controller_process_class.cpp	/^    shared_ptr<VideoStreamRTSP>  ProcessControllerClass::ModuleVideoOutput = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<VideoStreamRTSP>
 MoveAimingCorrection	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::MoveAimingCorrection(const QPair<float,float>& Velocity) { Velocity >> Integra/;"	f	class:AimingClass	typeref:typename:void
+NodeSignalEnable	AIMING_MODULES/aiming_class.h	/^  NodeSignalAdapter NodeSignalEnable{this,0};$/;"	m	class:AimingClass	typeref:typename:NodeSignalAdapter
+NodeSignalFault	AIMING_MODULES/aiming_class.h	/^  NodeSignalAdapter NodeSignalFault {this,1};$/;"	m	class:AimingClass	typeref:typename:NodeSignalAdapter
+NodeSignalStep	AIMING_MODULES/aiming_class.h	/^  NodeSignalAdapter NodeSignalStep {this,5};$/;"	m	class:AimingClass	typeref:typename:NodeSignalAdapter
+NumberChannel	AIMING_MODULES/aiming_class.h	/^         int NumberChannel = 0;$/;"	m	class:AimingClass	typeref:typename:int
+PassCounter	AIMING_MODULES/aiming_class.h	/^  BlockCounterClass PassCounter = BlockCounterClass(200,true);$/;"	m	class:AimingClass	typeref:typename:BlockCounterClass
+PassFilter	AIMING_MODULES/aiming_class.h	/^  NodeCoordPassFilter<float> PassFilter{30};$/;"	m	class:AimingClass	typeref:typename:NodeCoordPassFilter<float>
+PickValue	AIMING_MODULES/aiming_class.h	/^  NodeCoordPassValue<float> PickValue; NodeCoordJoinValue<float> JoinValue;$/;"	m	class:AimingClass	typeref:typename:NodeCoordPassValue<float>
+PortCalibration	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortCalibration= nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
+PortCorrection	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortCorrection = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
+PortCorrectionOutput	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortCorrectionOutput = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
+PortMoveAiming	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortMoveAiming = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
+PortSetAiming	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortSetAiming  = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
+PortSetPosDevice	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortSetPosDevice  = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
+PortSignalSetAiming	AIMING_MODULES/aiming_class.h	/^  SignalPortAdapter PortSignalSetAiming;$/;"	m	class:AimingClass	typeref:typename:SignalPortAdapter
 PrintOutput6	AIMING_MODULES/aiming_class.cpp	/^void PrintOutput6(std::pair<float,float> Coord1,$/;"	f	typeref:typename:void
 PrintpassCoords	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::PrintpassCoords(QPair<float,float> Coord)$/;"	f	class:AimingClass	typeref:typename:void
+ProcessControllerClass	controller_process_class.cpp	/^ProcessControllerClass::ProcessControllerClass(QObject* parrent): QObject(parrent)$/;"	f	class:ProcessControllerClass
+ProcessControllerInstance	controller_process_class.cpp	/^ProcessControllerClass* ProcessControllerClass::ProcessControllerInstance = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:ProcessControllerClass *
+RANGE_COORDS	AIMING_MODULES/aiming_class.h	/^  std::pair<int,int> RANGE_COORDS = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE");$/;"	m	class:AimingClass	typeref:typename:std::pair<int,int>
+Reset	AIMING_MODULES/aiming_class.h	/^  void Reset() { StepPeriod = 0; PassCoordClass<float>::OutputCoord = {0,0}; }$/;"	f	class:TimeIntegratorClass	typeref:typename:void
+RingBuffer	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
+RingBuffer2	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer2  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
+RingBuffer3	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
+Rotation	AIMING_MODULES/aiming_class.h	/^       RotateVectorClass<float> Rotation;$/;"	m	class:AimingClass	typeref:typename:RotateVectorClass<float>
+Saturation	AIMING_MODULES/aiming_class.h	/^  NodeCoordSaturation<float> Saturation{30000};$/;"	m	class:AimingClass	typeref:typename:NodeCoordSaturation<float>
+Saturation	AIMING_MODULES/aiming_class.h	/^  NodeCoordSaturation<float> Saturation{30000};$/;"	m	class:TimeIntegratorClass	typeref:typename:NodeCoordSaturation<float>
 SetAimingCorrection	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetAimingCorrection(const QPair<float,float>& Coord)     { CoordAimCorrection /;"	f	class:AimingClass	typeref:typename:void
 SetAimingPosition	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetAimingPosition(const QPair<float,float>& Coord)       $/;"	f	class:AimingClass	typeref:typename:void
 SetAimingPositionAbs	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetAimingPositionAbs(const QPair<float,float>& Coord) { CoordAim = Coord; }$/;"	f	class:AimingClass	typeref:typename:void
+SetCoordPort	AIMING_MODULES/aiming_class.h	/^    PassCoordClass<float>* SetCoordPort = 0;$/;"	m	class:SignalPortAdapter	typeref:typename:PassCoordClass<float> *
 SetDevicePos	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetDevicePos(const QPair<float, float>& Coord)        { CoordDevicePos = Coord/;"	f	class:AimingClass	typeref:typename:void
 SetOutputCorrection	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetOutputCorrection(const QPair<float,float>& Coord)     { CoordOutputCorrecti/;"	f	class:AimingClass	typeref:typename:void
 SetRangeCoords	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetRangeCoords(const QPair<float, float>& Range)$/;"	f	class:AimingClass	typeref:typename:void
@@ -30,12 +122,75 @@ SetStateDisabled	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImage
 SetStateIdle	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetStateIdle  () { emit signalStateIdle(); }$/;"	f	class:AimingClass	typeref:typename:void
 SetStateIdle	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SetStateIdle  ()  { emit signalReset();}$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SetStateWork	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SetStateWork    (){ emit signalStart(); };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+SignalPortAdapter	AIMING_MODULES/aiming_class.h	/^    SignalPortAdapter(){};$/;"	f	class:SignalPortAdapter
+SignalPortAdapter	AIMING_MODULES/aiming_class.h	/^    SignalPortAdapter(PassCoordClass<float>* Port){ linkToPort(Port);};$/;"	f	class:SignalPortAdapter
+SignalPortAdapter	AIMING_MODULES/aiming_class.h	/^class SignalPortAdapter : public QObject$/;"	c
 SlotResetProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SlotResetProcessing() $/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SlotStartProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SlotStartProcessing() $/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SlotStopProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SlotStopProcessing() $/;"	f	class:ModuleImageProcessing	typeref:typename:void
+SplitToTime1	AIMING_MODULES/aiming_class.h	/^  NodeCoordSplitToTime<float> SplitToTime1; $/;"	m	class:AimingClass	typeref:typename:NodeCoordSplitToTime<float>
+SplitToTime2	AIMING_MODULES/aiming_class.h	/^  NodeCoordSplitToTime<float> SplitToTime2; $/;"	m	class:AimingClass	typeref:typename:NodeCoordSplitToTime<float>
+StatValue	AIMING_MODULES/aiming_class.h	/^          StatisticValue<float> StatValue{100};$/;"	m	class:AimingClass	typeref:typename:StatisticValue<float>
+StateBlock	AIMING_MODULES/aiming_class.h	/^  StateEnumBlock StateBlock  = StateEnumBlock::StateBlockDisabled;$/;"	m	class:AimingClass	typeref:typename:StateEnumBlock
+StepPeriod	AIMING_MODULES/aiming_class.h	/^	         float StepPeriod = 0;$/;"	m	class:TimeIntegratorClass	typeref:typename:float
+StopAllProcess	controller_process_class.cpp	/^void ProcessControllerClass::StopAllProcess() { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
+Substract	AIMING_MODULES/aiming_class.h	/^  NodeCoordDifference<float> Substract;$/;"	m	class:AimingClass	typeref:typename:NodeCoordDifference<float>
+Substract2	AIMING_MODULES/aiming_class.h	/^  NodeCoordDifference<float> Substract2;$/;"	m	class:AimingClass	typeref:typename:NodeCoordDifference<float>
+Sum	AIMING_MODULES/aiming_class.h	/^         NodeCoordSum<float> Sum;$/;"	m	class:AimingClass	typeref:typename:NodeCoordSum<float>
+TAG_NAME	AIMING_MODULES/aiming_class.h	/^             std::string TAG_NAME = QString("[%1] ").arg("AIMING",15).toStdString();$/;"	m	class:AimingClass	typeref:typename:std::string
+TestFlag	AIMING_MODULES/aiming_class.h	/^  bool TestFlag = false;$/;"	m	class:AimingClass	typeref:typename:bool
+TimeIntegratorClass	AIMING_MODULES/aiming_class.h	/^class TimeIntegratorClass : public PassCoordClass<T>$/;"	c
+TypeAimingSchemeUsed	AIMING_MODULES/aiming_class.h	/^  static constexpr int TypeAimingSchemeUsed = USE_AIMING_SCHEME;$/;"	m	class:AimingClass	typeref:typename:int
+TypeBlock	AIMING_MODULES/aiming_class.h	/^  TypeEnumBlock  TypeBlock   = TypeEnumBlock::AimingBlock;$/;"	m	class:AimingClass	typeref:typename:TypeEnumBlock
+VectorAccelOutput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorAccelOutput   {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+VectorCorrection	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorCorrection    {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+VectorOutput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorOutput        {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+VectorOutput2	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorOutput2        {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+VectorOutputProlong	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorOutputProlong {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+VectorStep	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorStep          {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+VectorVelocityOutput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorVelocityOutput{0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
+ZeroCoord	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> ZeroCoord         {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 __anon69a6863c0102	AIMING_MODULES/aiming_class.cpp	/^  QTimer::singleShot(Delay,[this]() { BlockInput = false; qDebug() << TAG_NAME.c_str() << "[RESU/;"	f	function:AimingClass::setHaltDelayed	file:
 __anoncbd2e5280102	IMAGE_PROCESSING/module_image_processing.cpp	/^    case 5: emit signalReset(); QTimer::singleShot(30,[this](){ SetBlockInput(true,200); }); bre/;"	f	function:ModuleImageProcessing::setEnable	file:
+__anone7515a2d0102	controller_process_class.cpp	/^QTimer::singleShot(100,[this]() { DeviceRotary->moveToPos(QPair<float,float>(0,0)); });$/;"	f	function:ProcessControllerClass::ProcessControllerClass	file:
+__anone7515a2d0202	controller_process_class.cpp	/^QTimer::singleShot(200,[this]() { DeviceRotary->moveToPos(QPair<float,float>(0,0)); });$/;"	f	function:ProcessControllerClass::ProcessControllerClass	file:
+__anone7515a2d0302	controller_process_class.cpp	/^  {$/;"	f	function:ProcessControllerClass::slotStartProcessRTSP	file:
+__anone7515a2d0402	controller_process_class.cpp	/^  QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
+__anone7515a2d0502	controller_process_class.cpp	/^  QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
+__anone7515a2d0602	controller_process_class.cpp	/^  QTimer::singleShot(400, [this]() { ThreadCamera.start(QThread::LowPriority);       }) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
+__anone7515a2d0702	controller_process_class.cpp	/^  QTimer::singleShot(500, [this]() { ThreadProcessAiming.start(QThread::NormalPriority);}) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
+__anone7515a2d0802	controller_process_class.cpp	/^   QTimer::singleShot(500 , [this]() { ModuleImageProc1->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme1	file:
+__anone7515a2d0902	controller_process_class.cpp	/^   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme1	file:
+__anone7515a2d0a02	controller_process_class.cpp	/^   QTimer::singleShot(500 , [this]() { ModuleImageProc1->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme2	file:
+__anone7515a2d0b02	controller_process_class.cpp	/^   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme2	file:
+__anone7515a2d0c02	controller_process_class.cpp	/^   QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme3	file:
+__anone7515a2d0d02	controller_process_class.cpp	/^   QTimer::singleShot(1000, [this]() { ModuleImageProc1->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme4	file:
+__anone7515a2d0e02	controller_process_class.cpp	/^   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme5	file:
+__anone7515a2d0f02	controller_process_class.cpp	/^   QTimer::singleShot(1000, [Processor]() { Processor->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme6	file:
+__anone7515a2d1002	controller_process_class.cpp	/^   QTimer::singleShot(200 , [this]() { ModuleImageProc1->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme7	file:
+__anone7515a2d1102	controller_process_class.cpp	/^   QTimer::singleShot(500 , [this]() { ModuleImageProc2->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme7	file:
+__anone7515a2d1202	controller_process_class.cpp	/^   QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme7	file:
+__anone7515a2d1302	controller_process_class.cpp	/^   QTimer::singleShot(200, [this]() { ModuleImageProc2->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme8	file:
+__anone7515a2d1402	controller_process_class.cpp	/^   QTimer::singleShot(300, [this]() { ModuleImageProc4->SetStateWork();}) ;$/;"	f	function:ProcessControllerClass::setScheme8	file:
+__anone7515a2d1502	controller_process_class.cpp	/^  QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d1602	controller_process_class.cpp	/^  QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d1702	controller_process_class.cpp	/^  QTimer::singleShot(300, [this]() { ThreadProcess3.start(QThread::LowPriority);     }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d1802	controller_process_class.cpp	/^  QTimer::singleShot(300, [this]() { ThreadProcess4.start(QThread::LowPriority);     }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d1902	controller_process_class.cpp	/^  QTimer::singleShot(400, [this]() { ThreadCamera.start(QThread::LowPriority);       }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d1a02	controller_process_class.cpp	/^  QTimer::singleShot(500, [this]() { ThreadProcessAiming.start(QThread::NormalPriority);}) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d1b02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d1c02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d1d02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d1e02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d1f02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d2002	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d2102	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d2202	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d2302	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d2402	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d2502	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 back	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& RingBuffer<cv::Mat>::back() $/;"	f	class:RingBuffer::Mat	typeref:typename:cv::Mat &
+cameras_test_links	controller_process_class.cpp	/^std::vector<std::string> cameras_test_links$/;"	v	typeref:typename:std::vector<std::string>
 front	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& RingBuffer<cv::Mat>::front()  $/;"	f	class:RingBuffer::Mat	typeref:typename:cv::Mat &
 getImageToDisplay	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::getImageToDisplay(QImage& ImageDst)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 getImageToProcess	IMAGE_PROCESSING/module_image_processing.cpp	/^    void ModuleImageProcessing::getImageToProcess(cv::Mat& ImageDst) { ImageDst = BufferOutput.p/;"	f	class:ModuleImageProcessing	typeref:typename:void
@@ -46,17 +201,27 @@ getPoints	IMAGE_PROCESSING/module_image_processing.cpp	/^const std::vector<QPair
 getRects	IMAGE_PROCESSING/module_image_processing.cpp	/^const std::vector<QRect>& ModuleImageProcessing::getRects()  $/;"	f	class:ModuleImageProcessing	typeref:typename:const std::vector<QRect> &
 getTickPeriod	IMAGE_PROCESSING/module_image_processing.cpp	/^std::pair<float,float> ModuleImageProcessing::getTickPeriod() { return std::pair<float,float>(Fr/;"	f	class:ModuleImageProcessing	typeref:typename:std::pair<float,float>
 init	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::init()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+initMessageDispatchers	controller_process_class.cpp	/^void ProcessControllerClass::initMessageDispatchers()$/;"	f	class:ProcessControllerClass	typeref:typename:void
+initProcessCalibration	controller_process_class.cpp	/^void ProcessControllerClass::initProcessCalibration()$/;"	f	class:ProcessControllerClass	typeref:typename:void
 isAimingFault	AIMING_MODULES/aiming_class.cpp	/^bool AimingClass::isAimingFault()$/;"	f	class:AimingClass	typeref:typename:bool
+isInputAvailable	AIMING_MODULES/aiming_class.h	/^  bool isInputAvailable=false;$/;"	m	class:AimingClass	typeref:typename:bool
 linkToModule	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::linkToModule(std::shared_ptr<ModuleImageProcessing> Dst)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 linkToModule	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::linkToModule(std::shared_ptr<SourceImageInterface> Source)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+linkToPort	AIMING_MODULES/aiming_class.h	/^    void linkToPort(PassCoordClass<float>* Port) { SetCoordPort = Port;};$/;"	f	class:SignalPortAdapter	typeref:typename:void
 moveToThread	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::moveToThread(QThread* thread)$/;"	f	class:AimingClass	typeref:typename:void
 moveToThread	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::moveToThread(QThread* thread)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+mutexInput	AIMING_MODULES/aiming_class.h	/^  std::mutex mutexInput;$/;"	m	class:AimingClass	typeref:typename:std::mutex
+operator ()	AIMING_MODULES/aiming_class.h	/^  PassCoordClass<T>& operator()(float Value) {Saturation.setLimit(Value); return *this; };$/;"	f	class:TimeIntegratorClass	typeref:typename:PassCoordClass<T> &
+operator ()	AIMING_MODULES/aiming_class.h	/^  PassCoordClass<T>& operator()(float Value, float Value2) {Saturation.setLimit(Value, Value2); /;"	f	class:TimeIntegratorClass	typeref:typename:PassCoordClass<T> &
 operator >>	IMAGE_PROCESSING/module_image_processing.cpp	/^ModuleImageProcessing& operator>>(const cv::Mat& Image, ModuleImageProcessing& Module)$/;"	f	typeref:typename:ModuleImageProcessing &
 operator >>	IMAGE_PROCESSING/module_image_processing.cpp	/^std::shared_ptr<ModuleImageProcessing> operator>>(const cv::Mat& Image, std::shared_ptr<ModuleIm/;"	f	typeref:typename:std::shared_ptr<ModuleImageProcessing>
 operator |	IMAGE_PROCESSING/module_image_processing.cpp	/^std::shared_ptr<ModuleImageProcessing> operator|(std::shared_ptr<ModuleImageProcessing > Source,/;"	f	typeref:typename:std::shared_ptr<ModuleImageProcessing>
 operator |	IMAGE_PROCESSING/module_image_processing.cpp	/^std::shared_ptr<ModuleImageProcessing> operator|(std::shared_ptr<SourceImageInterface> Source, s/;"	f	typeref:typename:std::shared_ptr<ModuleImageProcessing>
+periodProcess	AIMING_MODULES/aiming_class.h	/^         int periodProcess = 1;$/;"	m	class:AimingClass	typeref:typename:int
+periodProcessInput	AIMING_MODULES/aiming_class.h	/^         int periodProcessInput = 5;$/;"	m	class:AimingClass	typeref:typename:int
 pop	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& RingBuffer<cv::Mat>::pop() $/;"	f	class:RingBuffer::Mat	typeref:typename:cv::Mat &
 printInfo	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::printInfo()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+printInfo	controller_process_class.cpp	/^void ProcessControllerClass::printInfo()$/;"	f	class:ProcessControllerClass	typeref:typename:void
 printLinks	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::printLinks()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 push	IMAGE_PROCESSING/module_image_processing.cpp	/^void RingBuffer<cv::Mat>::push(const cv::Mat& value) $/;"	f	class:RingBuffer::Mat	typeref:typename:void
 push_copy	IMAGE_PROCESSING/module_image_processing.cpp	/^void RingBuffer<cv::Mat>::push_copy(const cv::Mat& value) $/;"	f	class:RingBuffer::Mat	typeref:typename:void
@@ -70,12 +235,30 @@ setGain	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setGain(float Gain, 
 setGainList	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setGainList(float Gain1, float Gain2, float Gain3, float Gain4)$/;"	f	class:AimingClass	typeref:typename:void
 setHaltDelayed	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setHaltDelayed(int Delay)$/;"	f	class:AimingClass	typeref:typename:void
 setInput	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setInput(const QPair<float,float>& Coord) $/;"	f	class:AimingClass	typeref:typename:void
+setInput	AIMING_MODULES/aiming_class.h	/^	void setInput(const QPair<T,T>& Coord) override$/;"	f	class:TimeIntegratorClass	typeref:typename:void
+setInput	AIMING_MODULES/aiming_class.h	/^	void setInput(const QPair<float,float>& Coord) override $/;"	f	class:IntegratorClass	typeref:typename:void
 setInput	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+setLevel	AIMING_MODULES/aiming_class.h	/^ 	void setLevel ( uint32_t Level) {};$/;"	f	class:AimingClass	typeref:typename:void
+setOffset	AIMING_MODULES/aiming_class.h	/^  void setOffset(std::pair<float,float> Coord) { PassCoordClass<float>::OutputCoord += Coord; } /;"	f	class:TimeIntegratorClass	typeref:typename:void
 setParam	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setParam(uint16_t CommandID, float    CommandParam)$/;"	f	class:AimingClass	typeref:typename:void
 setParam	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::setParam (uint16_t CommandID, float    CommandParam) $/;"	f	class:ModuleImageProcessing	typeref:typename:void
+setPeriodInput	AIMING_MODULES/aiming_class.h	/^  void setPeriodInput(int period)  { periodProcessInput = period; }$/;"	f	class:AimingClass	typeref:typename:void
+setPeriodProcess	AIMING_MODULES/aiming_class.h	/^  void setPeriodProcess(int period){ periodProcess = period;      }$/;"	f	class:AimingClass	typeref:typename:void
 setProcessScheme	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setProcessScheme(int Scheme)$/;"	f	class:AimingClass	typeref:typename:void
+setScheme1	controller_process_class.cpp	/^void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme2	controller_process_class.cpp	/^void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme3	controller_process_class.cpp	/^void ProcessControllerClass::setScheme3(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme4	controller_process_class.cpp	/^void ProcessControllerClass::setScheme4(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme5	controller_process_class.cpp	/^void ProcessControllerClass::setScheme5(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme6	controller_process_class.cpp	/^void ProcessControllerClass::setScheme6(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme7	controller_process_class.cpp	/^void ProcessControllerClass::setScheme7(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setScheme8	controller_process_class.cpp	/^void ProcessControllerClass::setScheme8(std::shared_ptr<PassCoordClass<float>> DeviceControl)$/;"	f	class:ProcessControllerClass	typeref:typename:void
 setState	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setState(int state)$/;"	f	class:AimingClass	typeref:typename:void
 setZoom	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setZoom(float Pos) $/;"	f	class:AimingClass	typeref:typename:void
+signals	controller_process_class.cpp	/^#define signals /;"	d	file:
+sizeFutureStep	AIMING_MODULES/aiming_class.h	/^  float sizeFutureStep = sizeRollbackApprox\/sizeWindowApprox;$/;"	m	class:AimingClass	typeref:typename:float
+sizeRollbackApprox	AIMING_MODULES/aiming_class.h	/^  float sizeRollbackApprox = 10;$/;"	m	class:AimingClass	typeref:typename:float
+sizeWindowApprox	AIMING_MODULES/aiming_class.h	/^  float sizeWindowApprox = 60;$/;"	m	class:AimingClass	typeref:typename:float
 slotProcessCalibration	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessCalibration() { slotProcessLoop2(); }$/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop1	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop1()$/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop2	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop2()$/;"	f	class:AimingClass	typeref:typename:void
@@ -85,9 +268,20 @@ slotProcessLoop5	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcess
 slotProcessLoop6	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop6() $/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop7	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop7() $/;"	f	class:AimingClass	typeref:typename:void
 slotReset	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotReset()$/;"	f	class:AimingClass	typeref:typename:void
+slotSetCoord	AIMING_MODULES/aiming_class.h	/^void slotSetCoord(QPair<float,float> Coord) $/;"	f	class:SignalPortAdapter	typeref:typename:void
+slotSetProcessAiming	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessAiming(bool OnOff)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+slotSetProcessAiming2	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessAiming2(bool OnOff) { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
+slotSetProcessCalibration	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessCalibration(bool OnOff)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+slotSetProcessCalibration2	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessCalibration2(bool OnOff)$/;"	f	class:ProcessControllerClass	typeref:typename:void
+slotSetProcessCamera	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessCamera (bool OnOff) $/;"	f	class:ProcessControllerClass	typeref:typename:void
+slotStartProcessRTSP	controller_process_class.cpp	/^void ProcessControllerClass::slotStartProcessRTSP (bool OnOff) $/;"	f	class:ProcessControllerClass	typeref:typename:void
 slotStartProcessing	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotStartProcessing() $/;"	f	class:AimingClass	typeref:typename:void
 slotStopProcessing	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotStopProcessing() $/;"	f	class:AimingClass	typeref:typename:void
+timerProcessAiming	AIMING_MODULES/aiming_class.h	/^  QTimer timerProcessAiming;$/;"	m	class:AimingClass	typeref:typename:QTimer
+trackApproximation1	AIMING_MODULES/aiming_class.h	/^  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.00/;"	m	class:AimingClass	typeref:typename:PolynomApproximation<3>
+trackApproximation2	AIMING_MODULES/aiming_class.h	/^  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.00/;"	m	class:AimingClass	typeref:typename:PolynomApproximation<3>
 try_back	IMAGE_PROCESSING/module_image_processing.cpp	/^auto RingBuffer<cv::Mat>::try_back() -> std::expected<cv::Mat, bool>$/;"	f	class:RingBuffer::Mat	typeref:typename:std::expected<cv::Mat,bool>
 try_front	IMAGE_PROCESSING/module_image_processing.cpp	/^auto RingBuffer<cv::Mat>::try_front() -> std::expected<std::reference_wrapper<cv::Mat>, bool>$/;"	f	class:RingBuffer::Mat	typeref:typename:std::expected<std::reference_wrapper<cv::Mat>,bool>
 try_pop	IMAGE_PROCESSING/module_image_processing.cpp	/^auto RingBuffer<cv::Mat>::try_pop() -> std::expected<std::reference_wrapper<cv::Mat>,bool> $/;"	f	class:RingBuffer::Mat	typeref:typename:std::expected<std::reference_wrapper<cv::Mat>,bool>
 ~AimingClass	AIMING_MODULES/aiming_class.cpp	/^AimingClass::~AimingClass() $/;"	f	class:AimingClass
+~ProcessControllerClass	controller_process_class.cpp	/^ProcessControllerClass::~ProcessControllerClass()$/;"	f	class:ProcessControllerClass

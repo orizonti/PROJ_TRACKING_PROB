@@ -117,9 +117,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   NodeCoordAvarageStep<float> AvarageStep{8};
 
 
-  NodeCoordGain<float> GainPixelAngle{0.0134};
+  NodeCoordGain<float> GainPixelAngle{0.01322};
 
-  std::vector<float> GainList {0.1,
+  std::vector<float> GainList {0.8,
                                0.1,
                                1.0 ,
                                1.0 ,

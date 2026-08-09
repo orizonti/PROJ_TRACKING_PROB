@@ -79,10 +79,9 @@ void AimingClass::setProcessScheme(int Scheme)
 
   qDebug() << TAG_NAME.c_str() << "[SET SCHEME]" << Scheme;
 
-	ModulePID1.setGainList(0.38,0.0220,0.0050,1);
-
-	ModulePID2.setGainList(0.01,0.00,0,1);
-	ModulePID3.setGainList(0.01,0.00,0,1);
+	ModulePID1.setGainList(1.00,0.10,0.030,1);
+	ModulePID2.setGainList(0.30,0.02,0.004,1);
+	ModulePID3.setGainList(1,0,0,1);
 
   switch(Scheme)
   {
@@ -245,18 +244,19 @@ void AimingClass::slotProcessLoop2()
        qDebug() << TAG_NAME.c_str() << "[STEP]" << VectorOutput.first << VectorOutput.second
        << "[INT]" << IntegratorInput.OutputCoord.first << IntegratorInput.OutputCoord.second;
 
-       PassCoordClass::passCoord(); setHaltDelayed(400); 
+       PassCoordClass::passCoord(); setHaltDelayed(500); 
        true >> NodeSignalStep; 
        return;
      }   
 
-     CoordAimingError >> ModulePID1 >> IntegratorInput(120,60) >> AxisInversion(2) >> VectorOutput; 
+     CoordAimingError >> GainPixelAngle >> ModulePID1 >> IntegratorInput(120,60) >> AxisInversion(2) >> VectorOutput; 
 
     //PrintpassCoords(CoordInput); 
     //BlockOutput(false,false);
     
      qDebug() << OutputFilter::Filter(100)   << TAG_NAME.c_str() << "[PERIOD_CONTROL]" << FrameMeasureControl.getMilliseconds()
-                                                                 << "[INPUT]"         << FrameMeasureInput.getMilliseconds();
+                                                                 << "[INPUT]"         << FrameMeasureInput.getMilliseconds()
+                                                                 << "[GAIN]" << GainPixelAngle.GainFirst;
      PassCoordClass::passCoord();
    }
 
@@ -421,13 +421,10 @@ void AimingClass::slotProcessLoop7()
    if(isInputAvailable)
    {
 
-    if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 60) GainList[2] = GainList[0];
-    if(std::hypot(CoordAimingError.first, CoordAimingError.second) > 60) GainList[2] = GainList[1];
-
    CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> Gain2(GainList[2]) >> ModulePID1
-                                                                     >> AxisInversion(2) 
-                                                                     >> VectorCorrection; 
+     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> ModulePID3
+                                                                  >> AxisInversion(2) 
+                                                                  >> VectorCorrection; 
 
     VectorOutput = CoordDevicePos + VectorCorrection; 
     VectorOutput >> AvarageStep >> VectorStep;
@@ -440,16 +437,13 @@ void AimingClass::slotProcessLoop7()
     return;
    }
 
-   if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 40) 
-   {
-
-   VectorOutput = VectorOutput + VectorStep*GainList[3]*(1.0/20.0);
-
-   qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() 
-            << "[MOVE BY STEP]" << VectorStep.second << VectorStep.second << "[GAIN]" << GainList[3];
-
-   PassCoordClass::passCoord();
-   }
+   //if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 40) 
+   //{
+   //VectorOutput = VectorOutput + VectorStep*GainList[3]*(1.0/20.0);
+   //qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() 
+   //         << "[MOVE BY STEP]" << VectorStep.second << VectorStep.second << "[GAIN]" << GainList[3];
+   //PassCoordClass::passCoord();
+   //}
 
 }
 //>> IntegratorInput(20,20)
@@ -472,7 +466,9 @@ void AimingClass::SetStateActive() { emit signalStateActive(); }
 void AimingClass::slotStartProcessing() 
 { 
   qDebug() << TAG_NAME.c_str() << "[AIMING START]";
-  slotReset();
+  //slotReset();
+  //
+  ModulePID1.Reset();
   StateBlock = StateBlockAtWork; PassCoordClass::PassBlocked = false;  
   timerProcessAiming.start(periodProcess);
   BlockInput = false;
@@ -496,8 +492,8 @@ void AimingClass::slotReset()
 
         ModulePID1.Reset();
        Integrator.Reset();
-  //IntegratorInput.Reset();
-  //PassCoordClass<float>::passCoord(); //RESET ROTARY DEVICE
+  IntegratorInput.Reset();
+  PassCoordClass<float>::passCoord(); //RESET ROTARY DEVICE
 
 }
 
@@ -510,6 +506,7 @@ void AimingClass::setParam(uint16_t CommandID, float    CommandParam)
 
 void AimingClass::setEnable(bool OnOff, uint16_t Number)
 {
+  qDebug() << TAG_NAME.c_str() << "[SET ENABLE]" << Number;
   switch(Number)
   {
     case 1: if(OnOff) SetStateActive(); else SetStateIdle(); break;

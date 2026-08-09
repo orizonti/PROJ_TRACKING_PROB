@@ -650,10 +650,9 @@ Dispatcher->AppendCallback<CommandDevice<1>>( [this](MessageType& message)
                      if(data->Command == 1)
                      {
                      qDebug() << "[ IMAGE TRACKERS RESET  ]";
-                     ModuleImageProc1->SetStateIdle();
+                     //ModuleImageProc1->SetStateIdle();
                      ModuleImageProc2->SetStateIdle();
-
-                     ModuleImageProc3->SetStateWork();
+                     //ModuleImageProc3->SetStateWork();
                      }
                   }
                   );
