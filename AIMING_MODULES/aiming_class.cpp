@@ -294,6 +294,8 @@ void AimingClass::slotProcessLoop7()
    if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
    mutexInput.unlock();
 
+   if(BlockInput) return;
+
    if(isInputAvailable)
    {
    FrameMeasureInput++;
@@ -303,8 +305,19 @@ void AimingClass::slotProcessLoop7()
                                                                   >> AxisInversion(2) 
                                                                   >> VectorCorrection; 
 
-    VectorOutput = CoordDevicePos + VectorCorrection; 
 
+        ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
+     if(ErrorNorm > 90) 
+     { 
+       qDebug() << TAG_NAME.c_str() << "[LARGE STEP]" << ErrorNorm;
+       CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
+
+       FilterKalman3.reset();
+       FilterKalman2.reset();
+       PassCoordClass::passCoord(); setHaltDelayed(300*ErrorNorm/90); true >> NodeSignalStep; 
+     }   
+
+    VectorOutput = CoordDevicePos + VectorCorrection; 
     VectorOutput >> FilterKalman3;
     VectorOutput >> FilterKalman2;
 
