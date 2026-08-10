@@ -20,6 +20,7 @@
 #include PATH_SETTINGS_DEFINES
 #include "node_kalman_filter.h"
 #include "interface_node_signal_adapter.h"
+#include "module_ranger_image.h"
 
 template<typename T>
 class TimeIntegratorClass : public PassCoordClass<T>
@@ -84,6 +85,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   {
   Q_OBJECT
   public:
+  using PairType = QPair<float,float>;
       
   AimingClass();
   ~AimingClass();
@@ -114,6 +116,16 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setPeriodInput(int period)  { periodProcessInput = period; }
          //int periodProcess = periodProcessInput/sizeRollbackApprox;
 
+
+  NodeValueApprox<float> RangerImageApprox{0,1,0,0};
+         RangerProcessor RangerImageProc;
+
+  NodeCoordTransform<float> CorrectorRange{[](PairType p1 ,const PairType& p2) -> PairType 
+    {
+      PairType p3{0,0}; p3.first  = 0.15*(1.0f/125 - 1.0f/p2.first); 
+                        p3.second = 0.00*(1.0f/125 - 1.0f/p2.first); 
+                       return p3;
+    }};
 
   NodeCoordGain<float> GainPixelAngle{0.01322};
 

@@ -301,7 +301,7 @@ void AimingClass::slotProcessLoop7()
    FrameMeasureInput++;
 
    CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(0.6)
+     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(0.5)
                                                                   >> AxisInversion(2) 
                                                                   >> VectorCorrection; 
 

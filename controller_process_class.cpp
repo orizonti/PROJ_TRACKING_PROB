@@ -373,7 +373,7 @@ void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> D
    ModulesActive.push_back(ModuleImageProc2);
    ModulesActive.push_back(ModuleImageProc4);
 
-   //QTimer::singleShot(100, [this]() { ModuleImageProc1->SetStateWork();}) ;
+   QTimer::singleShot(100, [this]() { ModuleImageProc1->SetStateWork();}) ;
    QTimer::singleShot(200, [this]() { ModuleImageProc2->SetStateWork();}) ;
    QTimer::singleShot(300, [this]() { ModuleImageProc4->SetStateWork();}) ;
 
