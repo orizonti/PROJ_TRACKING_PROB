@@ -66,9 +66,10 @@ void TrackerNeural::slotProcessImage()
     return;
   }
   auto Detection = BufferDetection->pop();
-  CoordsObject[1] = rectToCoord(Detection.box);
-  CoordsObject[1] >> FilterKalman2 >> CoordsObject[0];
-  CoordsObject[1] >> FilterKalman3;
+  CoordsObject[0] = rectToCoord(Detection.box);
+
+  //CoordsObject[1] >> FilterKalman2 >> CoordsObject[0];
+  //CoordsObject[1] >> FilterKalman3;
 
   PassCoordClass<float>::passCoord(); 
                                                  FrameMeasureProcess++;

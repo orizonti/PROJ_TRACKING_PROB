@@ -1,23 +1,14 @@
 ABSOLUTE_CONTROL	AIMING_MODULES/aiming_class.h	/^  enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};$/;"	e	enum:AimingClass::PORTS_OUTPUT
 AIMINGCLASS_H	AIMING_MODULES/aiming_class.h	/^#define AIMINGCLASS_H$/;"	d
+AIMING_SCHEME_LIST	AIMING_MODULES/aiming_class.h	/^  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CAL/;"	g	class:AimingClass
 AimingClass	AIMING_MODULES/aiming_class.cpp	/^AimingClass::AimingClass()$/;"	f	class:AimingClass
 AimingClass	AIMING_MODULES/aiming_class.h	/^class AimingClass : public QObject, public PassCoordClass<float>, public DeviceGenericHandleCont/;"	c
 AimingState	AIMING_MODULES/aiming_class.h	/^  TypeEnumAiming AimingState = AimingDirect;$/;"	m	class:AimingClass	typeref:typename:TypeEnumAiming
 AimingStatistic	AIMING_MODULES/aiming_class.h	/^  StatisticNode<float> AimingStatistic;$/;"	m	class:AimingClass	typeref:typename:StatisticNode<float>
 AvarageStep	AIMING_MODULES/aiming_class.h	/^  NodeCoordAvarageStep<float> AvarageStep{8};$/;"	m	class:AimingClass	typeref:typename:NodeCoordAvarageStep<float>
 AxisInversion	AIMING_MODULES/aiming_class.h	/^  NodeCoordAxisInversion<float> AxisInversion{0};$/;"	m	class:AimingClass	typeref:typename:NodeCoordAxisInversion<float>
-BlockInput	IMAGE_PROCESSING/module_image_processing.h	/^          std::atomic<bool> BlockInput{false};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::atomic<bool>
 BlockOutput	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::BlockOutput(bool channelx, bool channely)$/;"	f	class:AimingClass	typeref:typename:void
-BufferInput	IMAGE_PROCESSING/module_image_processing.h	/^    RingBuffer<cv::Mat> BufferInput {20};$/;"	m	class:ModuleImageProcessing	typeref:typename:RingBuffer<cv::Mat>
-BufferOutput	IMAGE_PROCESSING/module_image_processing.h	/^    RingBuffer<cv::Mat> BufferOutput{20};$/;"	m	class:ModuleImageProcessing	typeref:typename:RingBuffer<cv::Mat>
-COORD_AUXIL	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	e	enum:ModuleImageProcessing::PosProc
-COORD_DIFF	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	e	enum:ModuleImageProcessing::PosProc
-COORD_FILTER	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	e	enum:ModuleImageProcessing::PosProc
-COORD_PROCESS	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	e	enum:ModuleImageProcessing::PosProc
-COORD_ROI	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	e	enum:ModuleImageProcessing::PosProc
-COORD_STABLE	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	e	enum:ModuleImageProcessing::PosProc
 CenterPoint	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CenterPoint       {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
-CheckCorrectROI	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::CheckCorrectROI(cv::Rect& ROI)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 ConnectionCAN	controller_process_class.cpp	/^std::shared_ptr<CANConnectionEngine    > ProcessControllerClass::ConnectionCAN      = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANConnectionEngine>
 ConnectionCAN_OPEN	controller_process_class.cpp	/^std::shared_ptr<CANOpenConnectionEngine> ProcessControllerClass::ConnectionCAN_OPEN = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANOpenConnectionEngine>
 ConnectionControlUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionControlUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
@@ -25,7 +16,6 @@ ConnectionEmpty	controller_process_class.cpp	/^std::shared_ptr<EmptyConnectionEn
 ConnectionProcessorUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionProcessorUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
 ConnectionRotaryUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionRotaryUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
 ConnectionUART	controller_process_class.cpp	/^std::shared_ptr<UARTConnectionEngine> ProcessControllerClass::ConnectionUART = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UARTConnectionEngine>
-Convert	IMAGE_PROCESSING/module_image_processing.h	/^    static std::pair<float,float> Convert(cv::Rect& rect)$/;"	f	class:NodeRectToCoord	typeref:typename:std::pair<float,float>
 CoordAim	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAim          {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CoordAimCorrection	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAimCorrection{0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CoordAimingError	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordAimingError    {640.0,640.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
@@ -33,63 +23,36 @@ CoordAimingErrorDisp	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> Coord
 CoordCorrectCalib	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordCorrectCalib{0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CoordDevicePos	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordDevicePos    {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CoordInput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordInput        {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
-CoordInput	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> CoordInput{0,0};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::pair<float,float>
 CoordNullPosition	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordNullPosition {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CoordOutputCorrection	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordOutputCorrection{0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 CoordProc	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> CoordProc         {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
-CoordStorage1	AIMING_MODULES/node_kalman_filter.h	/^    NodeCoordStorage<float> CoordStorage1;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:NodeCoordStorage<float>
-CoordStorage2	AIMING_MODULES/node_kalman_filter.h	/^    NodeCoordStorage<float> CoordStorage2;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:NodeCoordStorage<float>
 CoordTemp	AIMING_MODULES/aiming_class.h	/^	QPair<T,T> CoordTemp{0,0};$/;"	m	class:TimeIntegratorClass	typeref:typename:QPair<T,T>
-CoordsImage	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<QPair<int,int>> CoordsImage{100};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<QPair<int,int>>
 CoordsInput	AIMING_MODULES/aiming_class.h	/^  std::queue<QPair<float,float>> CoordsInput;  $/;"	m	class:AimingClass	typeref:typename:std::queue<QPair<float,float>>
-CoordsInput	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<QPair<float,float>> CoordsInput {3};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<QPair<float,float>>
-CoordsObject	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<QPair<float,float>> CoordsObject{7};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<QPair<float,float>>
-CoordsTrack	IMAGE_PROCESSING/module_image_processing.h	/^            NodeCoordStorage<float> CoordsTrack{60};$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeCoordStorage<float>
 CorrectorRange	AIMING_MODULES/aiming_class.h	/^  NodeCoordTransform<float> CorrectorRange{[](PairType p1 ,const PairType& p2) -> PairType $/;"	m	class:AimingClass	typeref:typename:NodeCoordTransform<float>
-CounterTrackers	IMAGE_PROCESSING/tracker_centroid.cpp	/^int ImageTrackerCentroid::CounterTrackers = 0 ;$/;"	m	class:ImageTrackerCentroid	typeref:typename:int
-CounterTrackers	IMAGE_PROCESSING/tracker_centroid.h	/^    static int CounterTrackers;$/;"	m	class:ImageTrackerCentroid	typeref:typename:int
 DeleteModulesLinks	controller_process_class.cpp	/^void ProcessControllerClass::DeleteModulesLinks() { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
-DetectorLoss	IMAGE_PROCESSING/tracker_centroid.h	/^    DetectorTrackLoss DetectorLoss{{0.6,0.6,0.6,0.5,0.5,0.8,0.8},{20,20,20,20,20}};$/;"	m	class:ImageTrackerCentroid	typeref:typename:DetectorTrackLoss
 DeviceCamera	controller_process_class.cpp	/^std::shared_ptr<TypeCamera>       ProcessControllerClass::DeviceCamera = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<TypeCamera>
 DeviceLaserIllum	controller_process_class.cpp	/^shared_ptr<TypeDeviceLaserIllum> ProcessControllerClass::DeviceLaserIllum = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeDeviceLaserIllum>
 DeviceLaserPower	controller_process_class.cpp	/^shared_ptr<TypeDeviceLaserPower> ProcessControllerClass::DeviceLaserPower = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeDeviceLaserPower>
 DeviceRotary	controller_process_class.cpp	/^    shared_ptr<TypeDeviceRotary> ProcessControllerClass::DeviceRotary      = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeDeviceRotary>
 DeviceRotaryMirror	controller_process_class.cpp	/^    shared_ptr<TypeRotaryMirrorRemote> ProcessControllerClass::DeviceRotaryMirror  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeRotaryMirrorRemote>
-Disabled	IMAGE_PROCESSING/module_image_processing.h	/^          enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};$/;"	e	enum:ModuleImageProcessing::StatesModule
 Dispatcher	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
 Dispatcher2	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher2  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
 Dispatcher3	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
 ErrorNorm	AIMING_MODULES/aiming_class.h	/^  float ErrorNorm = 0;$/;"	m	class:AimingClass	typeref:typename:float
-FLAG_SUBSTRACT_BACKGROUND	IMAGE_PROCESSING/tracker_centroid.h	/^    bool FLAG_SUBSTRACT_BACKGROUND = false;$/;"	m	class:ImageTrackerCentroid	typeref:typename:bool
 FaultStatistic	AIMING_MODULES/aiming_class.h	/^  StatisticNode<float> FaultStatistic;$/;"	m	class:AimingClass	typeref:typename:StatisticNode<float>
-Features	IMAGE_PROCESSING/module_image_processing.h	/^          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; $/;"	g	class:ModuleImageProcessing
-FilterErosion	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&, cv::Mat&)> FilterErosion;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &,cv::Mat &)>
-FilterKalman	IMAGE_PROCESSING/tracker_centroid.h	/^    KalmanPixelTracker<3> FilterKalman {{1.0f\/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};$/;"	m	class:ImageTrackerCentroid	typeref:typename:KalmanPixelTracker<3>
 FilterKalman2	AIMING_MODULES/aiming_class.h	/^  KalmanPixelTracker<2> FilterKalman2{{1.0f\/50.0f, 1.0f, 20.0f}};$/;"	m	class:AimingClass	typeref:typename:KalmanPixelTracker<2>
-FilterKalman2	IMAGE_PROCESSING/tracker_centroid.h	/^    KalmanPixelTracker<2> FilterKalman2{{1.0f\/50.0f, 1.0f, 20.0f}};$/;"	m	class:ImageTrackerCentroid	typeref:typename:KalmanPixelTracker<2>
-FilterKalman2	IMAGE_PROCESSING/tracker_template.h	/^   KalmanPixelTracker<2> FilterKalman2{{1.0f\/50.0f, 2.0f, 10.0f}};$/;"	m	class:ImageTrackerTemplate	typeref:typename:KalmanPixelTracker<2>
-FilterKalman2_2	IMAGE_PROCESSING/tracker_centroid.h	/^    KalmanPixelTracker<2> FilterKalman2_2{{1.0f\/50.0f, 1.0f, 20.0f}};$/;"	m	class:ImageTrackerCentroid	typeref:typename:KalmanPixelTracker<2>
 FilterKalman3	AIMING_MODULES/aiming_class.h	/^  KalmanPixelTracker<3> FilterKalman3{{1.0f\/50.0f, 1.0f, 5.0f, 5.0f,100.0f,500.0f}};$/;"	m	class:AimingClass	typeref:typename:KalmanPixelTracker<3>
-FilterKalman3	IMAGE_PROCESSING/tracker_centroid.h	/^    KalmanPixelTracker<3> FilterKalman3{{1.0f\/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};$/;"	m	class:ImageTrackerCentroid	typeref:typename:KalmanPixelTracker<3>
-FilterKalman3	IMAGE_PROCESSING/tracker_template.h	/^   KalmanPixelTracker<3> FilterKalman3{{1.0f\/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};$/;"	m	class:ImageTrackerTemplate	typeref:typename:KalmanPixelTracker<3>
 FilterOutput2	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput2{100};$/;"	v	typeref:typename:OutputFilter
 FilterOutput3	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput3{2};$/;"	v	typeref:typename:OutputFilter
 FilterOutput4	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput4{200};$/;"	v	typeref:typename:OutputFilter
 FilterOutput50	AIMING_MODULES/aiming_class.cpp	/^OutputFilter FilterOutput50{20};$/;"	v	typeref:typename:OutputFilter
-FilterSharpen	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&, cv::Mat&)> FilterSharpen;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &,cv::Mat &)>
-FilterSobel	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&, cv::Mat&)> FilterSobel;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &,cv::Mat &)>
 FlipCoord	AIMING_MODULES/aiming_class.h	/^        NodeCoordFlip<float> FlipCoord;$/;"	m	class:AimingClass	typeref:typename:NodeCoordFlip<float>
 FrameMeasureControl	AIMING_MODULES/aiming_class.h	/^  MeasurePeriodNode FrameMeasureControl;$/;"	m	class:AimingClass	typeref:typename:MeasurePeriodNode
 FrameMeasureInput	AIMING_MODULES/aiming_class.h	/^  MeasurePeriodNode FrameMeasureInput;$/;"	m	class:AimingClass	typeref:typename:MeasurePeriodNode
-FrameMeasureInput	IMAGE_PROCESSING/module_image_processing.h	/^    MeasurePeriodNode FrameMeasureInput;$/;"	m	class:ModuleImageProcessing	typeref:typename:MeasurePeriodNode
-FrameMeasureInput	IMAGE_PROCESSING/tracker_template.h	/^   MeasurePeriodNode FrameMeasureInput;$/;"	m	class:ImageTrackerTemplate	typeref:typename:MeasurePeriodNode
-FrameMeasureProcess	IMAGE_PROCESSING/module_image_processing.h	/^    MeasurePeriodNode FrameMeasureProcess;$/;"	m	class:ModuleImageProcessing	typeref:typename:MeasurePeriodNode
-FrameMeasureProcess	IMAGE_PROCESSING/tracker_template.h	/^   MeasurePeriodNode FrameMeasureProcess;$/;"	m	class:ImageTrackerTemplate	typeref:typename:MeasurePeriodNode
 Gain	AIMING_MODULES/aiming_class.h	/^        NodeCoordGain<float> Gain {10};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
 Gain2	AIMING_MODULES/aiming_class.h	/^        NodeCoordGain<float> Gain2{10};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
 GainList	AIMING_MODULES/aiming_class.h	/^  std::vector<float> GainList {0.5,$/;"	m	class:AimingClass	typeref:typename:std::vector<float>
 GainPixelAngle	AIMING_MODULES/aiming_class.h	/^  NodeCoordGain<float> GainPixelAngle{0.01322};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
-Gains	IMAGE_PROCESSING/tracker_centroid.h	/^    std::vector<float> Gains{0.7, 1.3, 1.4 ,1.6 ,1.9,2,2};$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::vector<float>
 GetAbsError	AIMING_MODULES/aiming_class.cpp	/^float AimingClass::GetAbsError() { return std::hypot(CoordAimingError.first, CoordAimingError.se/;"	f	class:AimingClass	typeref:typename:float
 GetAimPosition	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetAimPosition()  { return CoordAim; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
 GetAimingError	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetAimingError()  $/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
@@ -97,51 +60,13 @@ GetAimingErrorAbs	AIMING_MODULES/aiming_class.cpp	/^float AimingClass::GetAiming
 GetBeamPosition	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetBeamPosition() { return CoordInput; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
 GetDevicePosition	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::GetDevicePosition()  { return CoordDevicePos; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
 GetInstance	controller_process_class.cpp	/^ProcessControllerClass* ProcessControllerClass::GetInstance(QObject* parent)$/;"	f	class:ProcessControllerClass	typeref:typename:ProcessControllerClass *
-IMAGE_PROC_NODE_H	IMAGE_PROCESSING/module_image_processing.h	/^#define IMAGE_PROC_NODE_H$/;"	d
-INFO	IMAGE_PROCESSING/module_image_processing.h	/^    std::string INFO     = "[ NO DATA ]";$/;"	m	class:ModuleImageProcessing	typeref:typename:std::string
-Idle	IMAGE_PROCESSING/module_image_processing.h	/^          enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};$/;"	e	enum:ModuleImageProcessing::StatesModule
-ImageProcessing	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageProcessing;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageProcessingROI	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageProcessingROI;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageProcessingROI2	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageProcessingROI2;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageProcessingROIBinary	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageProcessingROIBinary;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageTemp1	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageTemp1;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageTemp2	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageTemp2;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageTemp3	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageTemp3;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageToDisplay	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat  ImageToDisplay;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Mat
-ImageToDisplayGray	IMAGE_PROCESSING/module_image_processing.h	/^     QImage  ImageToDisplayGray;$/;"	m	class:ModuleImageProcessing	typeref:typename:QImage
-ImageTrackerCentroid	IMAGE_PROCESSING/tracker_centroid.cpp	/^ImageTrackerCentroid::ImageTrackerCentroid(QObject* parent) : ModuleImageProcessing("TRACKER_CEN/;"	f	class:ImageTrackerCentroid
-ImageTrackerCentroid	IMAGE_PROCESSING/tracker_centroid.cpp	/^ImageTrackerCentroid::ImageTrackerCentroid(int width, int height, int size ,QObject* parent): $/;"	f	class:ImageTrackerCentroid
-ImageTrackerCentroid	IMAGE_PROCESSING/tracker_centroid.h	/^class ImageTrackerCentroid : public ModuleImageProcessing$/;"	c
-ImageTrackerTemplate	IMAGE_PROCESSING/tracker_template.h	/^  explicit ImageTrackerTemplate(QObject* parent = 0): ModuleImageProcessing("[TRACKER TEMPLATE]"/;"	f	class:ImageTrackerTemplate
-ImageTrackerTemplate	IMAGE_PROCESSING/tracker_template.h	/^  explicit ImageTrackerTemplate(int width, int height, int size ,QObject* parent = 0): $/;"	f	class:ImageTrackerTemplate
-ImageTrackerTemplate	IMAGE_PROCESSING/tracker_template.h	/^class ImageTrackerTemplate : public ModuleImageProcessing$/;"	c
-InputPosition	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> InputPosition{0,0};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::pair<float,float>
 Integrator	AIMING_MODULES/aiming_class.h	/^  TimeIntegratorClass<float> Integrator;$/;"	m	class:AimingClass	typeref:typename:TimeIntegratorClass<float>
 IntegratorClass	AIMING_MODULES/aiming_class.h	/^class IntegratorClass : public PassCoordClass<T>$/;"	c
 IntegratorInput	AIMING_MODULES/aiming_class.h	/^  TimeIntegratorClass<float> IntegratorInput;$/;"	m	class:AimingClass	typeref:typename:TimeIntegratorClass<float>
 IntegratorInput2	AIMING_MODULES/aiming_class.h	/^  TimeIntegratorClass<float> IntegratorInput2;$/;"	m	class:AimingClass	typeref:typename:TimeIntegratorClass<float>
 IntegratorInput3	AIMING_MODULES/aiming_class.h	/^      IntegratorClass<float> IntegratorInput3;$/;"	m	class:AimingClass	typeref:typename:IntegratorClass<float>
-IsROIValid	IMAGE_PROCESSING/module_image_processing.cpp	/^bool ModuleImageProcessing::IsROIValid(cv::Rect& ROI)$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
 JumpBlocked	AIMING_MODULES/aiming_class.h	/^  bool JumpBlocked = false;$/;"	m	class:AimingClass	typeref:typename:bool
-KalmanPixelTracker	AIMING_MODULES/node_kalman_filter.h	/^    explicit KalmanPixelTracker(const ParamsKalman& params = ParamsKalman()) : params_filter(par/;"	f	class:KalmanPixelTracker
-KalmanPixelTracker	AIMING_MODULES/node_kalman_filter.h	/^class KalmanPixelTracker: public PassCoordClass<float> $/;"	c
-LastCoord	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> LastCoord{0,0};$/;"	m	class:TestKalmanPixelTracker	typeref:typename:std::pair<float,float>
 LastTimePoint	AIMING_MODULES/aiming_class.h	/^    std::chrono::time_point<std::chrono::high_resolution_clock> LastTimePoint;$/;"	m	class:TimeIntegratorClass	typeref:typename:std::chrono::time_point<std::chrono::high_resolution_clock>
-Links	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::shared_ptr<ModuleImageProcessing>> Links;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::shared_ptr<ModuleImageProcessing>>
-ListParameters	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<float> ListParameters{0.5};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<float>
-ListRanges	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::tuple<float,float,int>> ListRanges{{0.01,1.0,100}};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::tuple<float,float,int>>
-Master	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};$/;"	e	enum:ModuleImageProcessing::ModesModule
-MaxPixel	IMAGE_PROCESSING/tracker_centroid.h	/^    double MaxPixel;$/;"	m	class:ImageTrackerCentroid	typeref:typename:double
-MeasurePeriod	AIMING_MODULES/node_kalman_filter.h	/^    MeasurePeriodNode MeasurePeriod;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:MeasurePeriodNode
-MeasurePeriod1	IMAGE_PROCESSING/tracker_centroid.h	/^    MeasurePeriodNode MeasurePeriod1; $/;"	m	class:ImageTrackerCentroid	typeref:typename:MeasurePeriodNode
-MinPixel	IMAGE_PROCESSING/tracker_centroid.h	/^    double MinPixel;$/;"	m	class:ImageTrackerCentroid	typeref:typename:double
-ModeProcess1	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesProcessing  {ModeProcess1 = 0, ModeProcess2 = 1, ModeProcess3 = 2};$/;"	e	enum:ModuleImageProcessing::ModesProcessing
-ModeProcess2	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesProcessing  {ModeProcess1 = 0, ModeProcess2 = 1, ModeProcess3 = 2};$/;"	e	enum:ModuleImageProcessing::ModesProcessing
-ModeProcess3	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesProcessing  {ModeProcess1 = 0, ModeProcess2 = 1, ModeProcess3 = 2};$/;"	e	enum:ModuleImageProcessing::ModesProcessing
-ModeProcessing	IMAGE_PROCESSING/module_image_processing.h	/^                ModesModule ModeProcessing  { ModesModule::Master}; $/;"	m	class:ModuleImageProcessing	typeref:typename:ModesModule
-ModeProcessingState	IMAGE_PROCESSING/module_image_processing.h	/^    ModesProcessing ModeProcessingState = ModesProcessing::ModeProcess1;$/;"	m	class:ModuleImageProcessing	typeref:typename:ModesProcessing
-ModesModule	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};$/;"	g	class:ModuleImageProcessing
-ModesProcessing	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesProcessing  {ModeProcess1 = 0, ModeProcess2 = 1, ModeProcess3 = 2};$/;"	g	class:ModuleImageProcessing
 ModuleAiming1	controller_process_class.cpp	/^    shared_ptr<AimingClass>          ProcessControllerClass::ModuleAiming1 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<AimingClass>
 ModuleAiming2	controller_process_class.cpp	/^    shared_ptr<AimingClass>          ProcessControllerClass::ModuleAiming2 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<AimingClass>
 ModuleAimingMonitor1	controller_process_class.cpp	/^    shared_ptr<TypeAimingMonitoring> ProcessControllerClass::ModuleAimingMonitor1 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<TypeAimingMonitoring>
@@ -154,147 +79,70 @@ ModuleImageProc1	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing
 ModuleImageProc2	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc2 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
 ModuleImageProc3	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
 ModuleImageProc4	controller_process_class.cpp	/^shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc4 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<ModuleImageProcessing>
-ModuleImageProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^ModuleImageProcessing::ModuleImageProcessing(QString name, QObject* parent) : QObject(parent), $/;"	f	class:ModuleImageProcessing
-ModuleImageProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^ModuleImageProcessing::ModuleImageProcessing(int width, int height, int size, QString name, QObj/;"	f	class:ModuleImageProcessing
-ModuleImageProcessing	IMAGE_PROCESSING/module_image_processing.h	/^class ModuleImageProcessing : public QObject, $/;"	c
 ModulePID1	AIMING_MODULES/aiming_class.h	/^  PIDClass ModulePID1;$/;"	m	class:AimingClass	typeref:typename:PIDClass
 ModulePID2	AIMING_MODULES/aiming_class.h	/^  PIDClass ModulePID2;$/;"	m	class:AimingClass	typeref:typename:PIDClass
 ModulePID3	AIMING_MODULES/aiming_class.h	/^  PIDClass ModulePID3;$/;"	m	class:AimingClass	typeref:typename:PIDClass
 ModuleVideoOutput	controller_process_class.cpp	/^    shared_ptr<VideoStreamRTSP>  ProcessControllerClass::ModuleVideoOutput = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:shared_ptr<VideoStreamRTSP>
 MoveAimingCorrection	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::MoveAimingCorrection(const QPair<float,float>& Velocity) { Velocity >> Integra/;"	f	class:AimingClass	typeref:typename:void
-MutexInput	IMAGE_PROCESSING/module_image_processing.h	/^    std::mutex MutexInput;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::mutex
-NodeErosion	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&)> NodeErosion;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &)>
-NodeMedianFilter	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&)> NodeMedianFilter;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &)>
-NodeRectToCoord	IMAGE_PROCESSING/module_image_processing.h	/^class NodeRectToCoord: public PassCoordClass<float>$/;"	c
 NodeSignalEnable	AIMING_MODULES/aiming_class.h	/^  NodeSignalAdapter NodeSignalEnable{this,0};$/;"	m	class:AimingClass	typeref:typename:NodeSignalAdapter
-NodeSignalEnable	IMAGE_PROCESSING/module_image_processing.h	/^    NodeSignalAdapter NodeSignalEnable{this,0};$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeSignalAdapter
 NodeSignalFault	AIMING_MODULES/aiming_class.h	/^  NodeSignalAdapter NodeSignalFault {this,1};$/;"	m	class:AimingClass	typeref:typename:NodeSignalAdapter
-NodeSignalFault	IMAGE_PROCESSING/module_image_processing.h	/^    NodeSignalAdapter NodeSignalFault {this,1};$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeSignalAdapter
 NodeSignalStep	AIMING_MODULES/aiming_class.h	/^  NodeSignalAdapter NodeSignalStep {this,5};$/;"	m	class:AimingClass	typeref:typename:NodeSignalAdapter
-NodeSignalStep	IMAGE_PROCESSING/module_image_processing.h	/^    NodeSignalAdapter NodeSignalStep  {this,5};$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeSignalAdapter
-NodeThresholdFilter	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&)> NodeThresholdFilter;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &)>
-NodeTracker	IMAGE_PROCESSING/tracker_template.h	/^        TrackerFirst NodeTracker;$/;"	m	class:ImageTrackerTemplate	typeref:typename:TrackerFirst
-NopNode	IMAGE_PROCESSING/module_image_processing.h	/^    NodeCoordPassNop<float> NopNode;$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeCoordPassNop<float>
 NumberChannel	AIMING_MODULES/aiming_class.h	/^         int NumberChannel = 0;$/;"	m	class:AimingClass	typeref:typename:int
-NumberTracker	IMAGE_PROCESSING/tracker_centroid.h	/^           int NumberTracker = 0;$/;"	m	class:ImageTrackerCentroid	typeref:typename:int
 PORTS_OUTPUT	AIMING_MODULES/aiming_class.h	/^  enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};$/;"	g	class:AimingClass
 PairType	AIMING_MODULES/aiming_class.h	/^  using PairType = QPair<float,float>;$/;"	t	class:AimingClass	typeref:typename:QPair<float,float>
-ParamsKalman	AIMING_MODULES/node_kalman_filter.h	/^struct ParamsKalman$/;"	s
 PassCounter	AIMING_MODULES/aiming_class.h	/^  BlockCounterClass PassCounter = BlockCounterClass(200,true);$/;"	m	class:AimingClass	typeref:typename:BlockCounterClass
 PassFilter	AIMING_MODULES/aiming_class.h	/^  NodeCoordPassFilter<float> PassFilter{30};$/;"	m	class:AimingClass	typeref:typename:NodeCoordPassFilter<float>
-PointsProcess	IMAGE_PROCESSING/module_image_processing.h	/^             std::vector<cv::Point> PointsProcess{2};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<cv::Point>
 PortCalibration	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortCalibration= nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
 PortCorrection	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortCorrection = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
 PortCorrectionOutput	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortCorrectionOutput = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
-PortInput	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::shared_ptr<PortAdapterParam<ModuleImageProcessing>>> PortInput;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::shared_ptr<PortAdapterParam<ModuleImageProcessing>>>
 PortMoveAiming	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortMoveAiming = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
-PortOutput	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::shared_ptr<NodeParamSignalAdapter                 >> PortOutput;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::shared_ptr<NodeParamSignalAdapter>>
-PortOutputCoord	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::shared_ptr<NodeCoordSignalAdapter                 >> PortOutputCoord;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::shared_ptr<NodeCoordSignalAdapter>>
 PortSetAiming	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortSetAiming  = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
 PortSetPosDevice	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortSetPosDevice  = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
 PortSignalSetAiming	AIMING_MODULES/aiming_class.h	/^  SignalPortAdapter PortSignalSetAiming;$/;"	m	class:AimingClass	typeref:typename:SignalPortAdapter
-PosProc	IMAGE_PROCESSING/module_image_processing.h	/^          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FIL/;"	g	class:ModuleImageProcessing
-PredictPosition	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> PredictPosition{0,0};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::pair<float,float>
 PrintOutput6	AIMING_MODULES/aiming_class.cpp	/^void PrintOutput6(std::pair<float,float> Coord1,$/;"	f	typeref:typename:void
 PrintpassCoords	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::PrintpassCoords(QPair<float,float> Coord)$/;"	f	class:AimingClass	typeref:typename:void
-ProcContours	IMAGE_PROCESSING/tracker_centroid.h	/^    ContoursProcessorClass ProcContours;$/;"	m	class:ImageTrackerCentroid	typeref:typename:ContoursProcessorClass
 ProcessControllerClass	controller_process_class.cpp	/^ProcessControllerClass::ProcessControllerClass(QObject* parrent): QObject(parrent)$/;"	f	class:ProcessControllerClass
 ProcessControllerInstance	controller_process_class.cpp	/^ProcessControllerClass* ProcessControllerClass::ProcessControllerInstance = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:ProcessControllerClass *
-ProcessInput	IMAGE_PROCESSING/tracker_template.cpp	/^void ImageTrackerTemplate::ProcessInput()$/;"	f	class:ImageTrackerTemplate	typeref:typename:void
 RANGE_COORDS	AIMING_MODULES/aiming_class.h	/^  std::pair<int,int> RANGE_COORDS = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE");$/;"	m	class:AimingClass	typeref:typename:std::pair<int,int>
-RECT_PROCESS	IMAGE_PROCESSING/module_image_processing.h	/^          enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; $/;"	e	enum:ModuleImageProcessing::RectsProc
-RECT_STABLE	IMAGE_PROCESSING/module_image_processing.h	/^          enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; $/;"	e	enum:ModuleImageProcessing::RectsProc
-RECT_SUB	IMAGE_PROCESSING/module_image_processing.h	/^          enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; $/;"	e	enum:ModuleImageProcessing::RectsProc
 RELATIVE_CONTROL	AIMING_MODULES/aiming_class.h	/^  enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};$/;"	e	enum:AimingClass::PORTS_OUTPUT
-Randomize1	AIMING_MODULES/node_kalman_filter.h	/^    NodeCoordRandomizer<float> Randomize1{12,12};$/;"	m	class:TestKalmanPixelTracker	typeref:typename:NodeCoordRandomizer<float>
-Randomize2	AIMING_MODULES/node_kalman_filter.h	/^    NodeCoordRandomizer<float> Randomize2{12,12};$/;"	m	class:TestKalmanPixelTracker	typeref:typename:NodeCoordRandomizer<float>
 RangerImageApprox	AIMING_MODULES/aiming_class.h	/^  NodeValueApprox<float> RangerImageApprox{0,1,0,0};$/;"	m	class:AimingClass	typeref:typename:NodeValueApprox<float>
 RangerImageProc	AIMING_MODULES/aiming_class.h	/^         RangerProcessor RangerImageProc;$/;"	m	class:AimingClass	typeref:typename:RangerProcessor
-RectCurrent	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Rect RectCurrent;$/;"	m	class:ModuleImageProcessing	typeref:typename:cv::Rect
-RectsImage	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<QRect>          RectsImage {2};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<QRect>
-RectsObject	IMAGE_PROCESSING/module_image_processing.h	/^             std::vector<cv::Rect > RectsObject  {2};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<cv::Rect>
-RectsProc	IMAGE_PROCESSING/module_image_processing.h	/^          enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; $/;"	g	class:ModuleImageProcessing
 Reset	AIMING_MODULES/aiming_class.h	/^  void Reset() { StepPeriod = 0; PassCoordClass<float>::OutputCoord = {0,0}; }$/;"	f	class:TimeIntegratorClass	typeref:typename:void
-RingBuffer	IMAGE_PROCESSING/module_image_processing.h	/^    explicit RingBuffer(size_t capacity) : buffer(capacity), size_buffer(capacity) {} $/;"	f	class:RingBuffer
-RingBuffer	IMAGE_PROCESSING/module_image_processing.h	/^class RingBuffer<cv::Mat> $/;"	c
 RingBuffer	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
 RingBuffer2	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer2  = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
 RingBuffer3	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
 Rotation	AIMING_MODULES/aiming_class.h	/^       RotateVectorClass<float> Rotation;$/;"	m	class:AimingClass	typeref:typename:RotateVectorClass<float>
-SUM	IMAGE_PROCESSING/module_image_processing.h	/^          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; $/;"	e	enum:ModuleImageProcessing::Features
-SUM_X	IMAGE_PROCESSING/module_image_processing.h	/^          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; $/;"	e	enum:ModuleImageProcessing::Features
-SUM_Y	IMAGE_PROCESSING/module_image_processing.h	/^          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; $/;"	e	enum:ModuleImageProcessing::Features
+SCHEME_CALIBRATION	AIMING_MODULES/aiming_class.h	/^  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CAL/;"	e	enum:AimingClass::AIMING_SCHEME_LIST
+SCHEME_INTEGRATOR	AIMING_MODULES/aiming_class.h	/^  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CAL/;"	e	enum:AimingClass::AIMING_SCHEME_LIST
+SCHEME_NAMES	AIMING_MODULES/aiming_class.h	/^  std::vector<std::string> SCHEME_NAMES{ "INTEGRATOR", "PID", "SENSOR", "CALIBRATION"};$/;"	m	class:AimingClass	typeref:typename:std::vector<std::string>
+SCHEME_PID	AIMING_MODULES/aiming_class.h	/^  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CAL/;"	e	enum:AimingClass::AIMING_SCHEME_LIST
+SCHEME_SENSOR	AIMING_MODULES/aiming_class.h	/^  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CAL/;"	e	enum:AimingClass::AIMING_SCHEME_LIST
 Saturation	AIMING_MODULES/aiming_class.h	/^  NodeCoordSaturation<float> Saturation{30000};$/;"	m	class:AimingClass	typeref:typename:NodeCoordSaturation<float>
 Saturation	AIMING_MODULES/aiming_class.h	/^  NodeCoordSaturation<float> Saturation{30000};$/;"	m	class:TimeIntegratorClass	typeref:typename:NodeCoordSaturation<float>
 SetAimingCorrection	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetAimingCorrection(const QPair<float,float>& Coord)     { CoordAimCorrection /;"	f	class:AimingClass	typeref:typename:void
 SetAimingPosition	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetAimingPosition(const QPair<float,float>& Coord)       $/;"	f	class:AimingClass	typeref:typename:void
 SetAimingPositionAbs	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetAimingPositionAbs(const QPair<float,float>& Coord) { CoordAim = Coord; }$/;"	f	class:AimingClass	typeref:typename:void
-SetBlockInput	IMAGE_PROCESSING/module_image_processing.h	/^    void SetBlockInput (bool OnOff) $/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SetBlockInput	IMAGE_PROCESSING/module_image_processing.h	/^    void SetBlockInput (bool OnOff, int Delay) $/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SetBlockOutput	IMAGE_PROCESSING/module_image_processing.h	/^    void SetBlockOutput(bool OnOff) { this->PassBlocked = OnOff; } ;$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SetCoordPort	AIMING_MODULES/aiming_class.h	/^    PassCoordClass<float>* SetCoordPort = 0;$/;"	m	class:SignalPortAdapter	typeref:typename:PassCoordClass<float> *
 SetDevicePos	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetDevicePos(const QPair<float, float>& Coord)        { CoordDevicePos = Coord/;"	f	class:AimingClass	typeref:typename:void
 SetOutputCorrection	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetOutputCorrection(const QPair<float,float>& Coord)     { CoordOutputCorrecti/;"	f	class:AimingClass	typeref:typename:void
-SetPeriodProcess	IMAGE_PROCESSING/module_image_processing.h	/^            void SetPeriodProcess(int period) { timerProcessImage.setInterval(period); };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SetRangeCoords	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetRangeCoords(const QPair<float, float>& Range)$/;"	f	class:AimingClass	typeref:typename:void
 SetReset	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetReset()       { emit signalReset(); }$/;"	f	class:AimingClass	typeref:typename:void
-SetSlaveMode	IMAGE_PROCESSING/module_image_processing.h	/^    void SetSlaveMode(ModesModule Mode)   { ModeProcessing  = Mode; StateProcessing = StatesModu/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SetStateActive	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetStateActive() { emit signalStateActive(); }$/;"	f	class:AimingClass	typeref:typename:void
-SetStateDisabled	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SetStateDisabled(){ emit signalStop (); }; $/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SetStateIdle	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::SetStateIdle  () { emit signalStateIdle(); }$/;"	f	class:AimingClass	typeref:typename:void
-SetStateIdle	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SetStateIdle  ()  { emit signalReset();}$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SetStateWork	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SetStateWork    (){ emit signalStart(); };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SetThreshold	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void SetThreshold(float Value)    { ListParameters[0] = Value\/100; } ;$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 SignalPortAdapter	AIMING_MODULES/aiming_class.h	/^    SignalPortAdapter(){};$/;"	f	class:SignalPortAdapter
 SignalPortAdapter	AIMING_MODULES/aiming_class.h	/^    SignalPortAdapter(PassCoordClass<float>* Port){ linkToPort(Port);};$/;"	f	class:SignalPortAdapter
 SignalPortAdapter	AIMING_MODULES/aiming_class.h	/^class SignalPortAdapter : public QObject$/;"	c
-SizeImage	IMAGE_PROCESSING/module_image_processing.h	/^                 QPair<float,float> SizeImage{SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE")};$/;"	m	class:ModuleImageProcessing	typeref:typename:QPair<float,float>
-SizeROI	IMAGE_PROCESSING/module_image_processing.h	/^                                int SizeROI  = SettingsRegister::GetValue("PROCESSING_ROI1");$/;"	m	class:ModuleImageProcessing	typeref:typename:int
-SlaveActive	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};$/;"	e	enum:ModuleImageProcessing::ModesModule
-SlavePassive	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};$/;"	e	enum:ModuleImageProcessing::ModesModule
-SlotResetProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SlotResetProcessing() $/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SlotSelectObject	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void SlotSelectObject(std::pair<float,float> PointRelative) {};$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SlotSelectObject	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::SlotSelectObject(std::pair<float,float> PointRelative)$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-SlotSelectObject	IMAGE_PROCESSING/tracker_template.cpp	/^void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative)$/;"	f	class:ImageTrackerTemplate	typeref:typename:void
-SlotSetInput	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void SlotSetInput(const QPair<float,float>& Coord) { setInput(Coord); };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SlotStartProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SlotStartProcessing() $/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SlotStopProcessing	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::SlotStopProcessing() $/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SourceImage	IMAGE_PROCESSING/module_image_processing.h	/^                      std::shared_ptr<SourceImageInterface  > SourceImage    = nullptr;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::shared_ptr<SourceImageInterface>
-Stat1	IMAGE_PROCESSING/tracker_centroid.h	/^    StatisticValue<float> Stat1{50};$/;"	m	class:ImageTrackerCentroid	typeref:typename:StatisticValue<float>
 StatValue	AIMING_MODULES/aiming_class.h	/^          StatisticValue<float> StatValue{100};$/;"	m	class:AimingClass	typeref:typename:StatisticValue<float>
-StateAcceleration	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> StateAcceleration{0,0};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::pair<float,float>
 StateBlock	AIMING_MODULES/aiming_class.h	/^  StateEnumBlock StateBlock  = StateEnumBlock::StateBlockDisabled;$/;"	m	class:AimingClass	typeref:typename:StateEnumBlock
-StatePosition	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> StatePosition{0,0};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::pair<float,float>
-StateProcessing	IMAGE_PROCESSING/module_image_processing.h	/^               StatesModule StateProcessing { StatesModule::Disabled }; $/;"	m	class:ModuleImageProcessing	typeref:typename:StatesModule
-StateVelocity	AIMING_MODULES/node_kalman_filter.h	/^    std::pair<float,float> StateVelocity{0,0};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::pair<float,float>
-StatesModule	IMAGE_PROCESSING/module_image_processing.h	/^          enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};$/;"	g	class:ModuleImageProcessing
 StepPeriod	AIMING_MODULES/aiming_class.h	/^	         float StepPeriod = 0;$/;"	m	class:TimeIntegratorClass	typeref:typename:float
 StopAllProcess	controller_process_class.cpp	/^void ProcessControllerClass::StopAllProcess() { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
 Substract	AIMING_MODULES/aiming_class.h	/^  NodeCoordDifference<float> Substract;$/;"	m	class:AimingClass	typeref:typename:NodeCoordDifference<float>
 Substract2	AIMING_MODULES/aiming_class.h	/^  NodeCoordDifference<float> Substract2;$/;"	m	class:AimingClass	typeref:typename:NodeCoordDifference<float>
 Sum	AIMING_MODULES/aiming_class.h	/^         NodeCoordSum<float> Sum;$/;"	m	class:AimingClass	typeref:typename:NodeCoordSum<float>
 TAG_NAME	AIMING_MODULES/aiming_class.h	/^             std::string TAG_NAME = QString("[%1] ").arg("AIMING",15).toStdString();$/;"	m	class:AimingClass	typeref:typename:std::string
-TAG_NAME	AIMING_MODULES/node_kalman_filter.h	/^    std::string TAG_NAME{"[KALMAN FILTER]"};$/;"	m	class:KalmanPixelTracker	typeref:typename:std::string
-TAG_NAME	AIMING_MODULES/node_kalman_filter.h	/^    std::string TAG_NAME{"[TEST_KALMAN3]"};$/;"	m	class:TestKalmanPixelTracker	typeref:typename:std::string
-TAG_NAME	IMAGE_PROCESSING/module_image_processing.h	/^    std::string TAG_NAME = "[ TRACKER ]";$/;"	m	class:ModuleImageProcessing	typeref:typename:std::string
-TEMPLATE_TRACKER_H	IMAGE_PROCESSING/tracker_template.h	/^#define TEMPLATE_TRACKER_H$/;"	d
-TRACKER_CENTROID_H	IMAGE_PROCESSING/tracker_centroid.h	/^#define TRACKER_CENTROID_H$/;"	d
-TRACK_KALMAN_CLASS_H	AIMING_MODULES/node_kalman_filter.h	/^#define TRACK_KALMAN_CLASS_H$/;"	d
 TestFlag	AIMING_MODULES/aiming_class.h	/^  bool TestFlag = false;$/;"	m	class:AimingClass	typeref:typename:bool
-TestKalmanPixelTracker	AIMING_MODULES/node_kalman_filter.h	/^    TestKalmanPixelTracker() $/;"	f	class:TestKalmanPixelTracker
-TestKalmanPixelTracker	AIMING_MODULES/node_kalman_filter.h	/^class TestKalmanPixelTracker: public PassCoordClass<float>$/;"	c
-ThinningCoord	IMAGE_PROCESSING/module_image_processing.h	/^    NodeCoordPassThinning<float> ThinningCoord;$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeCoordPassThinning<float>
-ThinningValue	IMAGE_PROCESSING/module_image_processing.h	/^    NodeValueThinning<float> ThinningValue;$/;"	m	class:ModuleImageProcessing	typeref:typename:NodeValueThinning<float>
-Threshold	IMAGE_PROCESSING/tracker_centroid.h	/^     float Threshold = 100;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
-ThresholdExposure	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdExposure = 255*SizeROI*SizeROI*0.3;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
 TimeIntegratorClass	AIMING_MODULES/aiming_class.h	/^class TimeIntegratorClass : public PassCoordClass<T>$/;"	c
-TrackApproximation	IMAGE_PROCESSING/tracker_centroid.h	/^    ApproximationTwoAxis<3> TrackApproximation{30,2,5};$/;"	m	class:ImageTrackerCentroid	typeref:typename:ApproximationTwoAxis<3>
-TrackingProcess1	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&)> TrackingProcess1;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &)>
-TrackingProcess2	IMAGE_PROCESSING/tracker_centroid.h	/^    std::function<void (cv::Mat&)> TrackingProcess2;$/;"	m	class:ImageTrackerCentroid	typeref:typename:std::function<void (cv::Mat &)>
-TypeAimingSchemeUsed	AIMING_MODULES/aiming_class.h	/^  static constexpr int TypeAimingSchemeUsed = USE_AIMING_SCHEME;$/;"	m	class:AimingClass	typeref:typename:int
 TypeBlock	AIMING_MODULES/aiming_class.h	/^  TypeEnumBlock  TypeBlock   = TypeEnumBlock::AimingBlock;$/;"	m	class:AimingClass	typeref:typename:TypeEnumBlock
-ValuesImage	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<double>         ValuesImage{0,0,0,0,0,0,0,0,0,0,0};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<double>
-ValuesInput	IMAGE_PROCESSING/module_image_processing.h	/^                 std::vector<float> ValuesInput {3};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<float>
 VectorAccelOutput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorAccelOutput   {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 VectorCorrection	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorCorrection    {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 VectorOutput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorOutput        {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
@@ -302,23 +150,9 @@ VectorOutput2	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorOutput
 VectorOutputProlong	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorOutputProlong {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 VectorStep	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorStep          {0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 VectorVelocityOutput	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> VectorVelocityOutput{0.0,0.0};$/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
-WIDTH_X	IMAGE_PROCESSING/module_image_processing.h	/^          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; $/;"	e	enum:ModuleImageProcessing::Features
-WIDTH_Y	IMAGE_PROCESSING/module_image_processing.h	/^          enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; $/;"	e	enum:ModuleImageProcessing::Features
-WorkTrack	IMAGE_PROCESSING/module_image_processing.h	/^          enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};$/;"	e	enum:ModuleImageProcessing::StatesModule
 ZeroCoord	AIMING_MODULES/aiming_class.h	/^  QPair<float, float> ZeroCoord         {0.0,0.0}; $/;"	m	class:AimingClass	typeref:typename:QPair<float,float>
 __anon69a6863c0102	AIMING_MODULES/aiming_class.cpp	/^  QTimer::singleShot(Delay,[this]() { PassBlocked = false; JumpBlocked = true; qDebug() << TAG_N/;"	f	function:AimingClass::setHaltDelayed	file:
 __anon69a6863c0202	AIMING_MODULES/aiming_class.cpp	/^  QTimer::singleShot(4000,[this]() { JumpBlocked = false; qDebug() << TAG_NAME.c_str() << "[JUMP/;"	f	function:AimingClass::setHaltDelayed	file:
-__anona318a44d0102	IMAGE_PROCESSING/module_image_processing.h	/^      QTimer::singleShot(Delay,[this](){BlockInput = false; });$/;"	f	function:ModuleImageProcessing::SetBlockInput	file:
-__anonc5ee52870102	IMAGE_PROCESSING/tracker_centroid.cpp	/^    { $/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870202	IMAGE_PROCESSING/tracker_centroid.cpp	/^    { $/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870302	IMAGE_PROCESSING/tracker_centroid.cpp	/^    { $/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870402	IMAGE_PROCESSING/tracker_centroid.cpp	/^            NodeErosion = [this](cv::Mat& Image) { FilterErosion(Image,Image); };$/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870502	IMAGE_PROCESSING/tracker_centroid.cpp	/^       NodeMedianFilter = [this](cv::Mat& Image) { cv::medianBlur(Image, Image,3);; };$/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870602	IMAGE_PROCESSING/tracker_centroid.cpp	/^    NodeThresholdFilter = [this](cv::Mat& Image) { cv::threshold (Image,Image,10,256,cv::THRESH_/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870702	IMAGE_PROCESSING/tracker_centroid.cpp	/^    { $/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anonc5ee52870802	IMAGE_PROCESSING/tracker_centroid.cpp	/^    { $/;"	f	function:ImageTrackerCentroid::makeFilters	file:
-__anoncbd2e5280102	IMAGE_PROCESSING/module_image_processing.cpp	/^  QTimer::singleShot(delay,[this]() { isHalted = false; qDebug() << TAG_NAME.c_str() << "[RESUME/;"	f	function:ModuleImageProcessing::haltProcess	file:
-__anoncbd2e5280202	IMAGE_PROCESSING/module_image_processing.cpp	/^    case 5: emit signalReset(); QTimer::singleShot(30,[this](){ SetBlockInput(true,400); }); bre/;"	f	function:ModuleImageProcessing::setEnable	file:
 __anondba8f0610102	AIMING_MODULES/aiming_class.h	/^    {$/;"	f	class:AimingClass	typeref:typename:PairType	file:
 __anone7515a2d0102	controller_process_class.cpp	/^QTimer::singleShot(100,[this]() { DeviceRotary->moveToPos(QPair<float,float>(0,0)); });$/;"	f	function:ProcessControllerClass::ProcessControllerClass	file:
 __anone7515a2d0202	controller_process_class.cpp	/^QTimer::singleShot(200,[this]() { DeviceRotary->moveToPos(QPair<float,float>(0,0)); });$/;"	f	function:ProcessControllerClass::ProcessControllerClass	file:
@@ -344,153 +178,32 @@ __anone7515a2d1502	controller_process_class.cpp	/^                  {$/;"	f	func
 __anone7515a2d1602	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d1702	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d1802	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-appendParameter	IMAGE_PROCESSING/module_image_processing.h	/^    void appendParameter(float Value, std::tuple<float,float,int> Range)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-available	IMAGE_PROCESSING/module_image_processing.h	/^    size_t available()const { return count; }$/;"	f	class:RingBuffer	typeref:typename:size_t
-back	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& RingBuffer<cv::Mat>::back() $/;"	f	class:RingBuffer::Mat	typeref:typename:cv::Mat &
-backSubstractor	IMAGE_PROCESSING/tracker_centroid.h	/^    cv::Ptr<cv::BackgroundSubtractor> backSubstractor;$/;"	m	class:ImageTrackerCentroid	typeref:typename:cv::Ptr<cv::BackgroundSubtractor>
-buffer	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<cv::Mat> buffer;$/;"	m	class:RingBuffer	typeref:typename:std::vector<cv::Mat>
-capacity	IMAGE_PROCESSING/module_image_processing.h	/^    size_t capacity() const { return buffer.size(); }$/;"	f	class:RingBuffer	typeref:typename:size_t
-checkTrack	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::checkTrack()$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-clear	IMAGE_PROCESSING/module_image_processing.h	/^    void clear() $/;"	f	class:RingBuffer	typeref:typename:void
-correctOutput	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::correctOutput()$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-count	IMAGE_PROCESSING/module_image_processing.h	/^    size_t count{0};  \/\/ current number of stored elements$/;"	m	class:RingBuffer	typeref:typename:size_t
-counter	AIMING_MODULES/node_kalman_filter.h	/^    int counter = 0;$/;"	m	class:KalmanPixelTracker	typeref:typename:int
-counter	AIMING_MODULES/node_kalman_filter.h	/^    int counter = 0;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:int
-counter2	AIMING_MODULES/node_kalman_filter.h	/^    int counter2 = 0;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:int
-counter_limit	AIMING_MODULES/node_kalman_filter.h	/^    int counter_limit = 0;$/;"	m	class:KalmanPixelTracker	typeref:typename:int
-dt	AIMING_MODULES/node_kalman_filter.h	/^    float dt = 1.0f \/ 50.0f; \/\/ Time step in seconds.$/;"	m	struct:ParamsKalman	typeref:typename:float
-element_empty	IMAGE_PROCESSING/module_image_processing.h	/^    cv::Mat element_empty;$/;"	m	class:RingBuffer	typeref:typename:cv::Mat
-empty	IMAGE_PROCESSING/module_image_processing.h	/^      bool empty()    const { return count == 0; }$/;"	f	class:RingBuffer	typeref:typename:bool
-filter	AIMING_MODULES/node_kalman_filter.h	/^    cv::KalmanFilter filter;$/;"	m	class:KalmanPixelTracker	typeref:typename:cv::KalmanFilter
-filteredPoints	AIMING_MODULES/node_kalman_filter.h	/^    std::vector<std::pair<float,float>> filteredPoints;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:std::vector<std::pair<float,float>>
-front	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& RingBuffer<cv::Mat>::front()  $/;"	f	class:RingBuffer::Mat	typeref:typename:cv::Mat &
-full	IMAGE_PROCESSING/module_image_processing.h	/^      bool full()     const { return count == buffer.size(); }$/;"	f	class:RingBuffer	typeref:typename:bool
-getAcceleration	AIMING_MODULES/node_kalman_filter.h	/^	const QPair<float, float>& getAcceleration() { return StateAcceleration; };$/;"	f	class:KalmanPixelTracker	typeref:typename:const QPair<float,float> &
-getCentroid	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::getCentroid(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-getFeatures	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::getFeatures(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-getImageToDisplay	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::getImageToDisplay(QImage& ImageDst)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-getImageToProcess	IMAGE_PROCESSING/module_image_processing.cpp	/^    void ModuleImageProcessing::getImageToProcess(cv::Mat& ImageDst) { ImageDst = BufferOutput.p/;"	f	class:ModuleImageProcessing	typeref:typename:void
-getImageToProcess	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& ModuleImageProcessing::getImageToProcess()                  {     return BufferOutput.p/;"	f	class:ModuleImageProcessing	typeref:typename:cv::Mat &
-getInfo	IMAGE_PROCESSING/module_image_processing.cpp	/^const std::string& ModuleImageProcessing::getInfo()  { return INFO; }$/;"	f	class:ModuleImageProcessing	typeref:typename:const std::string &
-getListParameters	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<float> getListParameters() { return ListParameters ; }$/;"	f	class:ModuleImageProcessing	typeref:typename:std::vector<float>
-getListRanges	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::tuple<float,float,int>> getListRanges() { return ListRanges; } $/;"	f	class:ModuleImageProcessing	typeref:typename:std::vector<std::tuple<float,float,int>>
-getName	IMAGE_PROCESSING/module_image_processing.h	/^                                 QString getName() override { return "[PROCESSING NODE]"; };$/;"	f	class:ModuleImageProcessing	typeref:typename:QString
-getNumberChannelsWait	IMAGE_PROCESSING/module_image_processing.h	/^    virtual int getNumberChannelsWait() { return 1; };$/;"	f	class:ModuleImageProcessing	typeref:typename:int
 getOutput	AIMING_MODULES/aiming_class.cpp	/^const QPair<float,float>& AimingClass::getOutput() { return this->VectorOutput; }$/;"	f	class:AimingClass	typeref:typename:const QPair<float,float> &
-getOutput	AIMING_MODULES/node_kalman_filter.h	/^	  const QPair<float, float>& getOutput() { if(!isLoaded) StatePosition = CoordInput; return Sta/;"	f	class:KalmanPixelTracker	typeref:typename:const QPair<float,float> &
-getOutput	IMAGE_PROCESSING/module_image_processing.h	/^    const QPair<float,float>& getOutput()           override  { return CoordsObject[COORD_STABLE/;"	f	class:ModuleImageProcessing	typeref:typename:const QPair<float,float> &
-getPoints	IMAGE_PROCESSING/module_image_processing.cpp	/^const std::vector<QPair<int,int>>& ModuleImageProcessing::getPoints()  $/;"	f	class:ModuleImageProcessing	typeref:typename:const std::vector<QPair<int,int>> &
-getPosition	AIMING_MODULES/node_kalman_filter.h	/^	const QPair<float, float>& getPosition() { return StatePosition; };$/;"	f	class:KalmanPixelTracker	typeref:typename:const QPair<float,float> &
-getRects	IMAGE_PROCESSING/module_image_processing.cpp	/^const std::vector<QRect>& ModuleImageProcessing::getRects()  $/;"	f	class:ModuleImageProcessing	typeref:typename:const std::vector<QRect> &
-getSizeImage	IMAGE_PROCESSING/module_image_processing.h	/^    std::pair<int,int> getSizeImage()             override { return std::make_pair(ImageProcessi/;"	f	class:ModuleImageProcessing	typeref:typename:std::pair<int,int>
-getThreshold	IMAGE_PROCESSING/tracker_centroid.cpp	/^float ImageTrackerCentroid::getThreshold(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:float
-getTickPeriod	IMAGE_PROCESSING/module_image_processing.cpp	/^std::pair<float,float> ModuleImageProcessing::getTickPeriod() { return std::pair<float,float>(Fr/;"	f	class:ModuleImageProcessing	typeref:typename:std::pair<float,float>
-getTrack	IMAGE_PROCESSING/module_image_processing.h	/^               NodeCoordStorage<float>* getTrack() override { return &CoordsTrack; };  $/;"	f	class:ModuleImageProcessing	typeref:typename:NodeCoordStorage<float> *
-getVelocity	AIMING_MODULES/node_kalman_filter.h	/^	const QPair<float, float>& getVelocity() { return StateVelocity; };$/;"	f	class:KalmanPixelTracker	typeref:typename:const QPair<float,float> &
-haltProcess	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::haltProcess(int delay)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-head	IMAGE_PROCESSING/module_image_processing.h	/^    size_t head {0};  \/\/ index of the oldest element$/;"	m	class:RingBuffer	typeref:typename:size_t
-init	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::init()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-init	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::init()$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-initAccStd	AIMING_MODULES/node_kalman_filter.h	/^    float initAccStd = 500.0f;     \/\/ px\/s^2 \/\/ Initial uncertainty, expressed as standard /;"	m	struct:ParamsKalman	typeref:typename:float
 initMessageDispatchers	controller_process_class.cpp	/^void ProcessControllerClass::initMessageDispatchers()$/;"	f	class:ProcessControllerClass	typeref:typename:void
-initPosStd	AIMING_MODULES/node_kalman_filter.h	/^    float initPosStd = 5.0f;       \/\/ px$/;"	m	struct:ParamsKalman	typeref:typename:float
 initProcessCalibration	controller_process_class.cpp	/^void ProcessControllerClass::initProcessCalibration()$/;"	f	class:ProcessControllerClass	typeref:typename:void
-initVelStd	AIMING_MODULES/node_kalman_filter.h	/^    float initVelStd = 100.0f;     \/\/ px\/s$/;"	m	struct:ParamsKalman	typeref:typename:float
-init_done	AIMING_MODULES/node_kalman_filter.h	/^    bool init_done = false;$/;"	m	class:KalmanPixelTracker	typeref:typename:bool
-input_vector	AIMING_MODULES/node_kalman_filter.h	/^    cv::Mat input_vector{2,1,CV_32F,cv::Scalar(0)};$/;"	m	class:KalmanPixelTracker	typeref:typename:cv::Mat
-isActive	IMAGE_PROCESSING/module_image_processing.h	/^    bool isActive() override { return true; } $/;"	f	class:ModuleImageProcessing	typeref:typename:bool
 isAimingFault	AIMING_MODULES/aiming_class.cpp	/^bool AimingClass::isAimingFault()$/;"	f	class:AimingClass	typeref:typename:bool
-isBlocked	AIMING_MODULES/node_kalman_filter.h	/^    bool isBlocked = false;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:bool
-isDisabled	IMAGE_PROCESSING/module_image_processing.h	/^    bool isDisabled()  { return StateProcessing == StatesModule::Disabled; } $/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isEnabled	IMAGE_PROCESSING/module_image_processing.h	/^    bool isEnabled(int channel)  override { return !isDisabled(); } $/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isHalted	IMAGE_PROCESSING/module_image_processing.h	/^            bool isHalted = false;$/;"	m	class:ModuleImageProcessing	typeref:typename:bool
-isIdle	IMAGE_PROCESSING/module_image_processing.h	/^    bool isIdle()      { return StateProcessing == StatesModule::Idle;     } $/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isImageDisplayAvailable	IMAGE_PROCESSING/tracker_template.h	/^   bool isImageDisplayAvailable() override      { return false; } $/;"	f	class:ImageTrackerTemplate	typeref:typename:bool
 isInputAvailable	AIMING_MODULES/aiming_class.h	/^  bool isInputAvailable=false;$/;"	m	class:AimingClass	typeref:typename:bool
-isIntersects	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::isIntersects(const QPair<float,float>& Coord)$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-isIntersects	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::isIntersects(std::shared_ptr<ImageTrackerCentroid> Tracker)$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-isIntersects	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::isIntersects(std::vector<std::shared_ptr<ImageTrackerCentroid>>& Trac/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-isLinkedSource	IMAGE_PROCESSING/module_image_processing.h	/^    bool isLinkedSource() { return SourceImage != nullptr;}$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isLoaded	AIMING_MODULES/node_kalman_filter.h	/^    bool isLoaded = false;$/;"	m	class:KalmanPixelTracker	typeref:typename:bool
-isModuleMaster	IMAGE_PROCESSING/module_image_processing.h	/^    bool isModuleMaster()  { return ModeProcessing == ModesModule::Master;      };$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isModulePassive	IMAGE_PROCESSING/module_image_processing.h	/^    bool isModulePassive() { return ModeProcessing == ModesModule::SlavePassive;};$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isModuleSlave	IMAGE_PROCESSING/module_image_processing.h	/^    bool isModuleSlave()   { return ModeProcessing == ModesModule::SlaveActive; };$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isObjectTracking	IMAGE_PROCESSING/tracker_centroid.h	/^    bool isObjectTracking = false;$/;"	m	class:ImageTrackerCentroid	typeref:typename:bool
-isOutputAvailable	IMAGE_PROCESSING/module_image_processing.h	/^    std::atomic<bool> isOutputAvailable = false;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::atomic<bool>
-isSourceActive	IMAGE_PROCESSING/module_image_processing.h	/^        bool isSourceActive() override { return isEnabled(0); }$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isTrackAvailable	IMAGE_PROCESSING/module_image_processing.h	/^        bool isTrackAvailable() override { return true; }$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isTrackHold	IMAGE_PROCESSING/module_image_processing.h	/^    virtual bool isTrackHold() { return StateProcessing == StatesModule::WorkTrack;}$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isTrackHold	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::isTrackHold() { return  ModuleImageProcessing::isTrackHold(); }$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-isTrackHold	IMAGE_PROCESSING/tracker_template.h	/^   bool isTrackHold() override {return  NodeTracker.isTrackHold(); } $/;"	f	class:ImageTrackerTemplate	typeref:typename:bool
-isTrackMiss	IMAGE_PROCESSING/module_image_processing.h	/^    virtual bool isTrackMiss() { return StateProcessing != StatesModule::WorkTrack;}$/;"	f	class:ModuleImageProcessing	typeref:typename:bool
-isTrackMiss	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::isTrackMiss()  { return !isTrackHold(); }$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-isTrackMiss	IMAGE_PROCESSING/tracker_template.h	/^   bool isTrackMiss() override {return !NodeTracker.isTrackHold(); } $/;"	f	class:ImageTrackerTemplate	typeref:typename:bool
-last	IMAGE_PROCESSING/module_image_processing.h	/^       int last{-1};$/;"	m	class:RingBuffer	typeref:typename:int
-linkToModule	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::linkToModule(std::shared_ptr<ModuleImageProcessing> Dst)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-linkToModule	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::linkToModule(std::shared_ptr<SourceImageInterface> Source)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 linkToPort	AIMING_MODULES/aiming_class.h	/^    void linkToPort(PassCoordClass<float>* Port) { SetCoordPort = Port;};$/;"	f	class:SignalPortAdapter	typeref:typename:void
-lock_buffer	IMAGE_PROCESSING/module_image_processing.h	/^    std::mutex lock_buffer;$/;"	m	class:RingBuffer	typeref:typename:std::mutex
-makeFilters	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::makeFilters()$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
 moveToThread	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::moveToThread(QThread* thread)$/;"	f	class:AimingClass	typeref:typename:void
-moveToThread	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::moveToThread(QThread* thread)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 mutexInput	AIMING_MODULES/aiming_class.h	/^  std::mutex mutexInput;$/;"	m	class:AimingClass	typeref:typename:std::mutex
-noisyMeasurements	AIMING_MODULES/node_kalman_filter.h	/^    std::vector<std::pair<float,float>> noisyMeasurements;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:std::vector<std::pair<float,float>>
 operator ()	AIMING_MODULES/aiming_class.h	/^  PassCoordClass<T>& operator()(float Value) {Saturation.setLimit(Value); return *this; };$/;"	f	class:TimeIntegratorClass	typeref:typename:PassCoordClass<T> &
 operator ()	AIMING_MODULES/aiming_class.h	/^  PassCoordClass<T>& operator()(float Value, float Value2) {Saturation.setLimit(Value, Value2); /;"	f	class:TimeIntegratorClass	typeref:typename:PassCoordClass<T> &
-operator *	IMAGE_PROCESSING/module_image_processing.h	/^cv::Rect& operator*(T Scale, cv::Rect& rect)$/;"	f	typeref:typename:cv::Rect &
-operator *	IMAGE_PROCESSING/module_image_processing.h	/^cv::Rect& operator*(cv::Rect& rect, T Scale)$/;"	f	typeref:typename:cv::Rect &
-operator --	AIMING_MODULES/node_kalman_filter.h	/^    void operator--(int) { counter--; if(counter < 90) reset(); } $/;"	f	class:KalmanPixelTracker	typeref:typename:void
-operator ==	IMAGE_PROCESSING/tracker_centroid.h	/^     bool operator==(ImageTrackerCentroid& Tracker) { return NumberTracker = Tracker.NumberTrack/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-operator >>	IMAGE_PROCESSING/module_image_processing.cpp	/^ModuleImageProcessing& operator>>(const cv::Mat& Image, ModuleImageProcessing& Module)$/;"	f	typeref:typename:ModuleImageProcessing &
-operator >>	IMAGE_PROCESSING/module_image_processing.cpp	/^std::shared_ptr<ModuleImageProcessing> operator>>(const cv::Mat& Image, std::shared_ptr<ModuleIm/;"	f	typeref:typename:std::shared_ptr<ModuleImageProcessing>
-operator >>	IMAGE_PROCESSING/module_image_processing.h	/^    PassCoordClass<float>& operator>>(PassCoordClass<float>& Receiver) override $/;"	f	class:ModuleImageProcessing	typeref:typename:PassCoordClass<float> &
-operator >>	IMAGE_PROCESSING/module_image_processing.h	/^    friend PassCoordClass<float>& operator>>(cv::Rect& rect, NodeRectToCoord& Node)$/;"	f	typeref:typename:PassCoordClass<float> &
-operator |	IMAGE_PROCESSING/module_image_processing.cpp	/^std::shared_ptr<ModuleImageProcessing> operator|(std::shared_ptr<ModuleImageProcessing > Source,/;"	f	typeref:typename:std::shared_ptr<ModuleImageProcessing>
-operator |	IMAGE_PROCESSING/module_image_processing.cpp	/^std::shared_ptr<ModuleImageProcessing> operator|(std::shared_ptr<SourceImageInterface> Source, s/;"	f	typeref:typename:std::shared_ptr<ModuleImageProcessing>
-params_filter	AIMING_MODULES/node_kalman_filter.h	/^        ParamsKalman params_filter;$/;"	m	class:KalmanPixelTracker	typeref:typename:ParamsKalman
 periodProcess	AIMING_MODULES/aiming_class.h	/^         int periodProcess = 1;$/;"	m	class:AimingClass	typeref:typename:int
 periodProcessInput	AIMING_MODULES/aiming_class.h	/^         int periodProcessInput = 5;$/;"	m	class:AimingClass	typeref:typename:int
-pop	IMAGE_PROCESSING/module_image_processing.cpp	/^cv::Mat& RingBuffer<cv::Mat>::pop() $/;"	f	class:RingBuffer::Mat	typeref:typename:cv::Mat &
-prediction_vector	AIMING_MODULES/node_kalman_filter.h	/^    cv::Mat prediction_vector; $/;"	m	class:KalmanPixelTracker	typeref:typename:cv::Mat
-printInfo	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::printInfo()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-printInfo	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::printInfo()$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
 printInfo	controller_process_class.cpp	/^void ProcessControllerClass::printInfo()$/;"	f	class:ProcessControllerClass	typeref:typename:void
-printLinks	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::printLinks()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-processImage	IMAGE_PROCESSING/tracker_centroid.cpp	/^bool ImageTrackerCentroid::processImage(cv::Mat& Image, cv::Rect& ROI)$/;"	f	class:ImageTrackerCentroid	typeref:typename:bool
-processImage2	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::processImage2(cv::Mat& Image, cv::Rect& ROI)$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-push	IMAGE_PROCESSING/module_image_processing.cpp	/^void RingBuffer<cv::Mat>::push(const cv::Mat& value) $/;"	f	class:RingBuffer::Mat	typeref:typename:void
-push_copy	IMAGE_PROCESSING/module_image_processing.cpp	/^void RingBuffer<cv::Mat>::push_copy(const cv::Mat& value) $/;"	f	class:RingBuffer::Mat	typeref:typename:void
-rectObjectLast	IMAGE_PROCESSING/tracker_centroid.h	/^     cv::Rect rectObjectLast{1,1,SizeROI-1,SizeROI-1};$/;"	m	class:ImageTrackerCentroid	typeref:typename:cv::Rect
 reset	AIMING_MODULES/aiming_class.h	/^  void reset() { PassCoordClass<T>::OutputCoord = {0,0}; }$/;"	f	class:IntegratorClass	typeref:typename:void
-reset	AIMING_MODULES/node_kalman_filter.h	/^    void reset() { counter = 0; isLoaded = false; init_done = false; counter_limit=0; }$/;"	f	class:KalmanPixelTracker	typeref:typename:void
-resetOutput	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::resetOutput()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-resetState	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::resetState() { StateProcessing = StatesModule::Idle; SetBlockOutput(/;"	f	class:ModuleImageProcessing	typeref:typename:void
-resetState	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::resetState() $/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-resetState	IMAGE_PROCESSING/tracker_template.cpp	/^void ImageTrackerTemplate::resetState() $/;"	f	class:ImageTrackerTemplate	typeref:typename:void
 setCommand	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setCommand(CommandDevice<0> Command)$/;"	f	class:AimingClass	typeref:typename:void
 setEnable	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setEnable(bool OnOff, uint16_t Number)$/;"	f	class:AimingClass	typeref:typename:void
-setEnable	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::setEnable(bool OnOff, uint16_t Number)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 setGain	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setGain(float Gain, int Number) $/;"	f	class:AimingClass	typeref:typename:void
-setGains	IMAGE_PROCESSING/tracker_centroid.h	/^    void setGains(std::vector<float> List){ Gains = List; };$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
 setHaltDelayed	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setHaltDelayed(int Delay)$/;"	f	class:AimingClass	typeref:typename:void
 setInput	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setInput(const QPair<float,float>& Coord) $/;"	f	class:AimingClass	typeref:typename:void
 setInput	AIMING_MODULES/aiming_class.h	/^	void setInput(const QPair<T,T>& Coord) override$/;"	f	class:TimeIntegratorClass	typeref:typename:void
 setInput	AIMING_MODULES/aiming_class.h	/^	void setInput(const QPair<float,float>& Coord) override $/;"	f	class:IntegratorClass	typeref:typename:void
-setInput	AIMING_MODULES/node_kalman_filter.h	/^	  void setInput(const QPair<float, float>& Coord) $/;"	f	class:KalmanPixelTracker	typeref:typename:void
-setInput	AIMING_MODULES/node_kalman_filter.h	/^  void setInput(const QPair<float, float>& Coord) override$/;"	f	class:TestKalmanPixelTracker	typeref:typename:void
-setInput	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setInput	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::setInput(const QPair<float,float>& Coord)$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-setInput	IMAGE_PROCESSING/tracker_template.cpp	/^void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord) $/;"	f	class:ImageTrackerTemplate	typeref:typename:void
-setInput1	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setInput1(const QPair<float,float>& Coord){ CoordsInput[0] = Coord; };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setInput2	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setInput2(const QPair<float,float>& Coord){ CoordsInput[1] = Coord; };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setInput3	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setInput3(const QPair<float,float>& Coord){ CoordsInput[2] = Coord; };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 setLevel	AIMING_MODULES/aiming_class.h	/^ 	void setLevel ( uint32_t Level) {};$/;"	f	class:AimingClass	typeref:typename:void
 setLink	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setLink(PassCoordClass<float>* Device) $/;"	f	class:AimingClass	typeref:typename:void
-setModeProcessing	IMAGE_PROCESSING/module_image_processing.h	/^    void setModeProcessing(ModesProcessing Mode) { ModeProcessingState = Mode; $/;"	f	class:ModuleImageProcessing	typeref:typename:void
 setOffset	AIMING_MODULES/aiming_class.h	/^  void setOffset(std::pair<float,float> Coord) { PassCoordClass<float>::OutputCoord += Coord; } /;"	f	class:TimeIntegratorClass	typeref:typename:void
 setPID	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setPID(float Gain, int Number) { ModulePID1.setGain(Gain,Number); }$/;"	f	class:AimingClass	typeref:typename:void
 setParam	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setParam(uint16_t CommandID, float    CommandParam)$/;"	f	class:AimingClass	typeref:typename:void
-setParam	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::setParam (uint16_t CommandID, float    CommandParam) $/;"	f	class:ModuleImageProcessing	typeref:typename:void
 setPeriodInput	AIMING_MODULES/aiming_class.h	/^  void setPeriodInput(int period)  { periodProcessInput = period; }$/;"	f	class:AimingClass	typeref:typename:void
 setPeriodProcess	AIMING_MODULES/aiming_class.h	/^  void setPeriodProcess(int period){ periodProcess = period;      }$/;"	f	class:AimingClass	typeref:typename:void
 setProcessScheme	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setProcessScheme(int Scheme)$/;"	f	class:AimingClass	typeref:typename:void
@@ -498,26 +211,12 @@ setScheme1	controller_process_class.cpp	/^void ProcessControllerClass::setScheme
 setScheme2	controller_process_class.cpp	/^void ProcessControllerClass::setScheme2()$/;"	f	class:ProcessControllerClass	typeref:typename:void
 setScheme3	controller_process_class.cpp	/^void ProcessControllerClass::setScheme3()$/;"	f	class:ProcessControllerClass	typeref:typename:void
 setState	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setState(int state)$/;"	f	class:AimingClass	typeref:typename:void
-setToNull	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setToNull() {};$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setToNull	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::setToNull() $/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-setValue	IMAGE_PROCESSING/module_image_processing.h	/^	  void setValue (float Value) override { SetThreshold(Value); };$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setValue1	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setValue1(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value;/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setValue2	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setValue2(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value;/;"	f	class:ModuleImageProcessing	typeref:typename:void
-setValue3	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void setValue3(float Value){ qDebug() << TAG_NAME.c_str() << "[SET VALUE]" << Value;/;"	f	class:ModuleImageProcessing	typeref:typename:void
 setZoom	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setZoom(float Pos) $/;"	f	class:AimingClass	typeref:typename:void
-sigmaMeasurement	AIMING_MODULES/node_kalman_filter.h	/^    float sigmaMeasurement = 2.0f; \/\/standard deviation of pixel measurement error, px.$/;"	m	struct:ParamsKalman	typeref:typename:float
-sigmaProcess	AIMING_MODULES/node_kalman_filter.h	/^    float sigmaProcess = 30.0f;       \/\/ Process noise: standard deviation of jerk, px\/s^3.$/;"	m	struct:ParamsKalman	typeref:typename:float
 signals	controller_process_class.cpp	/^#define signals /;"	d	file:
 sizeFutureStep	AIMING_MODULES/aiming_class.h	/^  float sizeFutureStep = sizeRollbackApprox\/sizeWindowApprox;$/;"	m	class:AimingClass	typeref:typename:float
 sizeRollbackApprox	AIMING_MODULES/aiming_class.h	/^  float sizeRollbackApprox = 10;$/;"	m	class:AimingClass	typeref:typename:float
 sizeWindowApprox	AIMING_MODULES/aiming_class.h	/^  float sizeWindowApprox = 60;$/;"	m	class:AimingClass	typeref:typename:float
-size_buffer	IMAGE_PROCESSING/module_image_processing.h	/^    size_t size_buffer;$/;"	m	class:RingBuffer	typeref:typename:size_t
-skipFrames	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void skipFrames() override {};$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 slotProcessCalibration	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessCalibration() { slotProcessLoop2(); }$/;"	f	class:AimingClass	typeref:typename:void
-slotProcessImage	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void slotProcessImage(const cv::Mat& Image) {};$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-slotProcessImage	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::slotProcessImage()$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-slotProcessImage	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::slotProcessImage(const cv::Mat& Image) $/;"	f	class:ImageTrackerCentroid	typeref:typename:void
-slotProcessImage	IMAGE_PROCESSING/tracker_template.cpp	/^void ImageTrackerTemplate::slotProcessImage()$/;"	f	class:ImageTrackerTemplate	typeref:typename:void
 slotProcessLoop1	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop1()$/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop2	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop2()$/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop3	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop3() $/;"	f	class:AimingClass	typeref:typename:void
@@ -531,18 +230,8 @@ slotSetProcessCamera	controller_process_class.cpp	/^void ProcessControllerClass:
 slotStartProcessRTSP	controller_process_class.cpp	/^void ProcessControllerClass::slotStartProcessRTSP (bool OnOff) $/;"	f	class:ProcessControllerClass	typeref:typename:void
 slotStartProcessing	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotStartProcessing() $/;"	f	class:AimingClass	typeref:typename:void
 slotStopProcessing	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotStopProcessing() $/;"	f	class:AimingClass	typeref:typename:void
-tail	IMAGE_PROCESSING/module_image_processing.h	/^    size_t tail {0};  \/\/ index where the next element will be written$/;"	m	class:RingBuffer	typeref:typename:size_t
 timerProcessAiming	AIMING_MODULES/aiming_class.h	/^  QTimer timerProcessAiming;$/;"	m	class:AimingClass	typeref:typename:QTimer
-timerProcessImage	IMAGE_PROCESSING/module_image_processing.h	/^                   QTimer timerProcessImage;$/;"	m	class:ModuleImageProcessing	typeref:typename:QTimer
 trackApproximation1	AIMING_MODULES/aiming_class.h	/^  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.00/;"	m	class:AimingClass	typeref:typename:PolynomApproximation<3>
 trackApproximation2	AIMING_MODULES/aiming_class.h	/^  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.00/;"	m	class:AimingClass	typeref:typename:PolynomApproximation<3>
-tracker	AIMING_MODULES/node_kalman_filter.h	/^    KalmanPixelTracker<3> tracker{{1.0f\/200.0f, 1.0f, 60.0f, 5.0f,100.0f,500.0f}};$/;"	m	class:TestKalmanPixelTracker	typeref:typename:KalmanPixelTracker<3>
-truePoints	AIMING_MODULES/node_kalman_filter.h	/^    std::vector<std::pair<float,float>> truePoints;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:std::vector<std::pair<float,float>>
-try_back	IMAGE_PROCESSING/module_image_processing.cpp	/^auto RingBuffer<cv::Mat>::try_back() -> std::expected<cv::Mat, bool>$/;"	f	class:RingBuffer::Mat	typeref:typename:std::expected<cv::Mat,bool>
-try_front	IMAGE_PROCESSING/module_image_processing.cpp	/^auto RingBuffer<cv::Mat>::try_front() -> std::expected<std::reference_wrapper<cv::Mat>, bool>$/;"	f	class:RingBuffer::Mat	typeref:typename:std::expected<std::reference_wrapper<cv::Mat>,bool>
-try_pop	IMAGE_PROCESSING/module_image_processing.cpp	/^auto RingBuffer<cv::Mat>::try_pop() -> std::expected<std::reference_wrapper<cv::Mat>,bool> $/;"	f	class:RingBuffer::Mat	typeref:typename:std::expected<std::reference_wrapper<cv::Mat>,bool>
 ~AimingClass	AIMING_MODULES/aiming_class.cpp	/^AimingClass::~AimingClass() $/;"	f	class:AimingClass
-~ImageTrackerCentroid	IMAGE_PROCESSING/tracker_centroid.cpp	/^ImageTrackerCentroid::~ImageTrackerCentroid() { qDebug() << TAG_NAME << "[ DELETE ]"; }$/;"	f	class:ImageTrackerCentroid
-~ImageTrackerTemplate	IMAGE_PROCESSING/tracker_template.h	/^  ~ImageTrackerTemplate() {};$/;"	f	class:ImageTrackerTemplate
-~ModuleImageProcessing	IMAGE_PROCESSING/module_image_processing.h	/^~ModuleImageProcessing() { } $/;"	f	class:ModuleImageProcessing
 ~ProcessControllerClass	controller_process_class.cpp	/^ProcessControllerClass::~ProcessControllerClass()$/;"	f	class:ProcessControllerClass

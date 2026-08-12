@@ -90,6 +90,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   public:
   using PairType = QPair<float,float>;
   enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};
+  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CALIBRATION = 3};
+  std::vector<std::string> SCHEME_NAMES{ "INTEGRATOR", "PID", "SENSOR", "CALIBRATION"};
       
   AimingClass();
   ~AimingClass();
@@ -106,7 +108,6 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   TypeEnumBlock  TypeBlock   = TypeEnumBlock::AimingBlock;
   StateEnumBlock StateBlock  = StateEnumBlock::StateBlockDisabled;
   TypeEnumAiming AimingState = AimingDirect;
-  static constexpr int TypeAimingSchemeUsed = USE_AIMING_SCHEME;
 
   float sizeWindowApprox = 60;
   float sizeRollbackApprox = 10;

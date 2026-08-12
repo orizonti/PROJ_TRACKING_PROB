@@ -16,7 +16,6 @@
 #define signals Q_SIGNALS
 using namespace std;
 
-
 std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer  = nullptr;
 std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher  = nullptr;
 
@@ -272,7 +271,7 @@ void ProcessControllerClass::initProcessCalibration()
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
   ModuleAiming1->ModulePID1.setGainList(0.06,0.02,0,1);
 
-  ModuleAiming1->setProcessScheme(AIMING_SCHEME_CALIBRATION);
+  ModuleAiming1->setProcessScheme(AimingClass::SCHEME_CALIBRATION);
 
              slotStartProcessRTSP(true);
   ModuleAimingMonitor1->startWork(true,20);
@@ -396,9 +395,9 @@ void ProcessControllerClass::slotSetProcessAiming(bool OnOff)
    
   //=====================================================
      TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
-  if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1();
-  if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2();
-  if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3();
+  if(TypeProcessingUsed == 0) setScheme1();
+  if(TypeProcessingUsed == 1) setScheme2();
+  if(TypeProcessingUsed == 2) setScheme3();
   //=====================================================
 
              slotStartProcessRTSP(true);
@@ -434,7 +433,8 @@ void ProcessControllerClass::printInfo()
   if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) qDebug() << TAG_NAME.c_str() << "[ USES ROTARY TYPE SCANATOR]";
 
   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << TypeProcessingUsed; 
-  qDebug() << TAG_NAME.c_str() << "[ AIMING SCHEME]" << ModuleAiming1->TypeAimingSchemeUsed; 
+  qDebug() << TAG_NAME.c_str() << "[ AIMING SCHEME]" 
+                               << ModuleAiming1->SCHEME_NAMES[SettingsRegister::GetValue("AIMING_SCHEME")]; 
 }
 
 

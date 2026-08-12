@@ -1,6 +1,7 @@
 #include "aiming_class.h"
 #include "debug_output_filter.h"
 #include "interface_pass_coord.h"
+#include "register_settings.h"
 #include "rotate_vector_class.h"
 #include "state_block_enum.h"
 #include <QTimer>
@@ -59,11 +60,11 @@ AimingClass::AimingClass()
   QObject::connect(this, SIGNAL(signalStateActive()), this, SLOT(slotStartProcessing()) , Qt::QueuedConnection); 
   QObject::connect(this, SIGNAL(signalReset())      , this, SLOT(slotReset())           , Qt::QueuedConnection);
 
-  setProcessScheme(TypeAimingSchemeUsed);
+  setProcessScheme(SettingsRegister::GetValue("AIMING_SCHEME"));
 
   qDebug() << TAG_NAME.c_str() << "[PERIOD INPUT  ]" << periodProcessInput; 
   qDebug() << TAG_NAME.c_str() << "[PERIOD PROCESS]" << periodProcess; 
-  qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME ]" << TypeAimingSchemeUsed; 
+  qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME ]" << SettingsRegister::GetValue("AIMING_SCHEME"); 
 }
 
 void AimingClass::setHaltDelayed(int Delay)
@@ -89,14 +90,14 @@ void AimingClass::setProcessScheme(int Scheme)
 
   switch(Scheme)
   {
-    case AIMING_SCHEME_1: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop1()));
-                          break;
-    case AIMING_SCHEME_2: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop2()));
-                          break;
-    case AIMING_SCHEME_3: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop3()));
-	                        ModulePID1.setGainList(0.85, 0.07, 0.0001, 1);
-                          break;
-    case AIMING_SCHEME_CALIBRATION: 
+    case SCHEME_INTEGRATOR: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop1()));
+                            break;
+    case SCHEME_PID       : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop2()));
+                            break;
+    case SCHEME_SENSOR    : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop3()));
+	                          ModulePID1.setGainList(0.85, 0.07, 0.0001, 1);
+                            break;
+    case SCHEME_CALIBRATION: 
     QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessCalibration())); break;
   }
 
