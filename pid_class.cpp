@@ -20,7 +20,7 @@ void PIDClass::setGainList(std::vector<float> Gains)
    Gain = (*GainSet)*GainCommon; GainSet++; if(GainSet == Gains.end()) return; 
   }
 
-  qDebug() << "[PID SET]" << GainList[0] << GainList[1] << GainList[2];
+  //qDebug() << "[PID SET]" << GainList[0] << GainList[1] << GainList[2];
 }
 
 void PIDClass::setGainList(float gain1, float gain2, float gain3, float gain4)

@@ -26,6 +26,9 @@ void ImageTrackerTemplate::slotProcessImage()
 	try                                { if(isTrackHold()) ProcessInput(); else SlotResetProcessing(); }
 	catch (const cv::Exception& cv_ec) { SlotResetProcessing(); std::cout << TAG_NAME.c_str() << cv_ec.what() << cv_ec.code;	}
 
+  //CoordsObject[COORD_DIFF ] = CoordsObject[COORD_STABLE]-CoordsObject[COORD_AUXIL];                  
+  //if(StatisticCoord<float>::Norm(CoordsObject[COORD_DIFF]) > 40) resetState();
+
   if( NodeTracker.isTrackHold()) PassCoordClass<float>::passCoord(); else SlotResetProcessing();
   //==================================================================================
                                                                 FrameMeasureProcess++;
@@ -42,8 +45,10 @@ void ImageTrackerTemplate::slotProcessImage()
 void ImageTrackerTemplate::ProcessInput()
 {
                     NodeTracker.trackObject(ImageProcessing); 
-  CoordsObject[COORD_STABLE] = NodeTracker.GetObjectPos();
+  CoordsObject[COORD_PROCESS] = NodeTracker.GetObjectPos();
+  CoordsObject[COORD_PROCESS] >> FilterKalman2 >> CoordsObject[COORD_STABLE];
    RectsObject[0] = NodeTracker.GetObjectRect(); 
+
 }
 
 void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative)
@@ -66,21 +71,20 @@ void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative
 
 void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord) 
 {
-  //return;
                                   
+
                                    if(SourceImage == nullptr) return; 
                                    if(BlockInput || isDisabled()) return;   
                                    if(isTrackHold() && isModuleMaster()) return;
 
 
+  std::lock_guard<std::mutex> guard(MutexInput);
+
+  CoordsObject[COORD_AUXIL]  = Coord;                  
+  CoordsObject[COORD_STABLE] = CoordsObject[COORD_AUXIL];                  
 
   if(ImageProcessing.empty() ) 
      ImageProcessing = SourceImage->getImageToProcess().clone(); 
-
-  std::lock_guard<std::mutex> guard(MutexInput);
-
-  CoordsObject[COORD_AUXIL] = Coord;                  
-
   RectsObject[0] = cv::Rect(Coord.first  - SizeROI/2, 
                             Coord.second - SizeROI/2 , SizeROI, SizeROI);
 
@@ -96,6 +100,7 @@ void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord)
 
 void ImageTrackerTemplate::resetState() 
 {
+  qDebug() << TAG_NAME.c_str() << "[RESET STATE]";
   NodeTracker.reset();
   StateProcessing = StatesModule::Idle; SetBlockOutput(true);
 }

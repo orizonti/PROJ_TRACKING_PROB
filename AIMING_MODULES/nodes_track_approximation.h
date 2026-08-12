@@ -16,7 +16,7 @@ class GenericApproximation: public PassCoordClass<float>
   public:
   GenericApproximation(int Size = 100, int SizeRollbak=10, float StepsFuture = 2) 
   {
-      qDebug() << "APPROX SET SIZE: " << Size << SizeRollbak;
+      //qDebug() << "APPROX SET SIZE: " << Size << SizeRollbak;
       TrackInput.setSize(Size); 
       TrackFuture.setSize(Size); 
       SizeWindow = Size;

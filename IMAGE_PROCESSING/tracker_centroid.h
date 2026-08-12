@@ -19,6 +19,7 @@
 #include <mutex>
 
 
+#include "debug_output_filter.h"
 #include "interface_pass_coord.h"
 #include "interface_image_source.h"
 #include "engine_statistics.h"
@@ -60,7 +61,9 @@ public:
 
     KalmanPixelTracker<3> FilterKalman {{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
     KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+
     KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f}};
+    KalmanPixelTracker<2> FilterKalman2_2{{1.0f/50.0f, 1.0f, 20.0f}};
     MeasurePeriodNode MeasurePeriod1; 
 
     ApproximationTwoAxis<3> TrackApproximation{30,2,5};
@@ -107,12 +110,12 @@ public:
 
      cv::Rect rectObjectLast{1,1,SizeROI-1,SizeROI-1};
 
-     bool isObjectTracking = false;
-
+    bool isObjectTracking = false;
     bool isTrackMiss() override; 
     bool isTrackHold() override;
 
     void setInput(const QPair<float,float>& Coord) override;
+    void setToNull() override;
 
 public  slots:
    void slotProcessImage(const cv::Mat& Image) override;

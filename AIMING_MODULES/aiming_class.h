@@ -1,26 +1,29 @@
 #ifndef AIMINGCLASS_H
 #define AIMINGCLASS_H
-#include "interface_pass_coord.h"
 
+#include <QSettings>
+#include <QTimer>
+#include <queue>
+
+#include "interface_pass_coord.h"
 #include "pid_param_struct.h"
 #include "rotate_vector_class.h"
 #include "type_block_enum.h"
 #include "state_block_enum.h"
 #include "pid_class.h"
-#include <QSettings>
 #include "register_settings.h"
 #include "engine_statistics.h"
 #include "thread_operation_nodes.h"
-#include <QTimer>
 #include "module_period_measure.h"
 #include "interface_node_signal_adapter.h"
 #include "nodes_track_approximation.h"
-#include <queue>
-#include "SETTINGS_PATH.h"
-#include PATH_SETTINGS_DEFINES
 #include "node_kalman_filter.h"
 #include "interface_node_signal_adapter.h"
 #include "module_ranger_image.h"
+#include "device_rotary_interface.h"
+
+#include "SETTINGS_PATH.h"
+#include PATH_SETTINGS_DEFINES
 
 template<typename T>
 class TimeIntegratorClass : public PassCoordClass<T>
@@ -86,6 +89,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   Q_OBJECT
   public:
   using PairType = QPair<float,float>;
+  enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};
       
   AimingClass();
   ~AimingClass();
@@ -93,6 +97,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
              std::string TAG_NAME = QString("[%1] ").arg("AIMING",15).toStdString();
   std::pair<int,int> RANGE_COORDS = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE");
 
+  bool JumpBlocked = false;
 
          int NumberChannel = 0;
   static int ModuleCounter;
@@ -130,7 +135,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   NodeCoordGain<float> GainPixelAngle{0.01322};
 
   std::vector<float> GainList {0.5,
-                               1.0,
+                               0.0,
                                1.0 ,
                                1.0 ,
                                1.0};
@@ -139,13 +144,12 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f}};
   NodeCoordAvarageStep<float> AvarageStep{8};
 
-  void setZoom(float Pos);
-
-  void setGain(float Gain, int Number); 
-  void setGainList(float Gain1, float Gain2, float Gain3, float Gain4);
   void setCommand(CommandDevice<0> Command);
+  void setZoom(float Pos);
+  void setGain(float Gain, int Number); 
+  void setPID (float Gain, int Number); 
+  //void setGainList(float Gain1, float Gain2, float Gain3, float Gain4);
   void setHaltDelayed(int delay);
-  bool BlockInput = false;
   
 
   MeasurePeriodNode FrameMeasureInput;
@@ -179,12 +183,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setInput (const QPair<float,float>& Coord) override;
   public slots:
 
-  void slotProcessLoop1();
-  void slotProcessLoop2();
-  void slotProcessLoop3();
-  void slotProcessLoop4();
-  void slotProcessLoop5();
-  void slotProcessLoop7();
+  void slotProcessLoop1(); //INTEGRATOR
+  void slotProcessLoop2(); //PID_CONTROL LARGE_STEP
+  void slotProcessLoop3(); //DIRECT CONTROL WITH KALMAN
   void slotProcessCalibration();
 
 
@@ -198,6 +199,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void signalReset();
 
   public:
+  void setLink(PassCoordClass<float>* Device) override; 
+
   void SetStateActive(); 
   void SetStateIdle  (); 
   void SetReset();
@@ -215,7 +218,6 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void MoveAimingCorrection (const QPair<float, float>& Velocity);
   void SetOutputCorrection(const QPair<float, float>& Coord);
 
-  void setAimingRegim(TypeEnumAiming Aiming);
   //========================================================
   void setProcessScheme(int Scheme);
   

@@ -104,7 +104,7 @@ static std::shared_ptr<TypeDeviceLaserIllum> DeviceLaserIllum;
 static std::shared_ptr<TypeDeviceRotary>       DeviceRotary;
 static std::shared_ptr<TypeRotaryMirrorRemote> DeviceRotaryMirror;
 static constexpr int TypeRotaryUsed = USE_ROTARY_TYPE; 
-                 int TypeProcessingUsed = USE_PROCESSING_SCHEME; 
+                 int TypeProcessingUsed = 0; 
 //=============================================================
 static std::shared_ptr<ModuleImageProcessing > ModuleImageProc1;
 static std::shared_ptr<ModuleImageProcessing>  ModuleImageProc2;
@@ -162,14 +162,9 @@ QThread ThreadProcessAiming;
 QThread ThreadCamera;
 QThread ThreadUtilite;
 
-void setScheme1(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme2(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme3(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme4(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme5(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme6(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme7(std::shared_ptr<PassCoordClass<float>> DeviceControl);
-void setScheme8(std::shared_ptr<PassCoordClass<float>> DeviceControl);
+void setScheme1(); //MAIN SCHEME
+void setScheme2(); //CONTROL CENTOID
+void setScheme3(); //CONTROL TEMPLATE
 
 public slots:
 

@@ -24,10 +24,15 @@ public:
 
 	void Reset();
 
-	void setGainList(float gain1, float gain2, float gain3, float gain4);
+	void setGainList(float gain1, float gain2, float gain3, float gain4 = 1, float gain5 = 1);
+	void setMaxList(float gain1, float gain2, float gain3, float gain4 = 1, float gain5 = 1);
+	void setIncList(float gain1, float gain2, float gain3, float gain4 = 1, float gain5 = 1);
+
   void setGain(float gain, int number);
 
 	void setFrameRate(double Rate);
+  void increment();
+  void decrement();
 
 	float PeriodThreshold = 10;
 	float PeriodInput = 10;
@@ -35,7 +40,10 @@ public:
   int LimitIntegrator = 30000;
   int LimitVelocity   = 10;
 
-  std::vector<float> GainList{1,0,0,0,0,0};
+  std::vector<float> GainList {1,0,0,0,0,0};
+  std::vector<float>  MinList {1,0,0,0,0,0};
+  std::vector<float>  MaxList {1,0,0,0,0,0};
+  std::vector<float> IncrementList{1,0,0,0,0,0};
 private:
 	QPair<float,float> SummInput {0,0};
 	QPair<float,float> SummInputLast {0,0};

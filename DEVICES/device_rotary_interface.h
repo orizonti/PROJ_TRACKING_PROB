@@ -41,9 +41,8 @@ class DeviceRotaryInterface : public PassCoordClass<float>
 	virtual const QPair<float,float>& getPosDevice() = 0;
 	virtual const QPair<float,float>& getVelocity() = 0;
 
-	       virtual QPair<float,float> getLimits(int axis)  = 0;
-   virtual void resetPosition() = 0;
-
+  virtual QPair<float,float> getLimits(int axis)  = 0;
+  virtual void resetPosition() = 0;
 };
 
 class ResetModule: public QObject
@@ -141,13 +140,13 @@ public:
 
 	~DeviceRotaryControl() { qDebug() << TAG_NAME << "DELETE"; }
   //================================================
-  std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>> ControlRotaryPos;
-  std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>> ControlRotaryPosRelative;
-  std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>> ControlRotaryVel;
+  std::vector<std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>>> ControlPort;
 
-  //USED FOR MAGNITOGORSK ENGINES
-  //StateRotaryControl ControlEngineTarget;
-  //StateRotaryControl ControlEngineState ;
+  std::vector<std::shared_ptr<PassCoordClass<float>>> getPorts() override 
+  { 
+    decltype(getPorts()) Ports; for(auto& port: ControlPort)  Ports.push_back(port); 
+                  return Ports; }
+
 
 	std::array<QPair<float, float>,2> Limits
   {
@@ -249,11 +248,6 @@ public:
   //===============================================================================================
 
   void loadSettings();
-  std::shared_ptr<PortAdapter<DeviceRotaryInterface>> PortMoveRelative = nullptr;
-  std::shared_ptr<PortAdapter<DeviceRotaryInterface>> PortMoveVelocity = nullptr;
-  std::shared_ptr<PortAdapter<DeviceRotaryInterface>> PortMovePosition = nullptr;
-
-  std::shared_ptr<PortAdapter<DeviceRotaryInterface>> PortMoveActive = nullptr;
 
 	  DynamicModule ModuleMoveVelocity{this};
 	SinusMoveModule ModuleMoveSinus{this};
@@ -269,26 +263,13 @@ DeviceGenericInterface<T_CONNECTION,T_COMMAND, T_MESSAGE>(Connection, Name)
 {
   //setMode(ControlType);
 
-  ControlRotaryPos = std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>();
-  ControlRotaryVel = std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>();
-  ControlRotaryPosRelative = std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>();
+  ControlPort.push_back(std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>());
+  ControlPort.push_back(std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>());
+  ControlPort.push_back(std::make_shared<DeviceControlAdapter<DEVICE_TYPE>>());
 
-  ControlRotaryPos->linkAdapter(this, &DEVICE_TYPE::moveToPos, &DEVICE_TYPE::getPos);
-  ControlRotaryPosRelative->linkAdapter(this, &DEVICE_TYPE::moveToPosRelative, &DEVICE_TYPE::getPos);
-  ControlRotaryVel->linkAdapter(this, &DEVICE_TYPE::moveWithVelocity, &DEVICE_TYPE::getPos);
-
-  //ControlRotaryVel->linkAdapter(this, &DEVICE_TYPE::moveWithVelocity, &DEVICE_TYPE::getPos);
-
-  PortMoveRelative = std::make_shared<PortAdapter<DeviceRotaryInterface>>();
-  PortMovePosition = std::make_shared<PortAdapter<DeviceRotaryInterface>>();
-  PortMoveVelocity = std::make_shared<PortAdapter<DeviceRotaryInterface>>();
-
-  PortMoveRelative->linkAdapter(this, &DeviceRotaryInterface::moveToPosRelative, 
-                                      &DeviceRotaryInterface::getPos);
-  PortMovePosition->linkAdapter(this, &DeviceRotaryInterface::moveToPos, 
-                                      &DeviceRotaryInterface::getPos);
-  PortMoveVelocity->linkAdapter(this, &DeviceRotaryInterface::moveWithVelocity, 
-                                      &DeviceRotaryInterface::getPos);
+  ControlPort[0]->linkAdapter(this, &DEVICE_TYPE::moveToPos        , &DEVICE_TYPE::getPos);
+  ControlPort[1]->linkAdapter(this, &DEVICE_TYPE::moveToPosRelative, &DEVICE_TYPE::getPos);
+  ControlPort[2]->linkAdapter(this, &DEVICE_TYPE::moveWithVelocity , &DEVICE_TYPE::getPos);
 }
 
 template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>

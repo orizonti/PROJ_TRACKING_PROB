@@ -6,6 +6,7 @@
 #include "thread_operation_nodes.h"
 #include "register_settings.h"
 #include <atomic>
+#include "node_kalman_filter.h"
 
 class ImageTrackerTemplate : public ModuleImageProcessing
 {
@@ -35,6 +36,9 @@ public:
    void resetState() override;
 
    bool isImageDisplayAvailable() override      { return false; } 
+
+   KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+   KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 2.0f, 10.0f}};
 
 public  slots:
    void SlotSelectObject(std::pair<float,float> PointRelative) override;

@@ -11,6 +11,7 @@
 #include <interface_pass_coord.h>
 #include <interface_node_signal_adapter.h>
 #include <QTimer>
+#include "thread_operation_nodes.h"
 
 
 class WorkerMonitoring : public QObject
@@ -24,13 +25,14 @@ class WorkerMonitoring : public QObject
     CoordSource = Source;
 
     QObject::connect(&timerSendState, SIGNAL(timeout()), this, SLOT(slotWorker()));
-    timerSendState.setInterval(50);
+    timerSendState.setInterval(5);
     }
     ~WorkerMonitoring() {};
 
     QTimer timerSendState;
     PassCoordClass<float>* CoordSink = nullptr;
     PassCoordClass<float>* CoordSource = nullptr;
+    NodeCoordPassFilterSame<float> PassFilter;
 
     void setFrequency(int8_t value) { timerSendState.setInterval(1000/value); }
     void startWork(bool OnOff, int Frequency = 0) 
@@ -42,7 +44,7 @@ class WorkerMonitoring : public QObject
     }  
 
     public slots:
-    void slotWorker() { *CoordSource >> *CoordSink; }
+    void slotWorker() { *CoordSource >> PassFilter >> *CoordSink; }
 };
 
 template<int NUM>

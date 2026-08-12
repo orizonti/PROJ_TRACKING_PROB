@@ -72,17 +72,6 @@ ProcessControllerClass* ProcessControllerClass::GetInstance(QObject* parent)
                                       return ProcessControllerInstance;
 }
 
-std::vector<std::string> cameras_test_links
-{
-  "rtspsrc location=rtsp://192.168.1.59:8554/test latency=10 drop-on-latency=true is-live=true buffer-mode=auto ! queue ! rtph264depay ! h264parse ! openh264dec ! videoconvert ! appsink drop=1 sync=0 max-buffers=1 async=1",
-   "rtspsrc location=rtsp://192.168.1.108:554/stream3 latency=10 drop-on-latency=true is-live=true buffer-mode=auto! queue ! rtpjpegdepay ! jpegparse ! jpegdec ! videoconvert ! appsink name=sink_node drop=1 sync=0 max-buffers=1 async=1",
-  "udpsrc port=5000 ! application/x-rtp, media=(string)video, clock-rate=(int)90000, encoding-name=(string)H264, payload=(int)96 ! rtph264depay ! h264parse ! openh264dec ! videoconvert n-threads=3 ! video/x-raw,format=RGB ! appsink name=sink_node drop=1 async=false sync=true max-buffers=1",
-"rtspsrc location=rtsp://192.168.1.185:554/user=admin_password=_channel=1_stream=0.sdp latency=20 buffer-mode=auto ! queue ! rtph264depay ! h264parse ! openh264dec ! videoconvert ! videoscale ! video/x-raw,format=BGR,width=720,height=540 ! appsink sync=false max-buffers=1 async=true",
-    "compositor name=comp sink_0::xpos=0 sink_0::ypos=0 sink_0::width=720 sink_0::height=540 sink_1::xpos=0 sink_1::ypos=0 sink_1::width=720 sink_1::height=540 ! videoconvert ! appsink \
-filesrc location=/home/orangepi/VIDEO/Sky5.mp4 ! decodebin ! videoconvert ! video/x-raw,format=BGRA ! alpha alpha=0.6 ! comp.sink_0 \videotestsrc pattern=ball ! video/x-raw,format=BGRA,width=720,height=540 ! videoconvert ! alpha alpha=0.34 ! comp.sink_1",
-"videotestsrc pattern=ball ! video/x-raw,format=BGR,width=720,height=540 ! videoconvert ! appsink",
-};
-
 ProcessControllerClass::ProcessControllerClass(QObject* parrent): QObject(parrent)
 {
 
@@ -214,7 +203,6 @@ QObject::connect(ModuleAiming1.get(),&AimingClass::signalReset, &DeviceRotary->M
 //if(TypeCameraUsed == CAMERA_TYPE_HIK)  DeviceCamera  = make_shared<TypeCamera>("[HIK CAMERA]", 0);
 if(TypeCameraUsed == CAMERA_TYPE_RTSP) DeviceCamera  = make_shared<TypeCamera>(SettingsRegister::GetString("CAMERA_LINK").toStdString());
 
-//DeviceCamera  = make_shared<TypeCamera>(cameras_test_links.back());
 
 ModuleVideoOutput   = make_shared<VideoStreamRTSP>();
 
@@ -281,7 +269,6 @@ void ProcessControllerClass::initProcessCalibration()
 
   ModuleImageProc2->SetPeriodProcess(10);
 
-  ModuleAiming1->setAimingRegim(AimingLoop);
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
   ModuleAiming1->ModulePID1.setGainList(0.06,0.02,0,1);
 
@@ -308,13 +295,9 @@ void ProcessControllerClass::initProcessCalibration()
 
 void ProcessControllerClass::slotSetProcessCalibration(bool OnOff)
 {
-
   initProcessCalibration();
 
-                                        auto RotaryControlPort = DeviceRotary->ControlRotaryPosRelative;
-  if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
-
-  setScheme2(RotaryControlPort);
+  setScheme2();
 
   auto DeviceBase    = ModuleAiming1->PortCalibration;
   auto DeviceRotated = DeviceRotary;
@@ -329,11 +312,8 @@ if(ModuleDataCollector)
 void ProcessControllerClass::slotSetProcessCalibration2(bool OnOff)
 {
   initProcessCalibration();
-  
-                                        auto RotaryControlPort = DeviceRotary->ControlRotaryPosRelative;
-  if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
 
-  setScheme2(RotaryControlPort);
+  setScheme2();
 
   auto DeviceBase    = ModuleAiming1->PortCalibration;
   auto DeviceRotated = ModuleAimingMonitor2;
@@ -346,200 +326,79 @@ if(ModuleDataCollector)
 
 }
 
-void ProcessControllerClass::setScheme1(std::shared_ptr<PassCoordClass<float>> DeviceControl)
+void ProcessControllerClass::setScheme1()
 {
-
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
-                                << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
-
    DeviceCamera | ModuleImageProc1;
-   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
+   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceRotary;                     
                       DeviceRotary | ModuleAiming1->PortSetPosDevice;
 
    DeviceCamera | ModuleImageProc4 | ModuleImageProc2;
-                  ModuleImageProc4 | ModuleImageProc1;
+                                     //ModuleImageProc1 | ModuleImageProc2;
+                  //ModuleImageProc4 | ModuleImageProc2;
 
+   //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::Master);
    ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
    ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
    ModuleImageProc2->SetThreshold(30);
-   ModuleImageProc2->SetPeriodProcess(5);
+   ModuleImageProc2->SetPeriodProcess(2);
+   ModuleImageProc4->SetPeriodProcess(10);
 
    ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
+   ModuleAiming1->NodeSignalStep | ModuleImageProc4->NodeSignalStep;
 
    ModuleAiming1->setPeriodProcess(4);
    ModuleAiming1->setPeriodInput(20);
 
+                           ModuleImageProc1->SetStateWork();
+                           ModuleImageProc2->SetStateWork();
+                           ModuleImageProc4->SetStateWork();
    ModulesActive.push_back(ModuleImageProc1);
    ModulesActive.push_back(ModuleImageProc2);
    ModulesActive.push_back(ModuleImageProc4);
-
-   QTimer::singleShot(100, [this]() { ModuleImageProc1->SetStateWork();}) ;
-   QTimer::singleShot(200, [this]() { ModuleImageProc2->SetStateWork();}) ;
-   QTimer::singleShot(300, [this]() { ModuleImageProc4->SetStateWork();}) ;
-
 }
 
-void ProcessControllerClass::setScheme2(std::shared_ptr<PassCoordClass<float>> DeviceControl)
+
+void ProcessControllerClass::setScheme2()
 {
-
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << 2 << "[PROC1 | PROC2 | CONTROL]" ;
-
+   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceRotary;                     
    DeviceCamera | ModuleImageProc1 | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
 
-                  //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
-
+                           ModuleImageProc1->SetStateWork();
+                           ModuleImageProc2->SetStateWork();
    ModulesActive.push_back(ModuleImageProc1);
    ModulesActive.push_back(ModuleImageProc2);
-    
-   QTimer::singleShot(500 , [this]() { ModuleImageProc1->SetStateWork();}) ;
-   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;
-}
-
-void ProcessControllerClass::setScheme3(std::shared_ptr<PassCoordClass<float>> DeviceControl)
-{
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
-                                << "[PROC3 | PROC2 | CONTROL]" ;
-
-   DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
-   QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
-
-   ModulesActive.push_back(ModuleImageProc2);
-   ModulesActive.push_back(ModuleImageProc3);
 }
 
 
-void ProcessControllerClass::setScheme4(std::shared_ptr<PassCoordClass<float>> DeviceControl)
+void ProcessControllerClass::setScheme3()
 {
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
-                                << "[PROC1 | CONTROL]" ;
+   DeviceCamera | ModuleImageProc1 | ModuleAiming1 | DeviceRotary;                     
 
-   DeviceCamera | ModuleImageProc1 | ModuleAiming1 | DeviceControl;                     
+                           ModuleImageProc1->SetStateWork();
    ModulesActive.push_back(ModuleImageProc1);
-    
-   QTimer::singleShot(1000, [this]() { ModuleImageProc1->SetStateWork();}) ;
 }
-
-void ProcessControllerClass::setScheme5(std::shared_ptr<PassCoordClass<float>> DeviceControl)
-{
-
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
-                                << "[PROC2 | CONTROL]" ;
-
-   DeviceCamera | ModuleImageProc2 | ModuleAiming2 | DeviceControl;                     
-   ModulesActive.push_back(ModuleImageProc2);
-    
-   QTimer::singleShot(1000, [this]() { ModuleImageProc2->SetStateWork();}) ;
-}
-
-void ProcessControllerClass::setScheme6(std::shared_ptr<PassCoordClass<float>> DeviceControl)
-{
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC_TEST]" ;
-
-                      auto Processor = ModuleImageProc1;
-            DeviceCamera | Processor;                     
-
-   ModulesActive.push_back(Processor);
-                           Processor->printLinks();
-
-   QTimer::singleShot(1000, [Processor]() { Processor->SetStateWork();}) ;
-}
-
-void ProcessControllerClass::setScheme7(std::shared_ptr<PassCoordClass<float>> DeviceControl)
-{
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]"  << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
-   DeviceCamera | ModuleImageProc1; 
-   DeviceCamera | ModuleImageProc2; 
-   DeviceCamera | ModuleImageProc3 | ModuleImageProc1 | ModuleImageProc2 | ModuleAiming1 | DeviceControl;
-                                     ModuleImageProc2 | ModuleImageProc1;
-                                     ModuleImageProc3 | ModuleImageProc1;
-
-                  //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
-
-   ModulesActive.push_back(ModuleImageProc1);
-   ModulesActive.push_back(ModuleImageProc2);
-   ModulesActive.push_back(ModuleImageProc3);
-
-   QTimer::singleShot(200 , [this]() { ModuleImageProc1->SetStateWork();}) ;
-   QTimer::singleShot(500 , [this]() { ModuleImageProc2->SetStateWork();}) ;
-   QTimer::singleShot(1000, [this]() { ModuleImageProc3->SetStateWork();}) ;
-}
-
-
-void ProcessControllerClass::setScheme8(std::shared_ptr<PassCoordClass<float>> DeviceControl)
-{
-   qDebug() << TAG_NAME.c_str() << "[ PROCESSING SCHEME]" << "[TYPE]" << TypeProcessingUsed 
-                                << "[PROC3 | PROC2; PROC2 | PROC1; PROC1 | PROC2 | CONTROL]" ;
-
-   DeviceCamera | ModuleImageProc1;
-   DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceControl;                     
-                      DeviceRotary | ModuleAiming1->PortSetPosDevice;
-
-   DeviceCamera | ModuleImageProc4 | ModuleImageProc2;
-                  ModuleImageProc4 | ModuleImageProc1;
-
-   ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
-   ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
-   ModuleImageProc2->SetThreshold(30);
-   ModuleImageProc2->SetPeriodProcess(5);
-
-   ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
-
-   ModuleAiming1->setPeriodProcess(5);
-   ModuleAiming1->setPeriodInput(50);
-
-   ModulesActive.push_back(ModuleImageProc1);
-   ModulesActive.push_back(ModuleImageProc2);
-   ModulesActive.push_back(ModuleImageProc4);
-
-   //QTimer::singleShot(100, [this]() { ModuleImageProc1->SetStateWork();}) ;
-   QTimer::singleShot(200, [this]() { ModuleImageProc2->SetStateWork();}) ;
-   QTimer::singleShot(300, [this]() { ModuleImageProc4->SetStateWork();}) ;
-}
-
 
 void ProcessControllerClass::slotSetProcessAiming(bool OnOff)
 {
-  qDebug() << Qt::endl << "======================================================" << Qt::endl;
-
   ModuleImageProc1->moveToThread(&ThreadProcess1);
   ModuleImageProc2->moveToThread(&ThreadProcess2);
   ModuleImageProc3->moveToThread(&ThreadProcess3);
   ModuleImageProc4->moveToThread(&ThreadProcess4);
-
      ModuleAiming1->moveToThread(&ThreadProcessAiming);
       DeviceCamera->moveToThread(&ThreadCamera);
-  qDebug() << Qt::endl << "======================================================" << Qt::endl;
 
   ModuleImageProc1->SetPeriodProcess(5);
   ModuleImageProc2->SetPeriodProcess(5);
   ModuleImageProc3->SetPeriodProcess(5);
   ModuleImageProc4->SetPeriodProcess(5);
 
-  ModuleAiming1->setAimingRegim(AimingLoop);
-  ModuleAiming2->setAimingRegim(AimingLoop);
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
    
-                                        auto RotaryControlPort  = DeviceRotary->ControlRotaryPosRelative;
-  if(TypeRotaryUsed == ROTARY_TYPE_SCANATOR) RotaryControlPort = DeviceRotary->ControlRotaryPos;
-
   //=====================================================
- //    TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
- // if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1(RotaryControlPort);
- // if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2(RotaryControlPort);
- // if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3(RotaryControlPort);
- // if(TypeProcessingUsed == PROCESSING_SCHEME_4) setScheme4(RotaryControlPort);
- // if(TypeProcessingUsed == PROCESSING_SCHEME_5) setScheme5(RotaryControlPort);
- // qDebug() << TAG_NAME.c_str() << "[PROCESSING SCHEME ]" << TypeProcessingUsed;
- 
-  if(USE_AIMING_SCHEME == AIMING_SCHEME_5)
-  setScheme1(DeviceRotary->ControlRotaryPos);
-  //setScheme8(DeviceRotary->ControlRotaryPos);
-
-  if(USE_AIMING_SCHEME == AIMING_SCHEME_2)
-  setScheme8(DeviceRotary->ControlRotaryPosRelative);
-  //setScheme7(DeviceRotary->ControlRotaryPos);
+     TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
+  if(TypeProcessingUsed == PROCESSING_SCHEME_1) setScheme1();
+  if(TypeProcessingUsed == PROCESSING_SCHEME_2) setScheme2();
+  if(TypeProcessingUsed == PROCESSING_SCHEME_3) setScheme3();
   //=====================================================
 
              slotStartProcessRTSP(true);

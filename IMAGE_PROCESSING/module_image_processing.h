@@ -97,7 +97,7 @@ public:
 
           enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; 
           enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; 
-          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FILTER=4}; 
+          enum PosProc  { COORD_STABLE=0, COORD_PROCESS=1, COORD_AUXIL=2, COORD_ROI=3, COORD_FILTER=4, COORD_DIFF=5}; 
 
           std::atomic<bool> BlockInput{false};
 
@@ -192,7 +192,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     void SetBlockInput (bool OnOff, int Delay) 
     { 
       qDebug() << TAG_NAME.c_str() << "[BLOCK INPUT]" << OnOff << "[DELAY]" << Delay;
-                                            BlockInput = true;
+                                        BlockInput = true;
       QTimer::singleShot(Delay,[this](){BlockInput = false; });
     } ;
 
@@ -220,6 +220,9 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     //===================================================================================
     public:
     void resetOutput();
+    virtual void setToNull() {};
+            void haltProcess(int delay);
+            bool isHalted = false;
 
             void SetPeriodProcess(int period) { timerProcessImage.setInterval(period); };
     virtual void SetThreshold(float Value)    { ListParameters[0] = Value/100; } ;
@@ -273,7 +276,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     //PROCESSING DATA
     cv::Rect RectCurrent;
             NodeCoordStorage<float> CoordsTrack{60};
-    std::vector<QPair<float,float>> CoordsObject{4};
+    std::vector<QPair<float,float>> CoordsObject{7};
     std::vector<QPair<float,float>> CoordsInput {3};
                  std::vector<float> ValuesInput {3};
 

@@ -15,6 +15,12 @@ DetectorNeural& TrackerNeural::getDetectorIdle()
    for(auto Detector: Detectors) if(Detector->isIdle()) return *Detector;
 }
 
+bool TrackerNeural::isDetectorIdle()
+{
+   for(auto Detector: Detectors) if(Detector->isIdle()) return true;
+   return false;
+}
+
 void TrackerNeural::slotProcessImage() 
 {
   //==================================================================================
@@ -28,30 +34,48 @@ void TrackerNeural::slotProcessImage()
   try 
   {
                     BufferInput.push_copy(SourceImage->getImageToProcess()); 
-  ImageProcessing = BufferInput.front()*1.0; if(ImageProcessing.empty())  return;   
+  ImageProcessing = BufferInput.front(); if(ImageProcessing.empty())  return;   
+  //ImageProcessing.setTo(cv::Scalar(0,0,0),ImageProcessing < 50);
+  
+ 
+  ImageProcessing = ImageProcessing*SettingsRegister::GetValue("GAIN0");
 
   //==================================================================================
   //cv::cvtColor(ImageProcessing,ImageProcessing,cv::COLOR_RGBA2BGR); 
   if(ImageProcessing.channels() != 3) return;
+  if(!isDetectorIdle()) return;
                auto& Detector = getDetectorIdle();
   ImageProcessing >> Detector;    
 
   BufferOutput.push(ImageProcessing); isOutputAvailable = true;
 
-  if(BufferDetection->empty()) return;
+  if(BufferDetection->empty()) 
+  {
+    if(!FilterKalman2.isLoaded) return; FilterKalman2 >> CoordsObject[0]; FilterKalman2--;
+    //float tau = 1.0/50;
+    //auto vel = FilterKalman3.getVelocity();
+    //auto acc = FilterKalman3.getAcceleration();
+    //           FilterKalman3--;
+    //if(StatisticCoord<float>::Norm(FilterKalman3.getVelocity()) > 0.1) 
+    //{ 
+    //CoordsObject[0].first  = CoordsObject[0].first  + vel.first *tau + 0.5*acc.first*tau*tau;
+    //CoordsObject[0].second = CoordsObject[0].second + vel.second*tau + 0.5*acc.second*tau*tau;
+    //PassCoordClass<float>::passCoord(); 
+    //}
+   
+    return;
+  }
+  auto Detection = BufferDetection->pop();
+  CoordsObject[1] = rectToCoord(Detection.box);
+  CoordsObject[1] >> FilterKalman2 >> CoordsObject[0];
+  CoordsObject[1] >> FilterKalman3;
 
-    //qDebug() << "[COORD AVAILABLE]" << BufferOutput->available();
-
-  CoordsObject[0] = rectToCoord(BufferDetection->pop().box);
   PassCoordClass<float>::passCoord(); 
                                                  FrameMeasureProcess++;
-//  qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
-//                                                           << "[OUTPUT]" << CoordsObject[0].first << CoordsObject[0].second; 
+  //qDebug() << OutputFilter::Filter(2) << TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
+  //                                                         << "[OUTPUT]" << CoordsObject[0].first << CoordsObject[0].second
+  //                                                         << "[CONF]" << Detection.score << "[CLASS]" << Detection.class_id; 
   } 
-  catch (cv::Exception& cv_ex) 
-  {
-   qDebug() << TAG_NAME.c_str() << "[GOT EXCEPTION] [OPEN CV]" << cv_ex.what();
-  }
   catch (std::exception& ex) 
   { 
    qDebug() << TAG_NAME.c_str() << "[GOT EXCEPTION]" << ex.what();
@@ -98,5 +122,12 @@ void TrackerNeural::SlotStartProcessing()
    qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]";
   if(SourceImage) SourceImage->skipFrames();
   if(!timerProcessImage.isActive()) timerProcessImage.start();
+}
+
+void TrackerNeural::resetState() 
+{
+   qDebug() << TAG_NAME.c_str() << "[RESET STATE]";
+  FilterKalman2.reset();
+  FilterKalman3.reset();
 }
 

@@ -34,16 +34,21 @@ public:
     int counter_limit = 0;
     int counter = 0;
     bool isLoaded = false;
+    std::pair<float,float> CoordInput{0,0};
 
-	  const QPair<float, float>& getOutput() { return StatePosition; };
+	  const QPair<float, float>& getOutput() { if(!isLoaded) StatePosition = CoordInput; return StatePosition; };
+
 	  void setInput(const QPair<float, float>& Coord) 
     { 
-        counter++; if(counter > 100) isLoaded = true;
+        CoordInput = Coord; 
+                          counter++; if(counter > 200) isLoaded = true;
 
                           counter_limit++;
-        if (!init_done || counter_limit > 3000) { initialize(Coord); counter_limit = 0; return; }
+        if (!init_done || counter_limit > 5000) { initialize(Coord); counter_limit = 0; return; }
         predict(); correct(Coord); passCoord(); 
     };
+
+    void operator--(int) { counter--; if(counter < 90) reset(); } 
     void reset() { counter = 0; isLoaded = false; init_done = false; counter_limit=0; }
 
     void initialize( std::pair<float,float> pos, std::pair<float,float> vel = {0,0},
@@ -71,11 +76,11 @@ private:
     cv::Mat input_vector{2,1,CV_32F,cv::Scalar(0)};
     cv::Mat prediction_vector; 
 
-    std::pair<float,float> InputPosition;
-    std::pair<float,float> PredictPosition;
-    std::pair<float,float> StatePosition;
-    std::pair<float,float> StateVelocity;
-    std::pair<float,float> StateAcceleration;
+    std::pair<float,float> InputPosition{0,0};
+    std::pair<float,float> PredictPosition{0,0};
+    std::pair<float,float> StatePosition{0,0};
+    std::pair<float,float> StateVelocity{0,0};
+    std::pair<float,float> StateAcceleration{0,0};
 
     bool init_done = false;
 };

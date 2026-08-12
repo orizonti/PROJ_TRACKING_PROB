@@ -118,6 +118,12 @@ void ModuleImageProcessing::printLinks()
   qDebug() << TAG_NAME.c_str() << "[CONNECTED TO]" << Link->TAG_NAME.c_str();
 }
 
+void ModuleImageProcessing::haltProcess(int delay)
+{
+  isHalted = true;
+  QTimer::singleShot(delay,[this]() { isHalted = false; qDebug() << TAG_NAME.c_str() << "[RESUME]"; } );
+}
+
 std::shared_ptr<ModuleImageProcessing> operator|(std::shared_ptr<ModuleImageProcessing > Source, std::shared_ptr<ModuleImageProcessing> Dst)
 {
   Source->linkToModule(Dst); return Dst; 
@@ -208,7 +214,7 @@ void ModuleImageProcessing::setEnable(bool OnOff, uint16_t Number)
     case 2: emit signalReset(); break;                                   
     case 3: setModeProcessing(ModesProcessing::ModeProcess1); break;                                   
     case 4: setModeProcessing(ModesProcessing::ModeProcess2); break;                                   
-    case 5: emit signalReset(); QTimer::singleShot(30,[this](){ SetBlockInput(true,200); }); break;                                   
+    case 5: emit signalReset(); QTimer::singleShot(30,[this](){ SetBlockInput(true,400); }); break;                                   
 
     //case 5: qDebug() << TAG_NAME.c_str() << "[GOT SIGNAL STEP]"; break;                                   
   }
@@ -252,7 +258,7 @@ void ModuleImageProcessing::resetState() { StateProcessing = StatesModule::Idle;
 
 void ModuleImageProcessing::SlotResetProcessing() 
 { 
-    //qDebug() << TAG_NAME.c_str() << "[RESET PROCESSING]"; 
+    qDebug() << TAG_NAME.c_str() << "[RESET PROCESSING]"; 
 
     if(isIdle()) return; 
     for(auto& Link: Links) if(Link->isModuleSlave()) Link->SetStateIdle();

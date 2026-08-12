@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "interface_rockchip_neural.h"
+#include "node_kalman_filter.h"
 
 
 class TrackerNeural : public ModuleImageProcessing
@@ -19,9 +20,12 @@ public:
       {
         BufferDetection = std::make_shared<RingBuffer<Detection>>(10);
 
-         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.55,0.2,0));
-         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.55,0.2,1));
-         Detectors.push_back(std::make_shared<DetectorNeural>(model,0.55,0.2,2));
+         std::string model2("/home/orangepi/MODELS/YOLO26_MODEL2.rknn");
+         auto confidence = SettingsRegister::GetValue("GAIN1");
+
+         Detectors.push_back(std::make_shared<DetectorNeural>(model ,confidence,0.2,0));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model2,confidence,0.2,1));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model ,confidence,0.2,2));
 
         *Detectors[0] | BufferDetection;
         *Detectors[1] | BufferDetection;
@@ -30,10 +34,17 @@ public:
     ~TrackerNeural() {this->PassBlocked = false; };
 
     std::vector<std::shared_ptr<DetectorNeural>> Detectors;
+    int counter = 0;
+
+  NodeCoordJumpShutter<float> JumpShutter{60};
 
     std::pair<float,float> rectToCoord(cv::Rect2f rect);
     std::shared_ptr<RingBuffer<Detection>> BufferDetection;
 
+    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 5.0f, 5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 100.0f}};
+
+               bool isDetectorIdle();
     DetectorNeural& getDetectorIdle();
 
    void getImageToDisplay(QImage& ImageDst) override;
@@ -43,11 +54,11 @@ public:
    bool isSourceActive() override { return true; }
 
    const std::vector<QRect>& getRects() override;
+   void resetState() override;
 
 public  slots:
    void slotProcessImage(const cv::Mat& Image) override ;
    void slotProcessImage() override ;
-   void SlotResetProcessing() override {};
    void SlotStartProcessing() override;
 private:
   
