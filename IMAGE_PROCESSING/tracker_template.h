@@ -6,7 +6,7 @@
 #include "thread_operation_nodes.h"
 #include "register_settings.h"
 #include <atomic>
-#include "node_kalman_filter.h"
+#include <node_detector_track_loss.h>
 
 class ImageTrackerTemplate : public ModuleImageProcessing
 {
@@ -28,17 +28,24 @@ public:
    MeasurePeriodNode FrameMeasureInput;
    MeasurePeriodNode FrameMeasureProcess;
         TrackerFirst NodeTracker;
+   DetectorTrackLoss DetectorLoss{{1,1,1,1,1},{80,80,80,80}};      
+
 
    bool isTrackHold() override {return  NodeTracker.isTrackHold(); } 
    bool isTrackMiss() override {return !NodeTracker.isTrackHold(); } 
 
-   void setInput(const QPair<float,float>& Coord) override; 
    void resetState() override;
+   void setTracker(std::pair<float,float> Coord);
+   void correctRect();
 
    bool isImageDisplayAvailable() override      { return false; } 
+   std::atomic<bool> BlockInputDelayed = false;
 
-   KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
-   KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 2.0f, 10.0f}};
+    void setInput(const QPair<float,float>& Coord) override; 
+
+    void setValue1(float Value) override;
+    void setValue2(float Value) override;
+    void setValue3(float Value) override;
 
 public  slots:
    void SlotSelectObject(std::pair<float,float> PointRelative) override;

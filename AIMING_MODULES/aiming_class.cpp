@@ -143,7 +143,15 @@ void AimingClass::SetAimingPosition(const QPair<float,float>& Coord)
 }
 
 void AimingClass::SetAimingPositionAbs(const QPair<float,float>& Coord) { CoordAim = Coord; }
-void AimingClass::SetDevicePos(const QPair<float, float>& Coord)        { CoordDevicePos = Coord; }
+void AimingClass::SetDevicePos(const QPair<float, float>& Coord)        
+{ 
+  FrameMeasureDeviceInput++;
+  //Coord >> FilterKalman2_2 >> CoordDevicePos;
+
+  qDebug() << OutputFilter::Filter(50) << "[PLATFORM POS]" << CoordDevicePos.first << CoordDevicePos.second 
+                                       << "[PERIOD]" << FrameMeasureDeviceInput.getMilliseconds();
+  CoordDevicePos = Coord; 
+}
 
 void AimingClass::SetAimingCorrection(const QPair<float,float>& Coord)     { CoordAimCorrection    = Coord; }
 void AimingClass::SetOutputCorrection(const QPair<float,float>& Coord)     { CoordOutputCorrection = Coord; };
@@ -170,10 +178,9 @@ void AimingClass::BlockOutput(bool channelx, bool channely)
 
 void AimingClass::setInput(const QPair<float,float>& Coord) 
 { 
-
   if(this->StateBlock != StateBlockAtWork) return; 
-  //FrameMeasureInput++;
-  //qDebug() << OutputFilter::Filter(50) << TAG_NAME.c_str() << "[ INPUT PERIOD ]" << FrameMeasureInput.getMilliseconds();
+  FrameMeasureInput++;
+  //qDebug() << TAG_NAME.c_str() << "[ INPUT PERIOD ]" << FrameMeasureInput.getMilliseconds();
 
   mutexInput.lock(); CoordsInput.push(Coord); mutexInput.unlock(); 
 }
@@ -276,7 +283,6 @@ void AimingClass::slotProcessLoop3()
 { 
   if (this->StateBlock != StateBlockAtWork) return; 
 
-   FrameMeasureControl++;
 
 
    mutexInput.lock();         isInputAvailable=false;
@@ -285,18 +291,20 @@ void AimingClass::slotProcessLoop3()
 
    if(PassBlocked)  
    {
-   qDebug() <<  TAG_NAME.c_str() << "[LOOP2 BLOCK]"  << "[INPUT]" << CoordInput.first << CoordInput.second
-                                                                  << CoordAim.first << CoordAim.second 
-                                                                  << CoordAimingError.first << CoordAimingError.second 
-                                                                  << ModulePID1.getOutput(); }
+   qDebug() <<  TAG_NAME.c_str() << "[LOOP3]"  << CoordInput.first << CoordInput.second
+                                               << CoordDevicePos.first << CoordDevicePos.second 
+                                               << CoordAimingError.first << CoordAimingError.second 
+                                               << ModulePID1.getOutput(); }
    
 
    if(isInputAvailable)
    {
-   FrameMeasureInput++;
+   FrameMeasureControl++;
+
+   GainList[4] = 1; if(ErrorNorm > 60) GainList[4] = 0.6;
 
    CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(GainList[0])
+     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(GainList[0]*GainList[4])
                                                                   >> AxisInversion(2) 
                                                                   >> VectorCorrection; 
 
@@ -304,20 +312,22 @@ void AimingClass::slotProcessLoop3()
      if(ErrorNorm < 20 && PassBlocked)
      {
        PassBlocked = false; 
-       qDebug() <<  TAG_NAME.c_str() << "[LOOP2 BLOCK]"  << "[RESUM]" << CoordInput.first << CoordInput.second
+       qDebug() <<  TAG_NAME.c_str() << "[LOOP3 BLOCK]"  << "[RESUM]" << CoordInput.first << CoordInput.second
                                                                       << CoordAim.first << CoordAim.second; 
      }
 
                                     if(PassBlocked) return;
 
+     //JumpBlocked = true;
      if(ErrorNorm > 140 && !JumpBlocked) 
      { 
        CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
 
+       setHaltDelayed(500*GainList[3]); true >> NodeSignalStep; 
+       qDebug() << TAG_NAME.c_str() << "[LARGE STEP]" << VectorCorrection.first << VectorCorrection.second
+                                                      << "[DELAY]" << 400*GainList[3];
        FilterKalman3.reset();
        FilterKalman2.reset();
-       setHaltDelayed(400*GainList[3]); true >> NodeSignalStep; 
-       qDebug() << TAG_NAME.c_str() << "[LARGE STEP]" << ErrorNorm << "[DELAY]" << 400*GainList[3];
        
      }   
 
@@ -326,7 +336,13 @@ void AimingClass::slotProcessLoop3()
     VectorOutput >> FilterKalman2;
 
     VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; 
-    //VectorOutput >> FilterKalman3 >> *NodesLinked[ABSOLUTE_CONTROL]; 
+    //VectorOutput >> FilterKalman2 >> *NodesLinked[ABSOLUTE_CONTROL]; 
+
+   
+   if(ErrorNorm > 100)
+   qDebug() << TAG_NAME.c_str() << "[OUTPUT]" << ErrorNorm
+                                              << FilterKalman2.isLoaded << timerProcessAiming.interval() 
+                                              << FrameMeasureControl.getMilliseconds();
 
     BlockOutput(false,false); 
     return;
@@ -334,13 +350,13 @@ void AimingClass::slotProcessLoop3()
 
    if(PassBlocked) return;
 
-   if(std::hypot(CoordAimingError.first, CoordAimingError.second) < 30 && FilterKalman3.isLoaded) 
+   if(ErrorNorm < 60 && FilterKalman2.isLoaded) 
    {
-        auto vel = FilterKalman3.getVelocity();
-        auto acc = FilterKalman3.getAcceleration();
+        auto vel = FilterKalman2.getVelocity();
+        auto acc = FilterKalman2.getAcceleration();
      float param = StatisticCoord<float>::Norm(vel); 
 
-     float tau = 1.0/250 + (1.0/500)*param*GainList[1];
+     float tau = 1.0/freqProcess + (1.0/freqProcess)*param*GainList[1];
 
     if(param > 0.01) 
     { 
@@ -348,15 +364,17 @@ void AimingClass::slotProcessLoop3()
     VectorOutput.second = VectorOutput.second + vel.second*tau + 0.5*acc.second*tau*tau;
     }
 
-
+   //qDebug() << TAG_NAME.c_str() << "[OUTPUT PROLONG]" << ErrorNorm;
    VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; 
 
-   qDebug() << OutputFilter::Filter(500) << TAG_NAME.c_str() << "[LOOP3]"
-                                                             << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
-                                                             << "[CONTROL]" << FrameMeasureControl.getMilliseconds()
-                                                             << "[VELOCITY]" << param
-                                                             << "[GAINS]" << GainList[0] << GainList[1] << GainList[2];
    }
+
+   //qDebug() << OutputFilter::Filter(200) << TAG_NAME.c_str() 
+   //                                      << "[LOOP3]"
+   //                                      << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
+   //                                      << "[CONTROL]" << FrameMeasureControl.getMilliseconds()
+   //                                      << "[ERROR]" << std::hypot(CoordAimingError.first, CoordAimingError.second)
+   //                                      << "[GAINS]" << GainList[0] << GainList[1] << GainList[2];
 
 }
 

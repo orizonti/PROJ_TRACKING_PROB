@@ -115,13 +115,6 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.0001};
   PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.0001};
 
-         int periodProcessInput = 5;
-         int periodProcess = 1;
-
-  void setPeriodProcess(int period){ periodProcess = period;      }
-  void setPeriodInput(int period)  { periodProcessInput = period; }
-         //int periodProcess = periodProcessInput/sizeRollbackApprox;
-
 
   NodeValueApprox<float> RangerImageApprox{0,1,0,0};
          RangerProcessor RangerImageProc;
@@ -141,8 +134,40 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
                                1.0 ,
                                1.0};
 
-  KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 5.0f, 5.0f,100.0f,500.0f}};
-  KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f}};
+  std::vector<float> GainList2
+  {
+  SettingsRegister::GetValue("GAIN0"),
+  SettingsRegister::GetValue("GAIN1"),
+  SettingsRegister::GetValue("GAIN2")
+  };
+
+  std::vector<float> PeriodList
+  {
+  SettingsRegister::GetValue("PERIOD0"),
+  SettingsRegister::GetValue("PERIOD1"),
+  SettingsRegister::GetValue("PERIOD2")
+  };
+
+         int periodProcessInput = PeriodList[0];
+         int periodProcess      = PeriodList[1];
+         int periodSensorInput  = PeriodList[2];
+
+         int freqProcessInput = 1000/periodProcessInput;
+         int freqProcess      = 1000/periodProcess;
+         int freqSensor       = 1000/periodSensorInput;
+
+  void setPeriodProcess(int period1, int period2)
+  { periodProcessInput = period1; freqProcessInput = 1000/periodProcessInput; 
+         periodProcess = period2;      freqProcess = 1000/periodProcess; }
+
+  KalmanPixelTracker<3> FilterKalman3{{1.0f/freqProcessInput, 100.0f*GainList2[2], 
+                                                              100.0f - 100.0f*GainList2[2], 5.0f,100.0f,500.0f}};
+  KalmanPixelTracker<2> FilterKalman2{{1.0f/freqProcessInput, 100.0f*GainList2[2], 
+                                                           100.0f - 100.0f*GainList2[2]}};
+
+  KalmanPixelTracker<2> FilterKalman2_2{{1.0f/freqSensor, 2.0f, 1.0f}};
+  KalmanPixelTracker<3> FilterKalman3_2{{1.0f/freqSensor, 0.1f, 10.0f, 5.0f,100.0f,500.0f}};
+
   NodeCoordAvarageStep<float> AvarageStep{8};
 
   void setCommand(CommandDevice<0> Command);
@@ -153,6 +178,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setHaltDelayed(int delay);
   
 
+  MeasurePeriodNode FrameMeasureDeviceInput;
   MeasurePeriodNode FrameMeasureInput;
   MeasurePeriodNode FrameMeasureControl;
   

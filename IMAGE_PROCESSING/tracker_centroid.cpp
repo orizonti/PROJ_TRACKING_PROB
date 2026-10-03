@@ -82,25 +82,7 @@ void ImageTrackerCentroid::printInfo()
 void ImageTrackerCentroid::slotProcessImage()
 {
 
-  //if(SourceImage->empty()) 
-  //qDebug() << TAG_NAME.c_str() << "[STORAGE]" << SourceImage->getNumber() << SourceImage->empty();                            
-  //
-                                                        FrameMeasureInput++;   
-
-//  qDebug() << OutputFilter::Filter(5) << TAG_NAME.c_str() << "[ PERIOD PROCESS ]" << FrameMeasureProcess.getMilliseconds()
-//                                                          << "[ PERIOD INPUT ]" << FrameMeasureInput.getMilliseconds()
-//                                                          << SourceImage->empty();
-
-//  if(SourceImage->empty()) { if(!FilterKalman2.isLoaded) return;
-//                                 FilterKalman2 >> CoordsTrack;
-//                            //FilterKalman >> TrackApproximation >> CoordsTrack;
-//                            FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput(); 
-//                            passCoord(); 
-//
-//                            return; }
-  
-  if(SourceImage->empty()) return;                      
-                                                       
+  if(SourceImage->empty()) return;                      FrameMeasureInput++;   
   //====================================================================
                     BufferInput.push_copy(SourceImage->getImageToProcess()); 
   ImageProcessing = BufferInput.front(); if(ImageProcessing.empty())  return;   
@@ -112,7 +94,7 @@ void ImageTrackerCentroid::slotProcessImage()
   if(isTrackHold())
   {
    processImage(ImageProcessing, RectsObject[0]); 
-   //CoordsObject[COORD_PROCESS] >> FilterKalman3; //FilterKalman >> TrackApproximation;
+   //CoordsObject[COORD_PROCESS] >> FilterKalman3; 
    //CoordsObject[COORD_PROCESS] >> FilterKalman2 >> CoordsObject[COORD_STABLE];
    CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
    correctOutput(); 
@@ -122,29 +104,29 @@ void ImageTrackerCentroid::slotProcessImage()
    //                  MeasurePeriod1++;
    //                 return; }
 
-    ValuesImage[SUM] >> Stat1 >> ThinningValue(10) >> PortOutput[0];
-    CoordsObject[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0];
-
+     ValuesImage[SUM] >> Stat1 >> ThinningValue(10) >> PortOutput[0];      
+    CoordsObject[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0]; //REMOTE MONITOR
+                                                                           //
+   qDebug() << OutputFilter::Filter(50) << TAG_NAME.c_str() << "[PERIOD]" 
+            << FrameMeasureInput.getMilliseconds() 
+            << FrameMeasureProcess.getMilliseconds()
+            << timerProcessImage.interval();
   }
 
    CoordsObject[COORD_STABLE] >> CoordsTrack;
 
+
   if(isTrackHold()) passCoord(); 
 
-  //processImage(ImageProcessing, RectsObject[0]); checkTrack(); if(isTrackHold()) correctOutput(); 
-  //                                                             if(isTrackMiss()) resetState();
 
   BufferOutput.push(ImageProcessing); isOutputAvailable = true; 
-  //==========================================================================
-  //if(isTrackMiss()) { if(TrackApproximation.isLoaded()) 
-  //                       TrackApproximation >> CoordsObject[COORD_STABLE]; PassCoordClass<float>::passCoord(); return; } 
-  //
-  //if(isTrackHold()) passCoord(); 
 
                                                        FrameMeasureProcess++;
 
-   qDebug() << OutputFilter::Filter(500) << TAG_NAME.c_str() << "[PERIOD]" << FrameMeasureInput.getMilliseconds() << FrameMeasureInput.getMilliseconds();
-  //                                                         << "[LOSS]" << DetectorLoss.isDetectedLoss << "[SIGNAL]" << DetectorLoss.SignalCummulative;
+   //qDebug() << OutputFilter::Filter(500) << TAG_NAME.c_str() << "[PERIOD]" 
+   //                                      << FrameMeasureInput.getMilliseconds() 
+   //                                      << FrameMeasureProcess.getMilliseconds()
+   //                                      << timerProcessImage.interval();
 }
 
 void ImageTrackerCentroid::setToNull() 
@@ -159,36 +141,26 @@ void ImageTrackerCentroid::setToNull()
 void ImageTrackerCentroid::checkTrack()
 {
   auto isCross = ProcContours.isCrossBorder();
-                                CoordsObject[COORD_STABLE ] >> DetectorLoss(0);
+                                CoordsObject[COORD_AUXIL  ] >> DetectorLoss(0);
                         QPair<float,float>{SizeROI,SizeROI} >> DetectorLoss(1);
-                                CoordsObject[COORD_PROCESS] >> DetectorLoss(2);
+                                CoordsObject[COORD_STABLE ] >> DetectorLoss(2);
                                 CoordsObject[COORD_PROCESS] >> DetectorLoss(3);
                                 CoordsObject[COORD_ROI    ] >> DetectorLoss(4);
   QPair<float,float>{ValuesImage[SUM],ValuesImage[WIDTH_X]} >> DetectorLoss(5);
                         QPair<float,float>{isCross,isCross} >> DetectorLoss(6);
   DetectorLoss.getSignalLoss();
 
-  //DetectorLoss.printSignals(10);
+  DetectorLoss.printSignals(10);
 }
 
 void ImageTrackerCentroid::correctOutput()
 {
-  if(ModeProcessing == ModesModule::Master) 
-  {
 
-  RectsObject[0] = cv::Rect(CoordsObject[COORD_STABLE].first  - SizeROI/2, 
-                            CoordsObject[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
-  }
-
-  if(ModeProcessing == ModesModule::SlaveActive) 
-  {
   auto Length = StatisticCoord<float>::Norm(CoordsObject[COORD_STABLE] - CoordsObject[COORD_AUXIL]);
 
-  if(Length < 60)
+  if(Length < 100)
   RectsObject[0] = cv::Rect(CoordsObject[COORD_STABLE].first  - SizeROI/2, 
                             CoordsObject[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
-  }
-
 }
 
 //bool ImageTrackerCentroid::isTrackMiss()  { return !isTrackHold(); }
@@ -398,7 +370,6 @@ void ImageTrackerCentroid::setInput(const QPair<float,float>& Coord)
                                             if( BlockInput || isDisabled()) return;   
   std::lock_guard<std::mutex> guard(MutexInput); 
                                CoordsObject[COORD_AUXIL ] = Coord;
-  //CoordsObject[COORD_STABLE] = CoordsObject[COORD_AUXIL]; 
 
                                             if(isTrackHold() && isModuleMaster()) return;
   RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
@@ -438,3 +409,20 @@ void ImageTrackerCentroid::resetState()
   //FilterErosion(ImageProcessingROI, ImageProcessingROI); 
   //cv::medianBlur(ImageProcessingROI, ImageProcessingROI,3);
   //cv::morphologyEx(ImageProcessingROI, ImageProcessingROI, cv::MORPH_OPEN, cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(5, 5))); 
+  //==========================================================================
+  //if(isTrackMiss()) { if(TrackApproximation.isLoaded()) 
+  //                       TrackApproximation >> CoordsObject[COORD_STABLE]; PassCoordClass<float>::passCoord(); return; } 
+  //
+  //if(isTrackHold()) passCoord(); 
+  //processImage(ImageProcessing, RectsObject[0]); checkTrack(); if(isTrackHold()) correctOutput(); 
+  //                                                             if(isTrackMiss()) resetState();
+  //if(SourceImage->empty()) 
+  //qDebug() << TAG_NAME.c_str() << "[STORAGE]" << SourceImage->getNumber() << SourceImage->empty();                            
+  //
+//  qDebug() << OutputFilter::Filter(5) << TAG_NAME.c_str() << "[ PERIOD PROCESS ]" << FrameMeasureProcess.getMilliseconds()
+//                                                          << "[ PERIOD INPUT ]" << FrameMeasureInput.getMilliseconds()
+//                                                          << SourceImage->empty();
+  //if(SourceImage->empty()) { if(!FilterKalman2.isLoaded) return;
+  //                               FilterKalman2 >> CoordsTrack;
+  //                          FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput(); 
+  //                          return; }

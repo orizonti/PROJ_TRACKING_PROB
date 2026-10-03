@@ -39,13 +39,11 @@ void DetectorTrackLoss::init(std::vector<float> GainsInput, std::vector<float> T
                {
                                                       ListInputs[COORD_ABS] = input;
                auto Diff = ListInputs[COORD_STABLE] - ListInputs[COORD_ABS];
-               auto DiffAbs = std::hypot(Diff.first,Diff.second);
+               ListValues[OFFSET1] = std::hypot(Diff.first,Diff.second);
 
-               //qDebug() << "[FILTER3]" << ListInputs[COORD_STABLE].first << ListInputs[COORD_STABLE].second
-               //                        << input.first << input.second << "[DIFF]" << DiffAbs
-               //                        << std::clamp<float>(DiffAbs,0,Thresholds[2])/Thresholds[2] << Thresholds[2];
+               return std::clamp<float>(ListValues[OFFSET1],0,Thresholds[2])/Thresholds[2]; },info,GainsInput[2], ThreshInput[2]);
 
-               return std::clamp<float>(DiffAbs,0,Thresholds[2])/Thresholds[2]; },info,GainsInput[2], ThreshInput[2]);
+
 
    //===================================================================================
                info = "[FILTER INPUT] COORD_ABS  [SIGNAL] STEP(LENGTH(COORD_ROI))";
@@ -53,14 +51,16 @@ void DetectorTrackLoss::init(std::vector<float> GainsInput, std::vector<float> T
         StatisticCoord<float> StatNodeCoord; 
 
    float Threshold = 0; 
-   appendFilter( [DiffNode, StatNodeCoord, Threshold](std::pair<float,float> Input) mutable-> float                     
+   appendFilter( [DiffNode, StatNodeCoord, Threshold,this](std::pair<float,float> Input) mutable-> float                     
                  {
                      Input >> DiffNode >> StatNodeCoord; auto& StepAvg = StatNodeCoord.CoordAvarage;
                                                            auto Offset = DiffNode.OutputCoord - StepAvg;
+                     ListValues[OFFSET2] = StatNodeCoord.Norm(Offset);
 
                      Threshold = StatNodeCoord.Norm(StepAvg)*4; if(Threshold <= 0) return 0;
-                     return std::clamp<float>(StatNodeCoord.Norm(Offset),0,Threshold)/Threshold; 
+                     return std::clamp<float>(ListValues[OFFSET2],0,Threshold)/Threshold; 
                      },info, GainsInput[1]); 
+
 
    //===================================================================================
                info = "[FILTER INPUT] COORD_ROI  [SIGNAL] LENGTH(CENTER-COORD_ROI)";
@@ -78,9 +78,9 @@ void DetectorTrackLoss::init(std::vector<float> GainsInput, std::vector<float> T
                   if(!StatNodeValue.isLoaded()) return 0;
                         auto Threshold = ListInputs[SIZE_ROI].first*0.4;
 
-                  //qDebug() << OutputFilter::Filter(10) << "[FILTER5]" << NodeNorm.getValue() << StatNodeValue.ValueAvarage << Signals[4] << Threshold;
+                  ListValues[OFFSET3] = StatNodeValue.ValueAvarage;
 
-                  return StatNodeValue.ValueAvarage/Threshold; },info, GainsInput[2]); 
+                  return ListValues[OFFSET3]/Threshold; },info, GainsInput[2]); 
 
    
    //===================================================================================
@@ -101,11 +101,33 @@ void DetectorTrackLoss::init(std::vector<float> GainsInput, std::vector<float> T
        },info, GainsInput[3]
        );
 
+
    //===================================================================================
                info = "[FILTER INPUT] CROSS      [SIGNAL] CROSS";
    appendFilter( [](std::pair<float,float> Input) mutable-> float  //INPUT CONTAINS INDICATORS OBJECT CROSS BORDERS
                  { return (Input.first + Input.second)*0.5; }, info, GainsInput[4]);
 
+
+   //===================================================================================
+                  //qDebug() << OutputFilter::Filter(10) << "[FILTER5]" << NodeNorm.getValue() << StatNodeValue.ValueAvarage << Signals[4] << Threshold;
+
+   FiltersPrint.push_back( [this]() { });
+   FiltersPrint.push_back( [this]() { });
+   FiltersPrint.push_back( [this]() {
+               qDebug() << OutputFilter::Filter(10) 
+                        << "[SIGNAL3]" << ListInputs[COORD_STABLE].first << ListInputs[COORD_STABLE].second
+                                       << ListInputs[COORD_ABS].first << ListInputs[COORD_ABS].second 
+                                       << ListValues[OFFSET1];});
+   FiltersPrint.push_back( [this]() {
+               qDebug() << "[SIGNAL4]" << ListValues[OFFSET2]; });
+
+   FiltersPrint.push_back( [this]() {
+               qDebug() << OutputFilter::Filter(10) 
+                        << "[SIGNAL5]" << ListInputs[COORD_ROI].first << ListInputs[COORD_ROI].second
+                                       << ListInputs[CENTER_ROI].first << ListInputs[CENTER_ROI].second 
+                                       << ListValues[OFFSET3];});
+   FiltersPrint.push_back( [this]() { });
+   FiltersPrint.push_back( [this]() { });
 
 }
 
@@ -128,6 +150,7 @@ void DetectorTrackLoss::appendFilter(std::function<float (std::pair<float,float>
       Filters.push_back(Filter);
       Signals.push_back(0);
    ListInputs.push_back({0,0});
+   ListValues.push_back(0);
 
         Gains.push_back(Gain);
    Thresholds.push_back(Threshold);

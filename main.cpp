@@ -1,5 +1,4 @@
 #include "interface_pass_coord.h"
-#include "thread_operation_nodes.h"
 #include <qnamespace.h>
 
 #define NOMINMAX
@@ -8,6 +7,7 @@
 #include <QApplication>
 
 #include "controller_process_class.h"
+#include "engine_statistics.h"
 
 #include <QThread>
 #include "widget_processing_image_generic.h"
@@ -26,6 +26,7 @@
 #include <QWidget>
 #include "arduino_json.h"
 #include "SETTINGS_PATH.h"
+//#include "thread_operation_nodes.h"
 
 //#define PROJECT_COMPLEX 1
 #define PROJECT_SIMPLE 1 
@@ -101,9 +102,25 @@ int main(int argc, char* argv[])
   qRegisterMetaType<const QImage&>("QImage");
   qRegisterMetaType<std::pair<float,float>>("std::pair");
 
-
   //std::string info = cv::getBuildInformation();
   //std::cout << info << std::endl;
+  //
+  //
+  //NodeCoordJumpShutter<float> JumpShutter{60};
+  //QPair<float,float> End;
+  //PassCoordClass<float> Pass;
+  //NodeCoordPrint<float> Print;
+  //NodeCoordPrint<float> PrintEnd("[END]");
+
+  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd; 
+  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
+  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd; 
+  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
+  //QPair<float,float>(23,21) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
+  //QPair<float,float>(22,21) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
+  //QPair<float,float>(50,50) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
+  //QPair<float,float>(22,23) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
+
 
   qDebug() << "===========================================================";
 

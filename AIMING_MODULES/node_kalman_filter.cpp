@@ -55,6 +55,7 @@ template<>
 void KalmanPixelTracker<2>::initialize( std::pair<float,float> pos, std::pair<float,float> vel,
                                                                              std::pair<float,float> accel)
 { 
+    reset();
     filter.init(4, 2, 0, CV_32F);
     qDebug() << TAG_NAME.c_str() << "[INIT]" << 2; 
 
@@ -76,12 +77,13 @@ void KalmanPixelTracker<2>::initialize( std::pair<float,float> pos, std::pair<fl
 template<>
 void KalmanPixelTracker<2>::predict() 
 {
-        if (!init_done) return;
+        if (!init_done  || counter_predict == limit_predict) return;
     filter.errorCovPost *= 1.02;         // forget factor, e.g. 1.01 – 1.05
                              prediction_vector = filter.predict();
     PredictPosition.first  = prediction_vector.at<float>(0);
     PredictPosition.second = prediction_vector.at<float>(1);
     StatePosition = PredictPosition;
+    counter_predict++;
 }
 
 template<>
@@ -95,6 +97,8 @@ void KalmanPixelTracker<2>::correct(std::pair<float,float> coord)
         StatePosition.second = filter.statePost.at<float>(1,0);
         StateVelocity.first  = filter.statePost.at<float>(2,0);
         StateVelocity.second = filter.statePost.at<float>(3,0);
+
+    counter_predict = 0;
 }
 
 //========================================================================================================
@@ -192,7 +196,7 @@ template<>
 void KalmanPixelTracker<3>::initialize( std::pair<float,float> pos, std::pair<float,float> vel, std::pair<float,float> accel)
 {
     qDebug() << TAG_NAME.c_str() << "[INIT]" << 3; 
-
+    reset();
     filter.init(6, 2, 0, CV_32F);
 
     setTransitionMatrix(params_filter.dt);
@@ -215,13 +219,14 @@ void KalmanPixelTracker<3>::initialize( std::pair<float,float> pos, std::pair<fl
 template<>
 void KalmanPixelTracker<3>::predict() 
 {
-        if (!init_done) return;
+        if (!init_done  || counter_predict == limit_predict) return;
 
     filter.errorCovPost *= 1.00;         // forget factor, e.g. 1.01 – 1.05
                              prediction_vector = filter.predict();
     PredictPosition.first  = prediction_vector.at<float>(0);
     PredictPosition.second = prediction_vector.at<float>(1);
     StatePosition = PredictPosition;
+    counter_predict++;
 }
 
 template<>
@@ -237,6 +242,8 @@ void KalmanPixelTracker<3>::correct(std::pair<float,float> coord)
         StateVelocity.second = filter.statePost.at<float>(3,0);
     StateAcceleration.first  = filter.statePost.at<float>(4,0);
     StateAcceleration.second = filter.statePost.at<float>(5,0);
+
+    counter_predict = 0;
 }
 
 

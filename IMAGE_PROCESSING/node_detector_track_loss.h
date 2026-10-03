@@ -17,13 +17,14 @@ class DetectorInputAdapter;
 class DetectorTrackLoss : public PassCoordClass<float>
 {
   enum ListParams { COORD_STABLE=0, SIZE_ROI=1, CENTER_ROI=2, COORD_ABS=3,COORD_ROI=4,SIZE_IMAGE=5};
+  enum ListValues { OFFSET1=0, OFFSET2=1, OFFSET3=2, OFFSET4=3, OFFSET5 =4, OFFSET6=5};
 public:
    DetectorTrackLoss();
    DetectorTrackLoss(const std::vector<float>& GainsInput,const std::vector<float>& ThresholdsInput);
 
    void init(std::vector<float> GainsInput = {1,1,1,1,1}, std::vector<float> ThreshInput = {10,10,10});
    std::string TAG_NAME{QString("[ %1 ] ").arg("DETECTOR_LOSS",16).toStdString()};
-   StatisticValue<float> StatSignal{20};
+   StatisticValue<float> StatSignal{200};
 
    ~DetectorTrackLoss(){};
    bool isDetected() { return isDetectedLoss; }
@@ -33,9 +34,10 @@ public:
                                 SignalCummulative = 0;
       for(auto Signal: Signals) SignalCummulative += Signal; 
                SignalCummulative >> StatSignal;
-               qDebug() << OutputFilter::Filter(5) << "[DETECTOR LOSS]" << SignalCummulative << StatSignal.ValueAvarage;
 
                isDetectedLoss = StatSignal.ValueAvarage > SignalThreshold; 
+
+               //qDebug() << "[DETECTOR LOSS]" << SignalCummulative << StatSignal.ValueAvarage << isDetectedLoss;
    }
    void reset() 
    {  qDebug() << TAG_NAME.c_str() << "[RESET]"; 
@@ -43,9 +45,12 @@ public:
 
        bool isDetectedLoss = false;
        float SignalCummulative = 0;
-       float SignalThreshold = 0.4; 
+       float SignalThreshold = 0.6; 
        std::vector<std::function<float (std::pair<float,float> input)>> Filters; 
+
        std::vector<std::pair<float,float>> ListInputs; 
+                        std::vector<float> ListValues; 
+
        std::vector<float> Signals; 
                                    int current_input = 0;
    std::vector<float> Thresholds;
@@ -66,7 +71,13 @@ public:
                                                               << Signals[0] << Signals[1] 
                                                               << Signals[2] << Signals[3] 
                                                               << Signals[4] << Signals[5] << Signals[6]
-                                                              << "[LOSS]" << isDetected(); } ;
+                                                               << "[LOSS]" << isDetected(); 
+
+    for(int n = 0; n < 7; n++) if(Signals[n] > SignalThreshold*0.8) printSignal(Signals[n], n); };
+
+   void printSignal(float signal, int number) { if(number < FiltersPrint.size()) FiltersPrint[number](); }
+
+   std::vector<std::function<void ()>> FiltersPrint; 
 
 
    std::vector<std::shared_ptr<DetectorInputAdapter>> Inputs;

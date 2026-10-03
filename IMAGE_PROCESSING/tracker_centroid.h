@@ -55,7 +55,7 @@ public:
            int NumberTracker = 0;
      bool operator==(ImageTrackerCentroid& Tracker) { return NumberTracker = Tracker.NumberTracker; };
 
-    DetectorTrackLoss DetectorLoss{{0.6,0.6,0.6,0.5,0.5,0.8,0.8},{20,20,20,20,20}};
+    DetectorTrackLoss DetectorLoss{{0.7,0.7,0.6,0.5,0.5,0.8,0.8},{60,60,60,80,80}};
     ContoursProcessorClass ProcContours;
     StatisticValue<float> Stat1{50};
 

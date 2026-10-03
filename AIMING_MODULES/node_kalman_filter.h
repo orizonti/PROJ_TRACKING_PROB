@@ -31,8 +31,16 @@ class KalmanPixelTracker: public PassCoordClass<float>
 public:
     explicit KalmanPixelTracker(const ParamsKalman& params = ParamsKalman()) : params_filter(params) { }
     std::string TAG_NAME{"[KALMAN FILTER]"};
-    int counter_limit = 0;
-    int counter = 0;
+
+    int   limit_predict = 8;
+    int counter_predict = 0;
+
+    int   counter_load = 0;
+    int threshold_load = 50;
+
+    int counter_work = 0;
+    int  limit_reset = 50*20;
+
     bool isLoaded = false;
     std::pair<float,float> CoordInput{0,0};
 
@@ -41,15 +49,21 @@ public:
 	  void setInput(const QPair<float, float>& Coord) 
     { 
         CoordInput = Coord; 
-                          counter++; if(counter > 200) isLoaded = true;
+                          counter_load++; if(counter_load > threshold_load) isLoaded = true;
 
-                          counter_limit++;
-        if (!init_done || counter_limit > 5000) { initialize(Coord); counter_limit = 0; return; }
+                          counter_work++;
+        if (!init_done || counter_work > limit_reset) 
+        { 
+
+          initialize(Coord); counter_work = 0; return; }
         predict(); correct(Coord); passCoord(); 
     };
 
-    void operator--(int) { counter--; if(counter < 90) reset(); } 
-    void reset() { counter = 0; isLoaded = false; init_done = false; counter_limit=0; }
+    void reset() 
+    { 
+      qDebug() << TAG_NAME.c_str() << "[RESET]";
+      counter_predict = 0; counter_work = 0; counter_load = 0; isLoaded = false; init_done = false; counter_work=0; 
+    }
 
     void initialize( std::pair<float,float> pos, std::pair<float,float> vel = {0,0},
                                                  std::pair<float,float> accel = {0,0});

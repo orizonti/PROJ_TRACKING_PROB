@@ -51,7 +51,7 @@ void TrackerNeural::slotProcessImage()
 
   if(BufferDetection->empty()) 
   {
-    if(!FilterKalman2.isLoaded) return; FilterKalman2 >> CoordsObject[0]; FilterKalman2--;
+    if(!FilterKalman3.isLoaded) return; FilterKalman3.predict(); FilterKalman3 >> CoordsObject[0]; 
     //float tau = 1.0/50;
     //auto vel = FilterKalman3.getVelocity();
     //auto acc = FilterKalman3.getAcceleration();
@@ -60,16 +60,18 @@ void TrackerNeural::slotProcessImage()
     //{ 
     //CoordsObject[0].first  = CoordsObject[0].first  + vel.first *tau + 0.5*acc.first*tau*tau;
     //CoordsObject[0].second = CoordsObject[0].second + vel.second*tau + 0.5*acc.second*tau*tau;
-    //PassCoordClass<float>::passCoord(); 
     //}
    
+    PassCoordClass<float>::passCoord(); 
     return;
   }
-  auto Detection = BufferDetection->pop();
-  CoordsObject[0] = rectToCoord(Detection.box);
 
+  auto Detection = BufferDetection->pop();
+  CoordsObject[1] = rectToCoord(Detection.box);
+
+  CoordsObject[1] >> JumpShutter(30) >> FilterKalman3 >> CoordsObject[0];
+  //CoordsObject[1] >> FilterKalman3 >> CoordsObject[0];
   //CoordsObject[1] >> FilterKalman2 >> CoordsObject[0];
-  //CoordsObject[1] >> FilterKalman3;
 
   PassCoordClass<float>::passCoord(); 
                                                  FrameMeasureProcess++;
@@ -113,8 +115,8 @@ const std::vector<QRect>& TrackerNeural::getRects()
    RectsImage[0].setRect(CoordsObject[0].first-40 , 
                          CoordsObject[0].second-40, 80, 80);
 
-   RectsImage[1].setRect(CoordsObject[0].first-40 , 
-                         CoordsObject[0].second-40, 80, 80);
+   RectsImage[1].setRect(CoordsObject[1].first-40 , 
+                         CoordsObject[1].second-40, 80, 80);
    return RectsImage;
 }
 
