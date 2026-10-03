@@ -371,7 +371,8 @@ void ImageTrackerCentroid::setInput(const QPair<float,float>& Coord)
   std::lock_guard<std::mutex> guard(MutexInput); 
                                CoordsObject[COORD_AUXIL ] = Coord;
 
-                                            if(isTrackHold() && isModuleMaster()) return;
+                                            //if(isTrackHold() && isModuleMaster()) return;
+                                            if(isTrackHold()) return;
   RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
                             CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
