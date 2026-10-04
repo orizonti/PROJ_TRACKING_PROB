@@ -1,5 +1,6 @@
 #include "interface_rockchip_neural.h"
 #include <QDebug>
+#include <qserialport.h>
 #include "storage_ring_buffer.h"
 
 
@@ -91,6 +92,10 @@ void DetectorNeural::processInput()
 
          flag_idle_state = true;
       if(detections.empty()) continue;
+
+      //for(auto& Detection: detections)
+      //  qDebug() << TAG_NAME.c_str() << "[GOT DETECTION]" << Detection.score << Detection.class_id 
+      //                               << "[BOX]" << Detection.box.x << Detection.box.y; 
 
       try 
       {

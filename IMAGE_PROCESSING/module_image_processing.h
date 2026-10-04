@@ -208,7 +208,8 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     //===================================================================================
     virtual void resetState();
     public slots:
-    virtual void SlotSetInput(const QPair<float,float>& Coord) { setInput(Coord); };
+            void SlotSetInput(const QPair<float,float>& Coord) { setInput(Coord); };
+            void SlotToggleHalt() { toggleHalt(); };
 
     virtual void SlotResetProcessing();
     virtual void SlotStopProcessing ();
@@ -221,7 +222,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     public:
     void resetOutput();
     virtual void setToNull() {};
-            void haltProcess(int delay);
+            void toggleHalt();
             bool isHalted = false;
 
             void SetPeriodProcess(int period) { timerProcessImage.setInterval(period); };
@@ -308,6 +309,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     void signalStart();
     void signalStop();
     void signalReset();
+    void signalToggleHalt();
 };
 
 

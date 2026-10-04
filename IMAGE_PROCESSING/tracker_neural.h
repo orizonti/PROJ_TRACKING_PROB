@@ -33,6 +33,7 @@ public:
       };
     ~TrackerNeural() {this->PassBlocked = false; };
 
+    float bright_gain = 1.1;
     std::vector<std::shared_ptr<DetectorNeural>> Detectors;
     int counter = 0;
 

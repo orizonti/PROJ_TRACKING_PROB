@@ -30,7 +30,6 @@ void TrackerNeural::slotProcessImage()
                                                 //FrameMeasureProcess++; 
                                                 FrameMeasureInput++;
                                                 FrameMeasureProcess++; 
-
   try 
   {
                     BufferInput.push_copy(SourceImage->getImageToProcess()); 
@@ -49,9 +48,11 @@ void TrackerNeural::slotProcessImage()
 
   BufferOutput.push(ImageProcessing); isOutputAvailable = true;
 
+  //if(isHalted) FilterKalman2.reset();
+
   if(BufferDetection->empty()) 
   {
-    if(!FilterKalman3.isLoaded) return; FilterKalman3.predict(); FilterKalman3 >> CoordsObject[0]; 
+    if(!FilterKalman2.isLoaded) return; FilterKalman2.predict(); FilterKalman2 >> CoordsObject[0]; 
     //float tau = 1.0/50;
     //auto vel = FilterKalman3.getVelocity();
     //auto acc = FilterKalman3.getAcceleration();
@@ -67,17 +68,18 @@ void TrackerNeural::slotProcessImage()
   }
 
   auto Detection = BufferDetection->pop();
-  CoordsObject[1] = rectToCoord(Detection.box);
-
-  CoordsObject[1] >> JumpShutter(30) >> FilterKalman3 >> CoordsObject[0];
+  CoordsObject[0] = rectToCoord(Detection.box);
+  //CoordsObject[1] >> JumpShutter(30) >> CoordsObject[0];
+  //CoordsObject[1] >> JumpShutter(100) >> FilterKalman2 >> CoordsObject[0];
   //CoordsObject[1] >> FilterKalman3 >> CoordsObject[0];
   //CoordsObject[1] >> FilterKalman2 >> CoordsObject[0];
 
   PassCoordClass<float>::passCoord(); 
+
                                                  FrameMeasureProcess++;
-  //qDebug() << OutputFilter::Filter(2) << TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
-  //                                                         << "[OUTPUT]" << CoordsObject[0].first << CoordsObject[0].second
-  //                                                         << "[CONF]" << Detection.score << "[CLASS]" << Detection.class_id; 
+  //qDebug() <<  TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
+  //                              << "[OUTPUT]" << CoordsObject[0].first << CoordsObject[0].second
+  //                              << "[CONF]" << Detection.score << "[CLASS]" << Detection.class_id; 
   } 
   catch (std::exception& ex) 
   { 
@@ -132,5 +134,7 @@ void TrackerNeural::resetState()
    qDebug() << TAG_NAME.c_str() << "[RESET STATE]";
   FilterKalman2.reset();
   FilterKalman3.reset();
+
+  CoordsObject[0] = {320,320};
 }
 

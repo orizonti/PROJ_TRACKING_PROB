@@ -36,7 +36,7 @@ public:
     int counter_predict = 0;
 
     int   counter_load = 0;
-    int threshold_load = 50;
+    int threshold_load = 100;
 
     int counter_work = 0;
     int  limit_reset = 50*20;
@@ -61,7 +61,7 @@ public:
 
     void reset() 
     { 
-      qDebug() << TAG_NAME.c_str() << "[RESET]";
+      //qDebug() << TAG_NAME.c_str() << "[RESET]";
       counter_predict = 0; counter_work = 0; counter_load = 0; isLoaded = false; init_done = false; counter_work=0; 
     }
 

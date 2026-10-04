@@ -106,8 +106,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   QTimer timerProcessAiming;
 
   TypeEnumBlock  TypeBlock   = TypeEnumBlock::AimingBlock;
-  StateEnumBlock StateBlock  = StateEnumBlock::StateBlockDisabled;
-  TypeEnumAiming AimingState = AimingDirect;
+   StateEnumBlock StateBlock  = StateEnumBlock::StateBlockDisabled;
+  StateEnumAiming AimingState = AimingHalt;
 
   float sizeWindowApprox = 60;
   float sizeRollbackApprox = 10;
@@ -131,7 +131,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   std::vector<float> GainList {0.5,
                                0.0,
                                1.0 ,
-                               1.0 ,
+                               2.0 ,
                                1.0};
 
   std::vector<float> GainList2
@@ -176,6 +176,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setPID (float Gain, int Number); 
   //void setGainList(float Gain1, float Gain2, float Gain3, float Gain4);
   void setHaltDelayed(int delay);
+  void setResume();
+
+  void clearQueue();
   
 
   MeasurePeriodNode FrameMeasureDeviceInput;
@@ -288,6 +291,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   
   //DESIERED COORDS THAT GET FROM CAMERA OR SET MANUAL
   float ErrorNorm = 0;
+  float ErrorNorm2 = 0;
   QPair<float, float> CoordNullPosition {0.0,0.0}; 
   QPair<float, float> CoordAim          {0.0,0.0}; 
   QPair<float, float> CoordInput        {0.0,0.0}; 
@@ -308,8 +312,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   QPair<float, float> VectorVelocityOutput{0.0,0.0};
   QPair<float, float> VectorAccelOutput   {0.0,0.0};
   QPair<float, float> VectorOutput        {0.0,0.0};
-  QPair<float, float> VectorOutput2        {0.0,0.0};
+  QPair<float, float> VectorOutput2       {0.0,0.0};
   QPair<float, float> VectorCorrection    {0.0,0.0};
+  QPair<float, float> VectorPosJump       {0.0,0.0};
   QPair<float, float> VectorOutputProlong {0.0,0.0};
   QPair<float, float> VectorStep          {0.0,0.0};
   //==========================================

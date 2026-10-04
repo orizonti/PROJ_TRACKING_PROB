@@ -24,7 +24,7 @@ public:
 
    void init(std::vector<float> GainsInput = {1,1,1,1,1}, std::vector<float> ThreshInput = {10,10,10});
    std::string TAG_NAME{QString("[ %1 ] ").arg("DETECTOR_LOSS",16).toStdString()};
-   StatisticValue<float> StatSignal{200};
+   StatisticValue<float> StatSignal{50};
 
    ~DetectorTrackLoss(){};
    bool isDetected() { return isDetectedLoss; }

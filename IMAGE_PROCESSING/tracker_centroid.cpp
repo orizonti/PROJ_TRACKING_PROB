@@ -89,7 +89,8 @@ void ImageTrackerCentroid::slotProcessImage()
   //====================================================================
                                                         FrameMeasureProcess++; 
                                                  std::lock_guard<std::mutex> locker1(MutexInput);
-  if(isHalted) return;
+
+  if(isHalted) return; 
 
   if(isTrackHold())
   {
@@ -99,10 +100,10 @@ void ImageTrackerCentroid::slotProcessImage()
    CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
    correctOutput(); 
 
-   //checkTrack();  if(DetectorLoss.isDetected()) qDebug() << "[LOSS DETECTED] !!!!!" << DetectorLoss.StatSignal.ValueAvarage;
-   //               if(DetectorLoss.isDetected()) { resetState(); DetectorLoss.reset(); 
-   //                  MeasurePeriod1++;
-   //                 return; }
+   checkTrack();  if(DetectorLoss.isDetected()) qDebug() << "[LOSS DETECTED] !!!!!" << DetectorLoss.StatSignal.ValueAvarage;
+                  if(DetectorLoss.isDetected()) { resetState(); DetectorLoss.reset(); 
+                     MeasurePeriod1++;
+                    return; }
 
      ValuesImage[SUM] >> Stat1 >> ThinningValue(10) >> PortOutput[0];      
     CoordsObject[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0]; //REMOTE MONITOR
@@ -129,14 +130,6 @@ void ImageTrackerCentroid::slotProcessImage()
    //                                      << timerProcessImage.interval();
 }
 
-void ImageTrackerCentroid::setToNull() 
-{
-   qDebug() << TAG_NAME.c_str() << "[SET TO NULL]";
-   CoordsObject[COORD_STABLE ] = {SizeImage.first/2,SizeImage.first/2};
-   correctOutput(); 
-   SourceImage->skipFrames();
-   haltProcess(100);
-}
 
 void ImageTrackerCentroid::checkTrack()
 {
@@ -148,9 +141,9 @@ void ImageTrackerCentroid::checkTrack()
                                 CoordsObject[COORD_ROI    ] >> DetectorLoss(4);
   QPair<float,float>{ValuesImage[SUM],ValuesImage[WIDTH_X]} >> DetectorLoss(5);
                         QPair<float,float>{isCross,isCross} >> DetectorLoss(6);
-  DetectorLoss.getSignalLoss();
 
-  DetectorLoss.printSignals(10);
+  DetectorLoss.getSignalLoss();
+  //DetectorLoss.printSignals(10);
 }
 
 void ImageTrackerCentroid::correctOutput()
@@ -368,22 +361,50 @@ float ImageTrackerCentroid::getThreshold(cv::Mat& Image)
 void ImageTrackerCentroid::setInput(const QPair<float,float>& Coord)
 {
                                             if( BlockInput || isDisabled()) return;   
+
   std::lock_guard<std::mutex> guard(MutexInput); 
                                CoordsObject[COORD_AUXIL ] = Coord;
+
+  if(isHalted) { 
+    CoordsObject[COORD_STABLE ] = CoordsObject[COORD_AUXIL]; 
+    CoordsObject[COORD_DIFF] = CoordsObject[COORD_STABLE] - QPair<float,float>{SizeImage.first/2,SizeImage.second/2}; 
+
+    auto Length = StatisticCoord<float>::Norm(CoordsObject[COORD_DIFF]); 
+    if(Length < 60) 
+    {
+      setToNull();
+      isHalted = false;
+    }
+    qDebug() << TAG_NAME.c_str() << "[HALTED]" << Coord.first << Coord.second
+                                 << "[DIFF]" << CoordsObject[COORD_DIFF].first << CoordsObject[COORD_DIFF].second
+                                 << "[LENGTH]" << Length;
+
+
+    passCoord();  return; }
 
                                             //if(isTrackHold() && isModuleMaster()) return;
                                             if(isTrackHold()) return;
   RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
                             CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
+  qDebug() << Qt::endl;
+  qDebug() << TAG_NAME.c_str() << "[INIT]" << Coord.first << Coord.second;
+
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
 
   MeasurePeriod1++;
 
   if(DetectorLoss.isDetected()) DetectorLoss.reset();
-  //qDebug() << TAG_NAME.c_str() << "[SET INPUT]" << Coord.first << Coord.second << "[STATE]" << (int)StateProcessing 
-  //                             << "DELAY: " << MeasurePeriod1.getMilliseconds();
 };
+
+void ImageTrackerCentroid::setToNull() 
+{
+   CoordsObject[COORD_STABLE ] = {SizeImage.first/2,SizeImage.first/2};
+   RectsObject[0] = cv::Rect(CoordsObject[COORD_STABLE].first  - SizeROI/2, 
+                             CoordsObject[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
+
+   CoordsObject[COORD_STABLE] >> *PortOutputCoord[0]; 
+}
 
 void ImageTrackerCentroid::resetState() 
 { 
@@ -391,6 +412,8 @@ void ImageTrackerCentroid::resetState()
   FilterKalman2.reset();
   FilterKalman3.reset();
   StateProcessing = StatesModule::Idle; SetBlockOutput(true); 
+
+  setToNull();
 }
 
 //				  if(ModeProcessingState == ModesProcessing::ModeProcess1) 
@@ -427,3 +450,5 @@ void ImageTrackerCentroid::resetState()
   //                               FilterKalman2 >> CoordsTrack;
   //                          FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput(); 
   //                          return; }
+  //qDebug() << TAG_NAME.c_str() << "[SET INPUT]" << Coord.first << Coord.second << "[STATE]" << (int)StateProcessing 
+  //                             << "DELAY: " << MeasurePeriod1.getMilliseconds();
