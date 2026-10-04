@@ -285,6 +285,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
              std::vector<cv::Point> PointsProcess{2};
                                 int SizeROI  = SettingsRegister::GetValue("PROCESSING_ROI1");
                  QPair<float,float> SizeImage{SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE")};
+                 QPair<float,float> CenterImage{SizeImage.first/2,SizeImage.second/2};
 
                StatesModule StateProcessing { StatesModule::Disabled }; 
                 ModesModule ModeProcessing  { ModesModule::Master}; 

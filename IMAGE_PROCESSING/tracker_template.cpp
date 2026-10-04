@@ -96,7 +96,7 @@ void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord)
 
 void ImageTrackerTemplate::correctRect()
 {
-  if(isIdle()) return;
+  if(isIdle() || isDisabled()) return;
                              SizeROI = std::sqrt(ValuesInput[0])*10; 
                           if(SizeROI > 120) SizeROI = 120; 
                           if(SizeROI < 50)  SizeROI = 50; 

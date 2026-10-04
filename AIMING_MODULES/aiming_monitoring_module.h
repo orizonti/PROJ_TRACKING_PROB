@@ -77,6 +77,7 @@ public:
 
   void linkToModule(std::shared_ptr<NodeCoordSignalAdapter> Module) 
   { 
+    //Module->moveToThread(QThread::currentThread());
     PortCoord->linkPeers(Module.get());
   }
 

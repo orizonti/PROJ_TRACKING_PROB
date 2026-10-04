@@ -19,7 +19,7 @@ RectsObject[1] = cv::Rect(SizeImage.first/2 - SizeROI/2, SizeImage.second/2 - Si
 CoordsObject[COORD_STABLE]  = QPair<float,float>(SizeImage.first/2,SizeImage.first/2); 
 CoordsObject[COORD_PROCESS] = QPair<float,float>(SizeImage.first/2,SizeImage.first/2); 
 
-         timerProcessImage.setInterval(1000/50);
+         timerProcessImage.setInterval(SettingsRegister::GetValue("PERIOD3"));
 connect(&timerProcessImage   , SIGNAL(timeout()), this, SLOT(slotProcessImage()));
 
 QObject::connect(this,SIGNAL(signalStart()), this, SLOT(SlotStartProcessing()),Qt::QueuedConnection);

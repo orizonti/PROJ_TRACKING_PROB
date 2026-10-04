@@ -269,7 +269,7 @@ void ProcessControllerClass::initProcessCalibration()
   ModuleImageProc2->SetPeriodProcess(10);
 
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
-  ModuleAiming1->ModulePID1.setGainList(0.06,0.02,0,1);
+  ModuleAiming1->ModulePID1.setGainList(0.80,0.02,0,1);
 
   ModuleAiming1->setProcessScheme(AimingClass::SCHEME_CALIBRATION);
 
@@ -327,7 +327,7 @@ if(ModuleDataCollector)
 
 void ProcessControllerClass::setScheme1()
 {
-   //DeviceCamera | ModuleImageProc1;
+   DeviceCamera | ModuleImageProc1;
    DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceRotary;                     
                       DeviceRotary | ModuleAiming1->PortSetPosDevice;
 
@@ -336,29 +336,22 @@ void ProcessControllerClass::setScheme1()
                                      //ModuleImageProc1 | ModuleImageProc2;
                                      
                   
-  //ModuleImageProc2->PortOutput[0] | ModuleImageProc1->PortInput[0];
-  //ModuleImageProc2->PortOutput[1] | ModuleImageProc1->PortInput[1];
-  //ModuleImageProc2->PortOutput[2] | ModuleImageProc1->PortInput[2];
+   //ModuleImageProc2->PortOutput[0] | ModuleImageProc1->PortInput[0];
 
-   //ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::Master);
-   ModuleImageProc2->SetSlaveMode(ModuleImageProcessing::ModesModule::SlaveActive);
    ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
-   ModuleImageProc2->SetThreshold(30);
-   ModuleImageProc2->SetPeriodProcess(5);
+
+   ModuleImageProc1->SetPeriodProcess(5);
    ModuleImageProc2->SetPeriodProcess(2);
-   //ModuleImageProc4->SetPeriodProcess(10);
+   ModuleImageProc4->SetPeriodProcess(5);
 
    //ModuleAiming1->NodeSignalStep | ModuleImageProc1->NodeSignalStep;
    ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
    ModuleAiming1->NodeSignalStep | ModuleImageProc4->NodeSignalStep;
 
 
-                           //ModuleImageProc1->SetStateWork();
-                           ModuleImageProc2->SetStateWork();
-                           ModuleImageProc4->SetStateWork();
-   //ModulesActive.push_back(ModuleImageProc1);
-   ModulesActive.push_back(ModuleImageProc2);
-   ModulesActive.push_back(ModuleImageProc4);
+     //ModuleImageProc1->SetStateWork(); ModulesActive.push_back(ModuleImageProc1);
+     ModuleImageProc2->SetStateWork(); ModulesActive.push_back(ModuleImageProc2);
+     ModuleImageProc4->SetStateWork(); ModulesActive.push_back(ModuleImageProc4);
 }
 
 

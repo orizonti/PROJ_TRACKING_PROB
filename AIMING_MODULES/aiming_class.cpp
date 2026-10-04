@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QFile>
 #include "engine_statistics.h"
+#include "thread_operation_nodes.h"
 #include <QThread>
 
 
@@ -90,9 +91,9 @@ void AimingClass::setProcessScheme(int Scheme)
 
   qDebug() << TAG_NAME.c_str() << "[SET SCHEME]" << Scheme;
 
-	ModulePID1.setGainList(0.200, 0.0100, 0.0003,1,0.5);
-	ModulePID1.setMaxList (0.820, 0.1200, 0.0800,1,0.5);
-	ModulePID1.setIncList (0.003, 0.0003, 0.0002,0,0.0);
+	ModulePID1.setGainList(12.000, 0.1000, 0.0100, 1, 0.5);
+	ModulePID1.setMaxList (26.000, 0.5000, 0.0600, 1, 0.5);
+	ModulePID1.setIncList (0.0500, 0.0010, 0.0001, 0, 0.0);
 
 	ModulePID2.setGainList(0.30,0.02,0.004,1,0.5);
 	ModulePID3.setGainList(0.30,0.02,0.004,1,0.5);
@@ -106,6 +107,11 @@ void AimingClass::setProcessScheme(int Scheme)
     case SCHEME_SENSOR    : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop3()));
 	                          ModulePID1.setGainList(0.85, 0.07, 0.0001, 1);
                             break;
+
+    case SCHEME_DIRECT: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessDirect1()));
+                        break;
+    case SCHEME_DIRECT_MANUAL: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessDirect2()));
+                        break;
     case SCHEME_CALIBRATION: 
     QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessCalibration())); break;
   }
@@ -188,7 +194,6 @@ void AimingClass::BlockOutput(bool channelx, bool channely)
 void AimingClass::setInput(const QPair<float,float>& Coord) 
 { 
    if(this->AimingState == AimingHalt) return; 
-  FrameMeasureInput++;
   //qDebug() << TAG_NAME.c_str() << "[ INPUT PERIOD ]" << FrameMeasureInput.getMilliseconds();
 
   mutexInput.lock(); CoordsInput.push(Coord); mutexInput.unlock(); 
@@ -230,71 +235,24 @@ void AimingClass::slotProcessLoop2()
 
    FrameMeasureControl++;
 
+
    if(isInputAvailable)
    {                                                                          FrameMeasureInput++;
    CoordInput >> Substract;
      CoordAim >> Substract >> CoordAimingError; 
-     ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
    }
 
-   //if(PassBlocked) { if(ErrorNorm < 20) PassBlocked = false; else return; }
+   if(AimingState == AimingStep)
+   {
+      VectorPosJump >> Substract;
+     CoordDevicePos >> Substract >> CoordAimingError >> Norm >> ErrorNorm; if(ErrorNorm < 1) AimingState = AimingInit;
 
-   if(isInputAvailable)
-   {                                                                          
-
-     //if(!PassBlocked && ErrorNorm > 140) 
-     //{ 
-     //  CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
-     //  setHaltDelayed(800*GainList[3]); true >> NodeSignalStep; 
-     //  VectorOutput = CoordDevicePos + VectorCorrection; 
-     //  VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; this->slotReset();
-     //  qDebug() << TAG_NAME.c_str() << "[LARGE STEP]" << CoordInput.first << CoordInput.second 
-     //                               << "[DELAY]" << 800*GainList[3];
-     //  return;
-     //}   
-     if(ErrorNorm < 100) ModulePID1.increment(); 
-
-     CoordAimingError >> GainPixelAngle >> ModulePID1 >> IntegratorInput(120,60) >> AxisInversion(2) >> VectorOutput; 
-     VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
-
-     qDebug() << OutputFilter::Filter(50)   << TAG_NAME.c_str() << "[LOOP2]"  
-                                                                 << "[PERIOD_CONTROL]" << FrameMeasureControl.getMilliseconds()
-                                                                 << "[INPUT]"          << FrameMeasureInput.getMilliseconds()
-                                                                 << "[OUTPUT]"         << FrameMeasureInput.getMilliseconds()
-                                                                 << "[PID]" << ModulePID1.GainList[0]
-                                                                            << ModulePID1.GainList[1]
-                                                                            << ModulePID1.GainList[2];
-
-
+     qDebug() << TAG_NAME.c_str() << "[WAIT STEP]" << ErrorNorm;
      return;
    }
 
-   auto Ratio = float(periodProcess)/float(periodProcessInput);
-   CoordAimingError >> Gain(Ratio) >> ModulePID1 >> IntegratorInput(120,20) >> AxisInversion(2) >> VectorOutput; 
-     VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
-}
-
-
-void AimingClass::clearQueue() { while(!CoordsInput.empty()) CoordsInput.pop(); }
-void AimingClass::slotProcessLoop3() 
-{ 
-   mutexInput.lock();         isInputAvailable=false;
-   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
-
-   mutexInput.unlock();
-   
-
    if(isInputAvailable)
-   {
-   FrameMeasureControl++;
-
-   GainList[4] = 1; if(ErrorNorm > 60) GainList[4] = 0.6;
-
-   CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(GainList[0]*GainList[4])
-                                                                  >> AxisInversion(2) 
-                                                                  >> VectorCorrection; 
-
+   {                                                                          
 
      //==========================================================================
         ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
@@ -306,8 +264,82 @@ void AimingClass::slotProcessLoop3()
        VectorPosJump = CoordDevicePos + VectorCorrection; 
        VectorPosJump >> *NodesLinked[ABSOLUTE_CONTROL]; 
 
+                               ModulePID1.Reset();
        true >> NodeSignalStep; FilterKalman3.reset();
-                               FilterKalman2.reset(); AimingState = AimingInit; clearQueue(); return; }   
+                               FilterKalman2.reset(); AimingState = AimingStep; clearQueue(); return; }   
+
+     if(ErrorNorm < 40 && AimingState == AimingInit) 
+     { 
+       qDebug() << TAG_NAME.c_str() << "[AIMING LOOP MODE SET]";
+       AimingState = AimingLoop; 
+     }   
+    //==========================================================================
+    
+     if(ErrorNorm < 100) ModulePID1.increment(); 
+
+     CoordAimingError >> GainPixelAngle >> ModulePID1 >> IntegratorInput(120,60) >> AxisInversion(2) >> VectorOutput; 
+     VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
+
+     qDebug() << OutputFilter::Filter(10)   << TAG_NAME.c_str() << "[LOOP2]"  
+                                                                 << "[PERIOD_CONTROL]" << FrameMeasureControl.getMilliseconds()
+                                                                 << "[INPUT_WAIT]"     << periodProcessInput
+                                                                 << "[INPUT]"          << FrameMeasureInput.getMilliseconds()
+                                                                 << "[PID]" << ModulePID1.GainList[0]
+                                                                            << ModulePID1.GainList[1]
+                                                                            << ModulePID1.GainList[2];
+
+
+     return;
+   }
+
+   if(AimingState != AimingLoop) return;
+
+   auto Ratio = float(periodProcess)/float(periodProcessInput);
+     ModulePID1 >> Gain(Ratio) >> IntegratorInput(120,20) >> AxisInversion(2) >> VectorOutput; 
+     VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
+
+     //qDebug() <<  TAG_NAME.c_str() << "[LOOP2 PROLONG]" << VectorOutput.first << VectorOutput.second;  
+}
+
+
+void AimingClass::clearQueue() { while(!CoordsInput.empty()) CoordsInput.pop(); }
+void AimingClass::slotProcessLoop3() 
+{ 
+   mutexInput.lock();         isInputAvailable=false;
+   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
+
+   mutexInput.unlock();
+
+   if(AimingState == AimingStep)
+   {
+      VectorPosJump >> Substract;
+     CoordDevicePos >> Substract >> CoordAimingError >> Norm >> ErrorNorm; if(ErrorNorm < 1) AimingState = AimingInit;
+
+     qDebug() << TAG_NAME.c_str() << "[WAIT STEP]" << ErrorNorm;
+     return;
+   }
+
+   if(isInputAvailable)
+   {
+   FrameMeasureControl++;
+
+
+   CoordInput >> Substract;
+     CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(GainList[0]*GainList[4])
+                                                                  >> AxisInversion(2) 
+                                                                  >> VectorCorrection; 
+     //==========================================================================
+        ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
+     if(ErrorNorm > 140 && AimingState == AimingLoop) 
+     { 
+       qDebug() << TAG_NAME.c_str() << "[AIMING INIT MODE SET]";
+
+       CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
+       VectorPosJump = CoordDevicePos + VectorCorrection; 
+       VectorPosJump >> *NodesLinked[ABSOLUTE_CONTROL]; 
+
+       true >> NodeSignalStep; FilterKalman3.reset();
+                               FilterKalman2.reset(); AimingState = AimingStep; clearQueue(); return; }   
 
      if(ErrorNorm < 40 && AimingState == AimingInit) 
      { 
@@ -315,7 +347,9 @@ void AimingClass::slotProcessLoop3()
        //true >> NodeSignalStep; 
        AimingState = AimingLoop; 
      }   
-     //==========================================================================
+
+    GainList[4] = 1; if(ErrorNorm > 60) GainList[4] = 0.6;
+    //==========================================================================
 
     VectorOutput = CoordDevicePos + VectorCorrection; 
     VectorOutput >> FilterKalman3;
@@ -367,6 +401,57 @@ void AimingClass::slotProcessLoop3()
 
 
 void AimingClass::slotProcessCalibration() { slotProcessLoop2(); }
+
+
+void AimingClass::slotProcessDirect1()
+{
+   if (this->StateBlock != StateBlockAtWork) return; 
+
+   mutexInput.lock();         isInputAvailable=false;
+   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
+   mutexInput.unlock();
+     
+   if(isInputAvailable)
+   {
+    CoordOffset >> Substract;
+    CoordInput  >> Substract >> Rotation >> Gain(GainList[5],GainList[5]) >> VectorOutput;
+    BlockOutput(false,false); PassCoordClass::passCoord();
+
+    qDebug() << OutputFilter::Filter(400)   << TAG_NAME.c_str() << "[DIRECT]"
+                              << "AIM "     << CoordAim.first       << CoordAim.second 
+                              << "OUTPUT"   << VectorOutput.first   << VectorOutput.second
+                              << "PERIOD: " << FrameMeasureInput.getMilliseconds();
+   }
+
+
+}
+
+
+void AimingClass::slotProcessDirect2()
+{
+   if (this->StateBlock != StateBlockAtWork) return; 
+
+   mutexInput.lock();         isInputAvailable=false;
+   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
+   mutexInput.unlock();
+
+     
+   if(isInputAvailable)
+   {
+   CoordOffset >> Substract;
+     CoordAim  >> Substract >> Rotation >> Gain(GainList[5],GainList[5]) >> VectorOutput;
+     //CoordAim  >> Substract >> Gain(GainList[5],GainList[5]) >> VectorOutput;
+     
+    qDebug() << OutputFilter::Filter(40)   << TAG_NAME.c_str() << "[DIRECT2]"
+                              << "AIM "     << CoordAim.first       << CoordAim.second 
+                              << "OFFSET "     << CoordOffset.first       << CoordOffset.second 
+                              << "OUTPUT"   << VectorOutput.first   << VectorOutput.second
+                              << "PERIOD: " << FrameMeasureInput.getMilliseconds();
+   }
+
+    BlockOutput(false,false); 
+    PassCoordClass::passCoord();
+}
 
 
 void AimingClass::setState(int state)
@@ -457,6 +542,16 @@ void AimingClass::setGain(float Gain, int Number)
      qDebug() << TAG_NAME.c_str() << "[SET GAIN]" << Gain << Number;
 }
 
+void AimingClass::setOffset(int Offset, int Number) 
+{
+  qDebug() << TAG_NAME.c_str() << "[OFFSET]" << CoordOffset.first << CoordOffset.second;
+  switch(Number)
+  {
+    case 1: CoordOffset.first  = Offset; break;
+    case 2: CoordOffset.second = Offset; break;
+  }
+}
+
 void AimingClass::setPID(float Gain, int Number) { ModulePID1.setGain(Gain,Number); }
 
 
@@ -483,10 +578,15 @@ void AimingClass::setCommand(CommandDevice<0> Command)
 
           case 10 : setState(Param) ; break;
           case 11 : SetReset()      ; break;
+
+          case 12 : setOffset(Param,0); break;
+          case 13 : setOffset(Param,1); break;
+
           case 20 : setZoom(Param)  ; break; //20 ID_ZOOM_DEVICE
           default: qDebug() << TAG_NAME.c_str() << "[ SET PARAM ]" << Command.CommandParam.ParamFloat;
         }
 }
+
 
 //std::chrono::time_point<std::chrono::high_resolution_clock> TimePoint = std::chrono::high_resolution_clock::now();
 //std::chrono::time_point<std::chrono::high_resolution_clock> TimePoint2 = std::chrono::high_resolution_clock::now();

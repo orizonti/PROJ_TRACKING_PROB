@@ -90,8 +90,10 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   public:
   using PairType = QPair<float,float>;
   enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};
-  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, SCHEME_CALIBRATION = 3};
-  std::vector<std::string> SCHEME_NAMES{ "INTEGRATOR", "PID", "SENSOR", "CALIBRATION"};
+  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, 
+                            SCHEME_SENSOR = 2, SCHEME_CALIBRATION = 3, SCHEME_DIRECT = 4, SCHEME_DIRECT_MANUAL = 5};
+
+  std::vector<std::string> SCHEME_NAMES{"INTEGRATOR", "PID", "SENSOR", "CALIBRATION", "DIRECT", "MANUAL"};
       
   AimingClass();
   ~AimingClass();
@@ -128,10 +130,12 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 
   NodeCoordGain<float> GainPixelAngle{0.01322};
 
+  std::pair<int,int> CoordOffset = SettingsRegister::GetPair("AIMING_OFFSET");
   std::vector<float> GainList {0.5,
                                0.0,
-                               1.0 ,
-                               2.0 ,
+                               1.0,
+                               2.0,
+                               1.0,
                                1.0};
 
   std::vector<float> GainList2
@@ -174,7 +178,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setZoom(float Pos);
   void setGain(float Gain, int Number); 
   void setPID (float Gain, int Number); 
-  //void setGainList(float Gain1, float Gain2, float Gain3, float Gain4);
+  void setOffset(int Offset, int Number); 
+
   void setHaltDelayed(int delay);
   void setResume();
 
@@ -197,6 +202,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   NodeCoordSaturation<float> Saturation{30000};
   NodeCoordPassFilter<float> PassFilter{30};
         NodeCoordFlip<float> FlipCoord;
+   NodeCoordPassNorm<float> Norm; 
   
   float GetAbsError();
   const QPair<float, float>& getOutput() override;
@@ -215,7 +221,10 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 
   void slotProcessLoop1(); //INTEGRATOR
   void slotProcessLoop2(); //PID_CONTROL LARGE_STEP
-  void slotProcessLoop3(); //DIRECT CONTROL WITH KALMAN
+  void slotProcessLoop3(); //SENSOR CONTROL WITH KALMAN
+                           
+  void slotProcessDirect1(); //DIRECT CONTROL PIXEL_ANGLE
+  void slotProcessDirect2(); //DIRECT CONTROL PIXEL_ANGLE MANUAL
   void slotProcessCalibration();
 
 
