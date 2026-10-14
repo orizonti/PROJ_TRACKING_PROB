@@ -2884,6 +2884,8 @@ ConnectedToDevice	DEVICES/LaserPointerControlLib/WindowLaserControl.h	/^    bool
 Connection	TRANSMISSION_MODULES/TEST_TRANSMISSION/test_transmission_message.h	/^  std::shared_ptr<UDPConnectionEngine>     Connection ;$/;"	m	class:TestMessageTransmission	typeref:typename:std::shared_ptr<UDPConnectionEngine>
 ConnectionCAN	controller_process_class.cpp	/^std::shared_ptr<CANConnectionEngine    > ProcessControllerClass::ConnectionCAN      = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANConnectionEngine>
 ConnectionCAN	controller_process_class.h	/^static std::shared_ptr<CANConnectionEngine    > ConnectionCAN;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANConnectionEngine>
+ConnectionCAN2	controller_process_class.cpp	/^std::shared_ptr<CANConnectionEngine    > ProcessControllerClass::ConnectionCAN2      = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANConnectionEngine>
+ConnectionCAN2	controller_process_class.h	/^static std::shared_ptr<CANConnectionEngine    > ConnectionCAN2;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANConnectionEngine>
 ConnectionCAN_OPEN	controller_process_class.cpp	/^std::shared_ptr<CANOpenConnectionEngine> ProcessControllerClass::ConnectionCAN_OPEN = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANOpenConnectionEngine>
 ConnectionCAN_OPEN	controller_process_class.h	/^static std::shared_ptr<CANOpenConnectionEngine> ConnectionCAN_OPEN;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<CANOpenConnectionEngine>
 ConnectionControlUDP	controller_process_class.cpp	/^std::shared_ptr<UDPConnectionEngine> ProcessControllerClass::ConnectionControlUDP = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<UDPConnectionEngine>
@@ -3081,7 +3083,6 @@ DefaultAllocator	UTILITIES/COMMON/arduino_json.h	/^class DefaultAllocator : publ
 DeinitCamera	CAMERA_INTERFACE/camera_interface_class.cpp	/^void CameraInterfaceAravis::DeinitCamera()$/;"	f	class:CameraInterfaceAravis	typeref:typename:void
 DeinitCamera	CAMERA_INTERFACE/interface_camera_hik.cpp	/^void CameraInterfaceHIK::DeinitCamera()$/;"	f	class:CameraInterfaceHIK	typeref:typename:void
 Delay	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  std::chrono::microseconds Delay;$/;"	m	class:CANDelayMeasure	typeref:typename:std::chrono::microseconds
-DeleteModulesLinks	controller_process_class.cpp	/^void ProcessControllerClass::DeleteModulesLinks() { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
 DeserializationError	UTILITIES/COMMON/arduino_json.h	/^  DeserializationError() {}$/;"	f	class:DeserializationError
 DeserializationError	UTILITIES/COMMON/arduino_json.h	/^  DeserializationError(Code c) : code_(c) {}$/;"	f	class:DeserializationError
 DeserializationError	UTILITIES/COMMON/arduino_json.h	/^class DeserializationError {$/;"	c
@@ -3168,6 +3169,8 @@ Dispatcher2	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>      
 Dispatcher2	controller_process_class.h	/^static std::shared_ptr<DispatcherType>          Dispatcher2 ;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
 Dispatcher3	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
 Dispatcher3	controller_process_class.h	/^static std::shared_ptr<DispatcherType>          Dispatcher3 ;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
+Dispatcher4	controller_process_class.cpp	/^std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher4 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
+Dispatcher4	controller_process_class.h	/^static std::shared_ptr<DispatcherType>          Dispatcher4 ;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<DispatcherType>
 DispatcherType	TRANSMISSION_MODULES/TEST_TRANSMISSION/test_transmission_message.h	/^  using DispatcherType = MessageDispatcher<MESSAGE_HEADER_GENERIC, BufferType>;$/;"	t	class:TestMessageTransmission	typeref:typename:MessageDispatcher<MESSAGE_HEADER_GENERIC,BufferType>
 DispatcherType	controller_process_class.h	/^using DispatcherType = MessageDispatcher<MESSAGE_HEADER_GENERIC  ,BufferType>;$/;"	t	typeref:typename:MessageDispatcher<MESSAGE_HEADER_GENERIC,BufferType>
 DispatcherType2	controller_process_class.h	/^using DispatcherType2 = MessageDispatcher<MESSAGE_HEADER_ROTARY , BufferType2>;$/;"	t	typeref:typename:MessageDispatcher<MESSAGE_HEADER_ROTARY,BufferType2>
@@ -3370,6 +3373,7 @@ GainList	IMAGE_PROCESSING/tracker_neural.h	/^    std::vector<float> GainList$/;"
 GainList	pid_class.h	/^  std::vector<float> GainList{1,0,0,0,0,0};$/;"	m	class:PIDClass	typeref:typename:std::vector<float>
 GainList2	AIMING_MODULES/aiming_class.h	/^  std::vector<float> GainList2$/;"	m	class:AimingClass	typeref:typename:std::vector<float>
 GainPixelAngle	AIMING_MODULES/aiming_class.h	/^  NodeCoordGain<float> GainPixelAngle{0.01322};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
+GainRemote	AIMING_MODULES/aiming_class.h	/^  NodeCoordGain<float> GainRemote{0.001322};$/;"	m	class:AimingClass	typeref:typename:NodeCoordGain<float>
 GainSecond	UTILITIES/thread_operation_nodes.h	/^  T GainSecond = 1;$/;"	m	class:NodeCoordGain	typeref:typename:T
 GainSensorPos	DEVICES/device_rotary_interface.h	/^                float GainSensorPos = 1.0\/5000;$/;"	m	class:DeviceRotaryControl	typeref:typename:float
 Gains	IMAGE_PROCESSING/node_detector_track_loss.h	/^   std::vector<float> Gains;$/;"	m	class:DetectorTrackLoss	typeref:typename:std::vector<float>
@@ -3902,14 +3906,17 @@ MaxSize	TRANSMISSION_MODULES/DATA_STRUCTURES/engine_type_register.h	/^      stat
 MaxSize	main.cpp	/^      static constexpr int MaxSize = TypeRegisterSizes<0>::GetMaxTypeSize(SIZES) + HEADER_SIZE; $/;"	m	class:TypeRegisterSizes	typeref:typename:int	file:
 MaxThresholdFinding	IMAGE_PROCESSING/optimization_threshold.h	/^  int MaxThresholdFinding = 250;$/;"	m	class:ThresholdOptimizatorEngine	typeref:typename:int
 MeasureFilter	ROTATE_OPTIMIZATION/RotationContainerLib/RotateOperationContainer.h	/^	RotateDataMeasureEngine MeasureFilter;$/;"	m	class:RotateOperationContainer	typeref:typename:RotateDataMeasureEngine
+MeasurePeriod	AIMING_MODULES/aiming_monitoring_module.h	/^  MeasurePeriodNode MeasurePeriod;$/;"	m	class:ModuleCoordMonitoring	typeref:typename:MeasurePeriodNode
 MeasurePeriod	AIMING_MODULES/node_kalman_filter.h	/^    MeasurePeriodNode MeasurePeriod;$/;"	m	class:TestKalmanPixelTracker	typeref:typename:MeasurePeriodNode
 MeasurePeriod	AIMING_MODULES/nodes_track_approximation.h	/^    MeasurePeriodNode MeasurePeriod;$/;"	m	class:GenericApproximation	typeref:typename:MeasurePeriodNode
 MeasurePeriod	AIMING_MODULES/pid_class.h	/^   MeasurePeriodNode MeasurePeriod;$/;"	m	class:PIDClass	typeref:typename:MeasurePeriodNode
 MeasurePeriod	CAMERA_INTERFACE/camera_image_storage.h	/^    MeasurePeriodNode CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>::MeasurePeriod;$/;"	m	class:CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>	typeref:typename:MeasurePeriodNode
 MeasurePeriod	CAMERA_INTERFACE/camera_image_storage.h	/^    static MeasurePeriodNode MeasurePeriod;$/;"	m	class:CameraImageStorage	typeref:typename:MeasurePeriodNode
+MeasurePeriod	DEVICES/device_rotary_interface.h	/^  MeasurePeriodNode MeasurePeriod;$/;"	m	class:DeviceRotaryControl	typeref:typename:MeasurePeriodNode
 MeasurePeriod	IMAGE_PROCESSING/engine_statistics_track.h	/^               MeasurePeriodNode MeasurePeriod;$/;"	m	class:EstimatorObjectMovingParams	typeref:typename:MeasurePeriodNode
 MeasurePeriod	IMAGE_PROCESSING/module_generator_aim.h	/^    MeasurePeriodNode MeasurePeriod;$/;"	m	class:GeneratorMovingAim	typeref:typename:MeasurePeriodNode
 MeasurePeriod	UTILITIES/thread_operation_nodes.h	/^  MeasurePeriodNode MeasurePeriod;$/;"	m	class:NodeCoordSplitToTime	typeref:typename:MeasurePeriodNode
+MeasurePeriod	controller_process_class.h	/^MeasurePeriodNode MeasurePeriod;$/;"	m	class:ProcessControllerClass	typeref:typename:MeasurePeriodNode
 MeasurePeriod	pid_class.h	/^   MeasurePeriodNode MeasurePeriod;$/;"	m	class:PIDClass	typeref:typename:MeasurePeriodNode
 MeasurePeriod1	CAMERA_INTERFACE/camera_image_storage.h	/^    MeasurePeriodNode CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>::MeasurePeriod1;$/;"	m	class:CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>	typeref:typename:MeasurePeriodNode
 MeasurePeriod1	CAMERA_INTERFACE/camera_image_storage.h	/^    static MeasurePeriodNode MeasurePeriod1;$/;"	m	class:CameraImageStorage	typeref:typename:MeasurePeriodNode
@@ -3944,6 +3951,7 @@ MessageGeneric	TRANSMISSION_MODULES/GENERIC_MESSAGES/message_struct_generic.h	/^
 MessageGenericExt	TRANSMISSION_MODULES/GENERIC_MESSAGES/message_struct_generic_ext.h	/^MessageGenericExt<T,H>::MessageGenericExt() $/;"	f	class:MessageGenericExt
 MessageGenericExt	TRANSMISSION_MODULES/GENERIC_MESSAGES/message_struct_generic_ext.h	/^class MessageGenericExt : public MessageGeneric<T,H>$/;"	c
 MessageGeneric_H	TRANSMISSION_MODULES/GENERIC_MESSAGES/message_struct_generic.h	/^#define MessageGeneric_H$/;"	d
+MessageInput1	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  MessageGenericExt<CommandSetPair<0>,MESSAGE_HEADER_EXT> MessageInput1;$/;"	m	class:CANConnectionEngine	typeref:typename:MessageGenericExt<CommandSetPair<0>,MESSAGE_HEADER_EXT>
 MessageInput1	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_canopen_interface.h	/^  MessageGenericExt<RequestState<0,int32_t>,MESSAGE_HEADER_EXT> MessageInput1;$/;"	m	class:CANOpenConnectionEngine	typeref:typename:MessageGenericExt<RequestState<0,int32_t>,MESSAGE_HEADER_EXT>
 MessageIteratorGeneric	TRANSMISSION_MODULES/RING_BUFFER/message_iterator_generic.h	/^    MessageIteratorGeneric(): MessageIteratorGenericBase<H>()       {};$/;"	f	class:MessageIteratorGeneric
 MessageIteratorGeneric	TRANSMISSION_MODULES/RING_BUFFER/message_iterator_generic.h	/^    MessageIteratorGeneric(): MessageIteratorGenericBase<H>() {};$/;"	f	class:MessageIteratorGeneric
@@ -4497,6 +4505,7 @@ PortMoveVelocity	DEVICES/BACKUP/device_rotary_interface.h	/^  std::shared_ptr<Po
 PortNodes	gui_sources/widget_scene_node_interface.h	/^    std::vector<Node*> PortNodes;$/;"	m	class:WidgetSceneNodeInterface	typeref:typename:std::vector<Node * >
 PortOutput	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::shared_ptr<NodeParamSignalAdapter                 >> PortOutput;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::shared_ptr<NodeParamSignalAdapter>>
 PortOutputCoord	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<std::shared_ptr<NodeCoordSignalAdapter                 >> PortOutputCoord;$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<std::shared_ptr<NodeCoordSignalAdapter>>
+PortRemote	DEVICES/device_rotary_interface.h	/^                                                             CommandSetPair<0>>> PortRemote = nu/;"	m	class:DeviceRotaryControl	typeref:typename:std::shared_ptr<DeviceGenericInterface<ConnectionInterface,CommandSetPair<0>,CommandSetPair<0>>>
 PortRemote	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_tcp_interface.h	/^        int PortRemote = 2325;$/;"	m	class:TCPConnectionEngine	typeref:typename:int
 PortRemote	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_udp_interface.h	/^        int PortRemote = 7575;$/;"	m	class:UDPConnectionEngine	typeref:typename:int
 PortSetAiming	AIMING_MODULES/aiming_class.h	/^  std::shared_ptr<PortAdapter<AimingClass>> PortSetAiming  = nullptr;$/;"	m	class:AimingClass	typeref:typename:std::shared_ptr<PortAdapter<AimingClass>>
@@ -4912,6 +4921,7 @@ RangerImageApprox	AIMING_MODULES/aiming_class.h	/^  NodeValueApprox<float> Range
 RangerImageProc	AIMING_MODULES/aiming_class.h	/^         RangerProcessor RangerImageProc;$/;"	m	class:AimingClass	typeref:typename:RangerProcessor
 RangerProcessor	AIMING_MODULES/module_ranger_image.h	/^class RangerProcessor: public PassCoordClass<float>$/;"	c
 RateParam	AIMING_MODULES/pid_param_struct.h	/^	double RateParam;$/;"	m	class:PIDParamStruct	typeref:typename:double
+Ratio	AIMING_MODULES/aiming_class.h	/^  float Ratio = 1;  $/;"	m	class:AimingClass	typeref:typename:float
 RawComparer	UTILITIES/COMMON/arduino_json.h	/^  explicit RawComparer(RawString rhs) : rhs_(rhs) {}$/;"	f	struct:RawComparer
 RawComparer	UTILITIES/COMMON/arduino_json.h	/^struct RawComparer : ComparerBase {$/;"	s
 RawData	TRANSMISSION_MODULES/GENERIC_MESSAGES/message_header_generic_ext.cpp	/^QByteArray MESSAGE_HEADER_EXT::RawData;/;"	m	class:MESSAGE_HEADER_EXT	typeref:typename:QByteArray
@@ -5008,6 +5018,8 @@ RingBuffer2	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterfa
 RingBuffer2	controller_process_class.h	/^static std::shared_ptr<MessageStorageInterface> RingBuffer2 ;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
 RingBuffer3	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer3 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
 RingBuffer3	controller_process_class.h	/^static std::shared_ptr<MessageStorageInterface> RingBuffer3 ;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
+RingBuffer4	controller_process_class.cpp	/^std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer4 = nullptr;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
+RingBuffer4	controller_process_class.h	/^static std::shared_ptr<MessageStorageInterface> RingBuffer4 ;$/;"	m	class:ProcessControllerClass	typeref:typename:std::shared_ptr<MessageStorageInterface>
 RingBufferGeneric	TRANSMISSION_MODULES/RING_BUFFER/engine_ring_buffer_generic.h	/^RingBufferGeneric<H_TYPE,M_SIZE,M_NUM,IT_MODE>::RingBufferGeneric() :$/;"	f	class:RingBufferGeneric
 RingBufferGeneric	TRANSMISSION_MODULES/RING_BUFFER/engine_ring_buffer_generic.h	/^class RingBufferGeneric : public MessageStorageInterface$/;"	c
 RollbackAuto	UTILITIES/thread_operation_nodes.h	/^  bool RollbackAuto = false;$/;"	m	class:NodeCoordStorage	typeref:typename:bool
@@ -5208,6 +5220,7 @@ SetStateWork	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProc
 SetStaticSettings	UTILITIES/register_settings.cpp	/^void SettingsRegister::SetStaticSettings()$/;"	f	class:SettingsRegister	typeref:typename:void
 SetTestPoints	ROTATE_OPTIMIZATION/rotation_data_collector.h	/^   void SetTestPoints(std::vector<QPair<float,float>> points) { StorageInputPop.SetCoords(points/;"	f	class:RotationDataCollector	typeref:typename:void
 SetThreshold	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void SetThreshold(float Value)    { ListParameters[0] = Value\/100; } ;$/;"	f	class:ModuleImageProcessing	typeref:typename:void
+SetThreshold	IMAGE_PROCESSING/tracker_centroid.h	/^    void SetThreshold(float Value) override $/;"	f	class:ImageTrackerCentroid	typeref:typename:void
 SetTimeScale	gui_sources/GRAPHICS_WINDOW/widget_graphics_plot.h	/^    void SetTimeScale(double StepMilli, double LimitMilli) { TimePos = 0; TimeStep = StepMilli; /;"	f	class:PlotGraphicsInterface	typeref:typename:void
 SetWidgetActive	gui_sources/widget_scene_node_interface.cpp	/^void WidgetSceneNodeInterface::SetWidgetActive(bool active)$/;"	f	class:WidgetSceneNodeInterface	typeref:typename:void
 SetWidgetsPosition	gui_sources/widget_main_window.cpp	/^void WidgetMainWindow::SetWidgetsPosition(int group_number)$/;"	f	class:WidgetMainWindow	typeref:typename:void
@@ -5419,7 +5432,6 @@ StepsForecasting	AIMING_MODULES/nodes_track_approximation.h	/^  float StepsForec
 StepsRollback	AIMING_MODULES/nodes_track_approximation.h	/^  int   StepsRollback = SizeWindow\/10;$/;"	m	class:GenericApproximation	typeref:typename:int
 StepsTo	TRANSMISSION_MODULES/RING_BUFFER/message_iterator_generic.h	/^	 int StepsTo(const MessageIteratorGenericBase<H>& It) { return It.MessageNumber - MessageNumber/;"	f	class:MessageIteratorGenericBase	typeref:typename:int
 StepsTo	TRANSMISSION_MODULES/RING_BUFFER/message_iterator_generic.h	/^	int StepsTo(const MessageIteratorGenericBase<H>& It) { return It.MessageNumber - MessageNumber;/;"	f	class:MessageIteratorGenericBase	typeref:typename:int
-StopAllProcess	controller_process_class.cpp	/^void ProcessControllerClass::StopAllProcess() { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
 StopProcess	ROTATE_OPTIMIZATION/rotation_data_collector.cpp	/^void RotationDataCollector::StopProcess()$/;"	f	class:RotationDataCollector	typeref:typename:void
 StopStream	CAMERA_INTERFACE/interface_camera_hik.cpp	/^void CameraInterfaceHIK::StopStream()$/;"	f	class:CameraInterfaceHIK	typeref:typename:void
 Storage	AIMING_MODULES/nodes_track_approximation.h	/^    NodeCoordStorage<float> Storage;$/;"	m	class:ApproximationTwoAxis	typeref:typename:NodeCoordStorage<float>
@@ -5602,10 +5614,15 @@ Threshold	UTILITIES/thread_operation_nodes.h	/^  float Threshold = 10;$/;"	m	cla
 Threshold	UTILITIES/thread_operation_nodes.h	/^  float Threshold = 10;$/;"	m	class:NodeValueSaturation	typeref:typename:float
 ThresholdAdjuster	IMAGE_PROCESSING/module_finder_moving.h	/^    ThresholdOptimizatorEngine ThresholdAdjuster{PROCESS_METHOD::PARALLEL_BY_DISPERSION};$/;"	m	class:FinderObjectMoving	typeref:typename:ThresholdOptimizatorEngine
 ThresholdAdjustionDispersion	IMAGE_PROCESSING/optimization_threshold.h	/^class ThresholdAdjustionDispersion : public OptimizationThreshold$/;"	c
+ThresholdBase	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdBase = 100;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
+ThresholdBaseLevel	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdBaseLevel = 0.6;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
 ThresholdCalculationLumen	IMAGE_PROCESSING/optimization_threshold.h	/^class ThresholdCalculationLumen : public OptimizationThreshold$/;"	c
 ThresholdExposure	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdExposure = 255*SizeROI*SizeROI*0.3;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
 ThresholdFindingParallelDispersion	IMAGE_PROCESSING/optimization_threshold.cpp	/^ThresholdFindingParallelDispersion::ThresholdFindingParallelDispersion(int MinThreshold, int Ste/;"	f	class:ThresholdFindingParallelDispersion
 ThresholdFindingParallelDispersion	IMAGE_PROCESSING/optimization_threshold.h	/^class ThresholdFindingParallelDispersion : public OptimizationThreshold$/;"	c
+ThresholdInv	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdInv = 10;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
+ThresholdMin	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdMin = 10;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
+ThresholdOpt	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdOpt = 100;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
 ThresholdOptimizatorEngine	IMAGE_PROCESSING/optimization_threshold.h	/^  ThresholdOptimizatorEngine(){CurrentProcess = &NodeDispersionRunaway;};$/;"	f	class:ThresholdOptimizatorEngine
 ThresholdOptimizatorEngine	IMAGE_PROCESSING/optimization_threshold.h	/^  ThresholdOptimizatorEngine(PROCESS_METHOD Method)$/;"	f	class:ThresholdOptimizatorEngine
 ThresholdOptimizatorEngine	IMAGE_PROCESSING/optimization_threshold.h	/^class ThresholdOptimizatorEngine : public OptimizationThreshold$/;"	c
@@ -6467,28 +6484,22 @@ __anone5fd4ecd0111	build/ImageProcProject_autogen/5KVH3X42GB/moc_module_image_pr
 __anone66f96dd0111	build/ImageProcProject_autogen/VVJNAS6J2C/moc_aiming_monitoring_module.cpp	/^namespace {$/;"	n	file:
 __anone7515a2d0102	controller_process_class.cpp	/^QTimer::singleShot(100,[this]() { DeviceRotary->moveToPos(QPair<float,float>(0,0)); });$/;"	f	function:ProcessControllerClass::ProcessControllerClass	file:
 __anone7515a2d0202	controller_process_class.cpp	/^QTimer::singleShot(200,[this]() { DeviceRotary->moveToPos(QPair<float,float>(0,0)); });$/;"	f	function:ProcessControllerClass::ProcessControllerClass	file:
-__anone7515a2d0302	controller_process_class.cpp	/^  {$/;"	f	function:ProcessControllerClass::slotStartProcessRTSP	file:
+__anone7515a2d0302	controller_process_class.cpp	/^  {$/;"	f	function:ProcessControllerClass::setProcessRTSP	file:
 __anone7515a2d0402	controller_process_class.cpp	/^  QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
 __anone7515a2d0502	controller_process_class.cpp	/^  QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
 __anone7515a2d0602	controller_process_class.cpp	/^  QTimer::singleShot(400, [this]() { ThreadCamera.start(QThread::LowPriority);       }) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
 __anone7515a2d0702	controller_process_class.cpp	/^  QTimer::singleShot(500, [this]() { ThreadProcessAiming.start(QThread::NormalPriority);}) ;$/;"	f	function:ProcessControllerClass::initProcessCalibration	file:
-__anone7515a2d0802	controller_process_class.cpp	/^  QTimer::singleShot(100, [this]() { ThreadProcess1.start(QThread::NormalPriority);       }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
-__anone7515a2d0902	controller_process_class.cpp	/^  QTimer::singleShot(200, [this]() { ThreadProcess2.start(QThread::HighestPriority);       }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
-__anone7515a2d0a02	controller_process_class.cpp	/^  QTimer::singleShot(300, [this]() { ThreadProcess3.start(QThread::LowPriority);     }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
-__anone7515a2d0b02	controller_process_class.cpp	/^  QTimer::singleShot(300, [this]() { ThreadProcess4.start(QThread::LowPriority);     }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
-__anone7515a2d0c02	controller_process_class.cpp	/^  QTimer::singleShot(400, [this]() { ThreadCamera.start(QThread::LowPriority);       }) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
-__anone7515a2d0d02	controller_process_class.cpp	/^  QTimer::singleShot(500, [this]() { ThreadProcessAiming.start(QThread::NormalPriority);}) ;$/;"	f	function:ProcessControllerClass::slotSetProcessAiming	file:
+__anone7515a2d0802	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d0902	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d0a02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d0b02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d0c02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
+__anone7515a2d0d02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d0e02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d0f02	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d1002	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d1102	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anone7515a2d1202	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-__anone7515a2d1302	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-__anone7515a2d1402	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-__anone7515a2d1502	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-__anone7515a2d1602	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-__anone7515a2d1702	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
-__anone7515a2d1802	controller_process_class.cpp	/^                  {$/;"	f	function:ProcessControllerClass::initMessageDispatchers	file:
 __anonea7884bb0111	build/ImageProcProject_autogen/5KVH3X42GB/moc_tracker_neural.cpp	/^namespace {$/;"	n	file:
 __anonfa1e6c320111	build/ImageProcProject_autogen/EWIEGA46WW/moc_controller_process_class.cpp	/^namespace {$/;"	n	file:
 __anonfd74374b0102	gui_sources/widget_scanator_control.cpp	/^				[Timer,ButMoveLine]() { Timer->start(1); });$/;"	f	function:WidgetScanatorControl::linkToDevice	file:
@@ -6590,6 +6601,7 @@ _q_method_type	build/ImageProcProject_autogen/IUOK47BH6O/moc_interface_camera_hi
 _q_method_type	build/ImageProcProject_autogen/IUOK47BH6O/moc_interface_camera_rtsp.cpp	/^            using _q_method_type = void (CameraInterfaceUniversal::*)();$/;"	t	function:CameraInterfaceUniversal::qt_static_metacall	file:
 _q_method_type	build/ImageProcProject_autogen/IUOK47BH6O/moc_interface_camera_rtsp.cpp	/^            using _q_method_type = void (CameraInterfaceUniversal::*)(bool );$/;"	t	function:CameraInterfaceUniversal::qt_static_metacall	file:
 _q_method_type	build/ImageProcProject_autogen/VVJNAS6J2C/moc_aiming_class.cpp	/^            using _q_method_type = void (AimingClass::*)();$/;"	t	function:AimingClass::qt_static_metacall	file:
+_q_method_type	build/ImageProcProject_autogen/VVJNAS6J2C/moc_aiming_monitoring_module.cpp	/^            using _q_method_type = void (WorkerMonitoring::*)(bool );$/;"	t	function:WorkerMonitoring::qt_static_metacall	file:
 _q_method_type	build/ImageProcProject_autogen/XWFUSFUWCP/moc_device_rotary_interface.cpp	/^            using _q_method_type = void (SinusMoveModule::*)(bool );$/;"	t	function:SinusMoveModule::qt_static_metacall	file:
 _q_method_type	build/ImageProcProject_autogen/YM3VCBLMSD/moc_rotation_data_collector.cpp	/^            using _q_method_type = void (RotationDataCollector::*)();$/;"	t	function:RotationDataCollector::qt_static_metacall	file:
 _q_method_type	build/ImageProcProject_autogen/YM3VCBLMSD/moc_rotation_data_collector.cpp	/^            using _q_method_type = void (RotationDataCollector::*)(QString );$/;"	t	function:RotationDataCollector::qt_static_metacall	file:
@@ -8263,6 +8275,10 @@ getTextColor	gui_sources/qcustomplot.cpp	/^QColor QCPPlottableLegendItem::getTex
 getTextColor	gui_sources/qcustomplot.cpp	/^QColor QCPPolarLegendItem::getTextColor() const$/;"	f	class:QCPPolarLegendItem	typeref:typename:QColor
 getTextDrawPoint	gui_sources/qcustomplot.cpp	/^QPointF QCPItemText::getTextDrawPoint(const QPointF &pos, const QRectF &rect, Qt::Alignment posi/;"	f	class:QCPItemText	typeref:typename:QPointF
 getThreshold	IMAGE_PROCESSING/tracker_centroid.cpp	/^float ImageTrackerCentroid::getThreshold(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:float
+getThreshold2	IMAGE_PROCESSING/tracker_centroid.cpp	/^float ImageTrackerCentroid::getThreshold2(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:float
+getThreshold3	IMAGE_PROCESSING/tracker_centroid.cpp	/^float ImageTrackerCentroid::getThreshold3(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:float
+getThresholdInv	IMAGE_PROCESSING/tracker_centroid.cpp	/^float ImageTrackerCentroid::getThresholdInv(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:float
+getThresholdInv2	IMAGE_PROCESSING/tracker_centroid.cpp	/^float ImageTrackerCentroid::getThresholdInv2(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:float
 getTickLabel	gui_sources/qcustomplot.cpp	/^QString QCPAxisTicker::getTickLabel(double tick, const QLocale &locale, QChar formatChar, int pr/;"	f	class:QCPAxisTicker	typeref:typename:QString
 getTickLabel	gui_sources/qcustomplot.cpp	/^QString QCPAxisTickerDateTime::getTickLabel(double tick, const QLocale &locale, QChar formatChar/;"	f	class:QCPAxisTickerDateTime	typeref:typename:QString
 getTickLabel	gui_sources/qcustomplot.cpp	/^QString QCPAxisTickerPi::getTickLabel(double tick, const QLocale &locale, QChar formatChar, int /;"	f	class:QCPAxisTickerPi	typeref:typename:QString
@@ -9012,6 +9028,7 @@ linkPeers	UTILITIES/COMMON/interface_node_signal_adapter.h	/^    void linkPeers(
 linkPeers	UTILITIES/COMMON/interface_node_signal_adapter.h	/^    void linkPeers(NodeParamSignalAdapter* DstNode) $/;"	f	class:NodeParamSignalAdapter	typeref:typename:void
 linkPeers	UTILITIES/COMMON/interface_node_signal_adapter.h	/^template<typename T, typename M> void linkPeers(T* src, M* dst) { src->NodeSynchronizer.linkPeer/;"	f	typeref:typename:void
 linkSignals	gui_sources/widget_device_control.cpp	/^void WidgetDeviceControl::linkSignals()$/;"	f	class:WidgetDeviceControl	typeref:typename:void
+linkTo	DEVICES/device_rotary_interface.h	/^  void linkTo(std::shared_ptr<ConnectionInterface> connection)$/;"	f	class:DeviceRotaryControl	typeref:typename:void
 linkTo	TRANSMISSION_MODULES/NETWORK_INTERFACES/connection_interface.h	/^  void linkTo(std::shared_ptr<MessageStorageInterface> Storage) { MessageStorage = Storage; };$/;"	f	class:ConnectionInterface	typeref:typename:void
 linkTo	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  void linkTo(CANConnectionEngine* device) $/;"	f	class:CANDelayMeasure	typeref:typename:void
 linkTo	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  void linkTo(CANConnectionEngine* device) { deviceCAN = device; };$/;"	f	class:CANTestMessage	typeref:typename:void
@@ -9883,6 +9900,8 @@ moveToPos	DEVICES/device_rotary_interface.h	/^void DeviceRotaryControl<T_CONNECT
 moveToPosRelative	DEVICES/BACKUP/device_rotary_interface.h	/^void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveToPosRelative(const QPair<float,/;"	f	class:DeviceRotaryControl	typeref:typename:void
 moveToPosRelative	DEVICES/device_rotary_interface.h	/^void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveToPosRelative(const QPair<float,/;"	f	class:DeviceRotaryControl	typeref:typename:void
 moveToThread	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::moveToThread(QThread* thread)$/;"	f	class:AimingClass	typeref:typename:void
+moveToThread	AIMING_MODULES/aiming_monitoring_module.h	/^    void moveToThread(QThread* thread)$/;"	f	class:WorkerMonitoring	typeref:typename:void
+moveToThread	AIMING_MODULES/aiming_monitoring_module.h	/^  void moveToThread(QThread* thread) { Worker.moveToThread(thread); }$/;"	f	class:ModuleCoordMonitoring	typeref:typename:void
 moveToThread	CAMERA_INTERFACE/interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::moveToThread(QThread* thread)$/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
 moveToThread	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProcessing::moveToThread(QThread* thread)$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 moveToThread	ROTATE_OPTIMIZATION/rotation_data_collector.cpp	/^void RotationDataCollector::moveToThread(QThread* thread)$/;"	f	class:RotationDataCollector	typeref:typename:void
@@ -10641,6 +10660,7 @@ predict	AIMING_MODULES/node_kalman_filter.cpp	/^void KalmanPixelTracker<3>::pred
 prediction_vector	AIMING_MODULES/node_kalman_filter.h	/^    cv::Mat prediction_vector; $/;"	m	class:KalmanPixelTracker	typeref:typename:cv::Mat
 preinstall	Makefile	/^preinstall: all$/;"	t
 preinstall/fast	Makefile	/^preinstall\/fast:$/;"	t
+preprocessImage	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::preprocessImage(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
 print	IMAGE_PROCESSING/interface_rockchip_neural.cpp	/^void InterfaceRockchipNeural::print(std::string Error, int code) $/;"	f	class:InterfaceRockchipNeural	typeref:typename:void
 print	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   std::string print() { std::string str; std::stringstream stream; stream << Command.first<<" "/;"	f	class:CommandAiming	typeref:typename:std::string
 print	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   std::string print() { std::string str; std::stringstream stream; stream << Command.first<<" "/;"	f	class:CommandMonitoring	typeref:typename:std::string
@@ -11590,6 +11610,7 @@ setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   t
 setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   template<typename T> void setData  (const QPair<T,T>& Pair, uint32_t type) { Command = Pair; /;"	f	class:CommandMonitoring	typeref:typename:void
 setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   template<typename T> void setData  (const QPair<T,T>& Pos, const QPair<T,T> Pos2) { Command =/;"	f	class:CommandSetTwoPair	typeref:typename:void
 setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   template<typename T> void setData(const QPair<T,T>& Pos)      { Command = Pos; };$/;"	f	class:CommandSetPair	typeref:typename:void
+setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   void   setData(QByteArray data) $/;"	f	class:CommandSetPair	typeref:typename:void
 setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures_rotary.cpp	/^void CommandSetPairJson::setData(StateRotaryControl setting) $/;"	f	class:CommandSetPairJson	typeref:typename:void
 setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures_rotary.cpp	/^void ControlTX::setData(StateRotaryControl setting) $/;"	f	class:ControlTX	typeref:typename:void
 setData	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures_rotary.h	/^  template<typename T> void setData(QPair<T,T> Pos)       { value0.target = Pos.first; value1.ta/;"	f	class:ControlTX	typeref:typename:void
@@ -11654,6 +11675,7 @@ setFrameFilter	CAMERA_INTERFACE/camera_image_storage.h	/^    static void setFram
 setFreq	DEVICES/BACKUP/device_rotary_interface.h	/^  void setFreq(float Value)      { SinusGenerator.slotSetFrequency(Value); };$/;"	f	class:SinusMoveModule	typeref:typename:void
 setFreq	DEVICES/device_rotary_interface.h	/^  void setFreq(float Value)      { SinusGenerator.slotSetFrequency(Value); };$/;"	f	class:SinusMoveModule	typeref:typename:void
 setFrequency	AIMING_MODULES/aiming_monitoring_module.h	/^    void setFrequency(int8_t value) { timerSendState.setInterval(1000\/value); }$/;"	f	class:WorkerMonitoring	typeref:typename:void
+setFrequency	AIMING_MODULES/aiming_monitoring_module.h	/^  void setFrequency(int Freq) { Worker.setFrequency(Freq); }$/;"	f	class:ModuleCoordMonitoring	typeref:typename:void
 setFrequency	UTILITIES/COMMON/interface_image_source.h	/^            void setFrequency(int Freq) { Frequency = Freq; timerSetImage.setInterval(1000\/Freq/;"	f	class:SinkDisplayNode	typeref:typename:void
 setFromOther	gui_sources/qcustomplot.cpp	/^void QCPScatterStyle::setFromOther(const QCPScatterStyle &other, ScatterProperties properties)$/;"	f	class:QCPScatterStyle	typeref:typename:void
 setGain	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setGain(float Gain, int Number) $/;"	f	class:AimingClass	typeref:typename:void
@@ -11948,8 +11970,12 @@ setPowerEnable	DEVICES/device_laser_interface.h	/^    void setPowerEnable(bool O
 setPowerHigh	DEVICES/device_laser_interface.h	/^	void setPowerHigh()   { setPower(98); };$/;"	f	class:DeviceLaserInterface	typeref:typename:void
 setPowerLow	DEVICES/device_laser_interface.h	/^	void setPowerLow()    { setPower(15); };$/;"	f	class:DeviceLaserInterface	typeref:typename:void
 setPowerMiddle	DEVICES/device_laser_interface.h	/^	void setPowerMiddle() { setPower(50); };$/;"	f	class:DeviceLaserInterface	typeref:typename:void
+setProcessAiming	controller_process_class.cpp	/^void ProcessControllerClass::setProcessAiming()$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setProcessCalibration	controller_process_class.cpp	/^void ProcessControllerClass::setProcessCalibration(std::shared_ptr<PassCoordClass<float>> In , $/;"	f	class:ProcessControllerClass	typeref:typename:void
+setProcessCamera	controller_process_class.cpp	/^void ProcessControllerClass::setProcessCamera () $/;"	f	class:ProcessControllerClass	typeref:typename:void
 setProcessNoise	AIMING_MODULES/node_kalman_filter.cpp	/^void KalmanPixelTracker<2>::setProcessNoise(float LevelNoize, float dt)$/;"	f	class:KalmanPixelTracker	typeref:typename:void
 setProcessNoise	AIMING_MODULES/node_kalman_filter.cpp	/^void KalmanPixelTracker<3>::setProcessNoise(float dt, float sigmaJerk)$/;"	f	class:KalmanPixelTracker	typeref:typename:void
+setProcessRTSP	controller_process_class.cpp	/^void ProcessControllerClass::setProcessRTSP() $/;"	f	class:ProcessControllerClass	typeref:typename:void
 setProcessScheme	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::setProcessScheme(int Scheme)$/;"	f	class:AimingClass	typeref:typename:void
 setRadialAxis	gui_sources/qcustomplot.cpp	/^void QCPPolarGrid::setRadialAxis(QCPPolarAxisRadial *axis)$/;"	f	class:QCPPolarGrid	typeref:typename:void
 setRadialPen	gui_sources/qcustomplot.cpp	/^void QCPPolarGrid::setRadialPen(const QPen &pen)$/;"	f	class:QCPPolarGrid	typeref:typename:void
@@ -12020,6 +12046,7 @@ setScheme	gui_sources/widget_device_control.cpp	/^void WidgetDeviceControl::setS
 setScheme1	controller_process_class.cpp	/^void ProcessControllerClass::setScheme1()$/;"	f	class:ProcessControllerClass	typeref:typename:void
 setScheme2	controller_process_class.cpp	/^void ProcessControllerClass::setScheme2()$/;"	f	class:ProcessControllerClass	typeref:typename:void
 setScheme3	controller_process_class.cpp	/^void ProcessControllerClass::setScheme3()$/;"	f	class:ProcessControllerClass	typeref:typename:void
+setSchemeCalibration	controller_process_class.cpp	/^void ProcessControllerClass::setSchemeCalibration(int number)$/;"	f	class:ProcessControllerClass	typeref:typename:void
 setSelectable	gui_sources/qcustomplot.cpp	/^void QCPAbstractItem::setSelectable(bool selectable)$/;"	f	class:QCPAbstractItem	typeref:typename:void
 setSelectable	gui_sources/qcustomplot.cpp	/^void QCPAbstractLegendItem::setSelectable(bool selectable)$/;"	f	class:QCPAbstractLegendItem	typeref:typename:void
 setSelectable	gui_sources/qcustomplot.cpp	/^void QCPAbstractPlottable::setSelectable(QCP::SelectionType selectable)$/;"	f	class:QCPAbstractPlottable	typeref:typename:void
@@ -12328,6 +12355,7 @@ signalReset	build/ImageProcProject_autogen/VVJNAS6J2C/moc_aiming_class.cpp	/^voi
 signalResetSource	build/ImageProcProject_autogen/IUOK47BH6O/moc_interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::signalResetSource()$/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
 signalStart	build/ImageProcProject_autogen/5KVH3X42GB/moc_module_image_processing.cpp	/^void ModuleImageProcessing::signalStart()$/;"	f	class:ModuleImageProcessing	typeref:typename:void
 signalStart	build/ImageProcProject_autogen/IUOK47BH6O/moc_interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::signalStart()$/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
+signalStart	build/ImageProcProject_autogen/VVJNAS6J2C/moc_aiming_monitoring_module.cpp	/^void WorkerMonitoring::signalStart(bool _t1)$/;"	f	class:WorkerMonitoring	typeref:typename:void
 signalStartGenerate	build/ImageProcProject_autogen/32XWV2YE36/moc_sinus_generator_class.cpp	/^void SinusGeneratorClass::signalStartGenerate()$/;"	f	class:SinusGeneratorClass	typeref:typename:void
 signalStartMove	build/ImageProcProject_autogen/XWFUSFUWCP/moc_device_rotary_interface.cpp	/^void SinusMoveModule::signalStartMove(bool _t1)$/;"	f	class:SinusMoveModule	typeref:typename:void
 signalStateActive	build/ImageProcProject_autogen/VVJNAS6J2C/moc_aiming_class.cpp	/^void AimingClass::signalStateActive()$/;"	f	class:AimingClass	typeref:typename:void
@@ -12478,6 +12506,8 @@ slotProcessImage	IMAGE_PROCESSING/tracker_template.cpp	/^void ImageTrackerTempla
 slotProcessLoop1	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop1()$/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop2	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop2()$/;"	f	class:AimingClass	typeref:typename:void
 slotProcessLoop3	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoop3() $/;"	f	class:AimingClass	typeref:typename:void
+slotProcessLoopTest	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoopTest()$/;"	f	class:AimingClass	typeref:typename:void
+slotProcessLoopTest2	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotProcessLoopTest2() $/;"	f	class:AimingClass	typeref:typename:void
 slotReadData	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.cpp	/^void CANConnectionEngine::slotReadData()$/;"	f	class:CANConnectionEngine	typeref:typename:void
 slotReadData	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_canopen_interface.cpp	/^void CANOpenConnectionEngine::slotReadData()$/;"	f	class:CANOpenConnectionEngine	typeref:typename:void
 slotReadData	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_tcp_interface.cpp	/^void TCPConnectionEngine::slotReadData()$/;"	f	class:TCPConnectionEngine	typeref:typename:void
@@ -12520,23 +12550,18 @@ slotSetOffset	UTILITIES/sinus_generator_class.h	/^	void slotSetOffset(float Valu
 slotSetOffset	UTILITIES/sinus_generator_class.h	/^	void slotSetOffset(float Value1, float Value2 ) { Offset.first = Value1; Offset.second = Value2/;"	f	class:SinusGeneratorClass	typeref:typename:void
 slotSetParam	UTILITIES/COMMON/interface_node_signal_adapter.h	/^    void slotSetParam(float param) { if(NodeState) param >> *NodeState;}$/;"	f	class:NodeParamSignalAdapter	typeref:typename:void
 slotSetPhaseOffset	UTILITIES/sinus_generator_class.cpp	/^void SinusGeneratorClass::slotSetPhaseOffset(float Offset, float Offset2)$/;"	f	class:SinusGeneratorClass	typeref:typename:void
-slotSetProcessAiming	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessAiming(bool OnOff)$/;"	f	class:ProcessControllerClass	typeref:typename:void
-slotSetProcessAiming2	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessAiming2(bool OnOff) { }$/;"	f	class:ProcessControllerClass	typeref:typename:void
-slotSetProcessCalibration	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessCalibration(bool OnOff)$/;"	f	class:ProcessControllerClass	typeref:typename:void
-slotSetProcessCalibration2	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessCalibration2(bool OnOff)$/;"	f	class:ProcessControllerClass	typeref:typename:void
-slotSetProcessCamera	controller_process_class.cpp	/^void ProcessControllerClass::slotSetProcessCamera (bool OnOff) $/;"	f	class:ProcessControllerClass	typeref:typename:void
 slotSetSignal	UTILITIES/COMMON/interface_node_signal_adapter.h	/^    void slotSetSignal() { NodeState->setEnable(true,Number); }$/;"	f	class:NodeSignalAdapter	typeref:typename:void
 slotSetWindowSize	gui_sources/widget_adjustable.cpp	/^void AdjustableLabel::slotSetWindowSize(int FontSize)$/;"	f	class:AdjustableLabel	typeref:typename:void
 slotSetWindowSize	gui_sources/widget_adjustable.cpp	/^void WidgetAdjustable::slotSetWindowSize(int FontSize)$/;"	f	class:WidgetAdjustable	typeref:typename:void
 slotSize	UTILITIES/COMMON/arduino_json.h	/^  constexpr static size_t slotSize = sizeof(SlotData);$/;"	m	class:ResourceManager	typeref:typename:size_t
 slotStartGenerate	UTILITIES/sinus_generator_class.cpp	/^void SinusGeneratorClass::slotStartGenerate(bool StartStop)$/;"	f	class:SinusGeneratorClass	typeref:typename:void
-slotStartProcessRTSP	controller_process_class.cpp	/^void ProcessControllerClass::slotStartProcessRTSP (bool OnOff) $/;"	f	class:ProcessControllerClass	typeref:typename:void
 slotStartProcessing	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotStartProcessing() $/;"	f	class:AimingClass	typeref:typename:void
 slotStartSendTest	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  void slotStartSendTest(bool OnOff) {if(deviceCAN == nullptr) return; if(OnOff) timerSendTest.s/;"	f	class:CANTestMessage	typeref:typename:void
 slotStartStream	CAMERA_INTERFACE/interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::slotStartStream() { timerGetFrame.start(20); qDebug() << "[ START/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
+slotStartWork	AIMING_MODULES/aiming_monitoring_module.h	/^    void slotStartWork(bool OnOff) { startWork(OnOff); }$/;"	f	class:WorkerMonitoring	typeref:typename:void
 slotStopProcessing	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotStopProcessing() $/;"	f	class:AimingClass	typeref:typename:void
 slotStopStream	CAMERA_INTERFACE/interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::slotStopStream()  { timerGetFrame.stop(); }$/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
-slotWorker	AIMING_MODULES/aiming_monitoring_module.h	/^    void slotWorker() { *CoordSource >> PassFilter >> *CoordSink; }$/;"	f	class:WorkerMonitoring	typeref:typename:void
+slotWorker	AIMING_MODULES/aiming_monitoring_module.h	/^    void slotWorker() { *CoordSource >> *CoordSink; }$/;"	f	class:WorkerMonitoring	typeref:typename:void
 slot_	UTILITIES/COMMON/arduino_json.h	/^  VariantData* slot_;$/;"	m	class:CollectionIterator	typeref:typename:VariantData *
 slots	PYTORCH_PROCESSING/TorchProcessing.h	/^#define slots /;"	d
 slots	ROTATE_OPTIMIZATION/RotationContainerLib/RotateOperationContainer.h	/^#define slots /;"	d
@@ -12644,8 +12669,8 @@ startRecording	IMAGE_PROCESSING/module_generator_aim.h	/^    bool startRecording
 startSelection	gui_sources/qcustomplot.cpp	/^void QCPSelectionRect::startSelection(QMouseEvent *event)$/;"	f	class:QCPSelectionRect	typeref:typename:void
 startServerProcess	stream_video_rtsp.h	/^  void startServerProcess() { if(FLAG_INIT_DONE) threadServer.detach(); }$/;"	f	class:VideoStreamRTSP	typeref:typename:void
 startString	UTILITIES/COMMON/arduino_json.h	/^  void startString() {$/;"	f	class:StringBuilder	typeref:typename:void
-startWork	AIMING_MODULES/aiming_monitoring_module.h	/^    void startWork(bool OnOff, int Frequency = 0) $/;"	f	class:WorkerMonitoring	typeref:typename:void
-startWork	AIMING_MODULES/aiming_monitoring_module.h	/^  void startWork(bool OnOff, int Frequency = 0) $/;"	f	class:ModuleCoordMonitoring	typeref:typename:void
+startWork	AIMING_MODULES/aiming_monitoring_module.h	/^    void startWork(bool OnOff) $/;"	f	class:WorkerMonitoring	typeref:typename:void
+startWork	AIMING_MODULES/aiming_monitoring_module.h	/^  void startWork(bool OnOff) { emit Worker.signalStart(OnOff); }$/;"	f	class:ModuleCoordMonitoring	typeref:typename:void
 state	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures_rotary.h	/^   uint8_t state;   \/\/ байт состояния системы$/;"	m	struct:SystemState	typeref:typename:uint8_t
 staticMetaObject	build/ImageProcProject_autogen/32XWV2YE36/moc_sinus_generator_class.cpp	/^Q_CONSTINIT const QMetaObject SinusGeneratorClass::staticMetaObject = { {$/;"	m	class:SinusGeneratorClass	typeref:typename:Q_CONSTINIT const QMetaObject
 staticMetaObject	build/ImageProcProject_autogen/47QTUNBEOO/moc_engine_can_interface.cpp	/^Q_CONSTINIT const QMetaObject CANConnectionEngine::staticMetaObject = { {$/;"	m	class:CANConnectionEngine	typeref:typename:Q_CONSTINIT const QMetaObject

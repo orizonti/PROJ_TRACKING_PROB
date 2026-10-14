@@ -51,6 +51,13 @@ public:
 
    ~ImageTrackerCentroid();
 
+
+    void SetThreshold(float Value) override 
+    {
+      ThresholdInv = 255.0*Value/100;
+      qDebug() << TAG_NAME.c_str() << "[THRESHOLD INV]" << Value;
+    };
+
     static int CounterTrackers;
            int NumberTracker = 0;
      bool operator==(ImageTrackerCentroid& Tracker) { return NumberTracker = Tracker.NumberTracker; };
@@ -71,13 +78,19 @@ public:
     cv::Ptr<cv::BackgroundSubtractor> backSubstractor;
     bool FLAG_SUBSTRACT_BACKGROUND = false;
 
+    void preprocessImage(cv::Mat& Image);
     bool processImage (cv::Mat& Image, cv::Rect& ROI);
     void processImage2(cv::Mat& Image, cv::Rect& ROI);
     void correctOutput();
     void checkTrack();
     void resetState() override;
 
+    float getThresholdInv (cv::Mat& Image);
+    float getThresholdInv2(cv::Mat& Image);
     float getThreshold(cv::Mat& Image);
+    float getThreshold2(cv::Mat& Image);
+    float getThreshold3(cv::Mat& Image);
+
     bool getFeatures(cv::Mat& Image);
     bool getCentroid(cv::Mat& Image);
 
@@ -105,7 +118,12 @@ public:
     //====================================================
     double MinPixel;
     double MaxPixel;
+     float ThresholdInv = 10;
      float Threshold = 100;
+     float ThresholdMin = 10;
+     float ThresholdBase = 100;
+     float ThresholdOpt = 100;
+     float ThresholdBaseLevel = 0.6;
      float ThresholdExposure = 255*SizeROI*SizeROI*0.3;
 
      cv::Rect rectObjectLast{1,1,SizeROI-1,SizeROI-1};

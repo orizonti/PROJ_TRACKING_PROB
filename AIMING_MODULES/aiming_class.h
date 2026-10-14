@@ -129,10 +129,11 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
     }};
 
   NodeCoordGain<float> GainPixelAngle{0.01322};
+  NodeCoordGain<float> GainRemote{0.001322};
 
   std::pair<int,int> CoordOffset = SettingsRegister::GetPair("AIMING_OFFSET");
   std::vector<float> GainList {0.5,
-                               0.0,
+                               0.2,
                                1.0,
                                2.0,
                                1.0,
@@ -172,6 +173,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   KalmanPixelTracker<2> FilterKalman2_2{{1.0f/freqSensor, 2.0f, 1.0f}};
   KalmanPixelTracker<3> FilterKalman3_2{{1.0f/freqSensor, 0.1f, 10.0f, 5.0f,100.0f,500.0f}};
 
+
   NodeCoordAvarageStep<float> AvarageStep{8};
 
   void setCommand(CommandDevice<0> Command);
@@ -184,7 +186,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setResume();
 
   void clearQueue();
-  
+  float Ratio = 1;  
 
   MeasurePeriodNode FrameMeasureDeviceInput;
   MeasurePeriodNode FrameMeasureInput;
@@ -222,6 +224,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void slotProcessLoop1(); //INTEGRATOR
   void slotProcessLoop2(); //PID_CONTROL LARGE_STEP
   void slotProcessLoop3(); //SENSOR CONTROL WITH KALMAN
+  void slotProcessLoopTest(); //SENSOR CONTROL WITH KALMAN
+  void slotProcessLoopTest2(); //SENSOR CONTROL WITH KALMAN
                            
   void slotProcessDirect1(); //DIRECT CONTROL PIXEL_ANGLE
   void slotProcessDirect2(); //DIRECT CONTROL PIXEL_ANGLE MANUAL

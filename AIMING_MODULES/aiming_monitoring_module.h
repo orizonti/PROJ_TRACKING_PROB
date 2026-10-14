@@ -25,6 +25,7 @@ class WorkerMonitoring : public QObject
     CoordSource = Source;
 
     QObject::connect(&timerSendState, SIGNAL(timeout()), this, SLOT(slotWorker()));
+    QObject::connect(this, SIGNAL(signalStart(bool)), this, SLOT(slotStartWork(bool)), Qt::QueuedConnection);
     timerSendState.setInterval(5);
     }
     ~WorkerMonitoring() {};
@@ -33,18 +34,26 @@ class WorkerMonitoring : public QObject
     PassCoordClass<float>* CoordSink = nullptr;
     PassCoordClass<float>* CoordSource = nullptr;
     NodeCoordPassFilterSame<float> PassFilter;
+    void moveToThread(QThread* thread)
+    {
+            QObject::moveToThread(thread);
+      timerSendState.moveToThread(thread);
+    }
 
     void setFrequency(int8_t value) { timerSendState.setInterval(1000/value); }
-    void startWork(bool OnOff, int Frequency = 0) 
+    void startWork(bool OnOff) 
     { 
-      if(Frequency) timerSendState.start(1000/Frequency);  
-               else timerSendState.start();
-
-      qDebug() << "[WORKER MONITORING]" << "[ START WORK ]"; 
+      timerSendState.start();
+      //qDebug() << "[WORKER MONITORING]" << "[ START WORK ]" << "[PERIOD]" << timerSendState.interval(); 
     }  
 
     public slots:
-    void slotWorker() { *CoordSource >> PassFilter >> *CoordSink; }
+    //void slotWorker() { *CoordSource >> PassFilter >> *CoordSink; }
+    void slotWorker() { *CoordSource >> *CoordSink; }
+    void slotStartWork(bool OnOff) { startWork(OnOff); }
+
+    signals:
+    void signalStart(bool OnOff);
 };
 
 template<int NUM>
@@ -60,7 +69,9 @@ public:
 
   explicit ModuleCoordMonitoring(std::shared_ptr<T_CONNECTION> Connection, int NumberModule): 
     DEVICE_INTERFACE(Connection, QString("[COORD_MONITOR_%1]").arg(NumberModule))
-	{ StateMonitoring.Number = NumberModule; }
+	{ 
+    StateMonitoring.Number = NumberModule; 
+  }
 
 	~ModuleCoordMonitoring() { };
 
@@ -69,23 +80,26 @@ public:
   std::shared_ptr<NodeCoordSignalAdapter> PortCoord = std::make_shared<NodeCoordSignalAdapter>();
                          WorkerMonitoring Worker{PortCoord.get(),this} ;
   CommandMonitoring<NUM> StateMonitoring;
+  MeasurePeriodNode MeasurePeriod;
+
+  void moveToThread(QThread* thread) { Worker.moveToThread(thread); }
+
+  void setFrequency(int Freq) { Worker.setFrequency(Freq); }
 
 	void setInput(const QPair<float, float>& Coord) override 
   {  
-    //qDebug() << TAG_NAME.toStdString().c_str() << "[SEND]" << Coord.first << Coord.second << QThread::currentThread();
-    StateMonitoring.Command = Coord; this->sendCommand(StateMonitoring); };
+    MeasurePeriod++;
+    //qDebug() << TAG_NAME.toStdString().c_str() << "[SEND]" << Coord.first << Coord.second << MeasurePeriod.getMilliseconds();
+
+    StateMonitoring.Command = Coord; 
+    this->sendCommand(StateMonitoring); };
 
   void linkToModule(std::shared_ptr<NodeCoordSignalAdapter> Module) 
   { 
-    //Module->moveToThread(QThread::currentThread());
     PortCoord->linkPeers(Module.get());
   }
 
-  void startWork(bool OnOff, int Frequency = 0) 
-  { 
-    Worker.startWork(OnOff, Frequency); 
-  }
-
+  void startWork(bool OnOff) { emit Worker.signalStart(OnOff); }
 };
 
 

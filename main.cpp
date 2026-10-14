@@ -43,7 +43,8 @@ template<> constinit const int TypeRegister<RequestAiming          >::TYPE_ID{4 
 template<> constinit const int TypeRegister<CommandCheckConnection >::TYPE_ID{5 };
 template<> constinit const int TypeRegister<CommandMonitoring<0>   >::TYPE_ID{6 };
 template<> constinit const int TypeRegister<CommandMonitoring<1>   >::TYPE_ID{7 };
-template<> constinit const int TypeRegister<RequestState<0,int32_t>   >::TYPE_ID{9 };
+template<> constinit const int TypeRegister<RequestState<0,int32_t>>::TYPE_ID{9 };
+template<> constinit const int TypeRegister<CommandSetPair<10>     >::TYPE_ID{10};
 
 template<> constinit const int TypeRegister<CommandSetTwoPair<0>>::TYPE_ID{8 };
 
@@ -138,6 +139,8 @@ int main(int argc, char* argv[])
   TypeRegister<RequestDeviceLaserPointer>::registerType("REQUEST_LASER_POINTER");
    TypeRegister<CommandCheckConnection  >::registerType("CHECK_CONNECTION");
    TypeRegister<CommandSetTwoPair<0>  >::registerType("COMMAND_ROTATE_CALIBRATION");
+
+  TypeRegister<CommandSetPair<10>   >    ::registerType("SET_ERROR_REMOTE"); 
                 TypeRegister<SystemState>::registerType("SystemStateRotary"); 
                TypeRegister <ControlTX  >::registerType("ControlTXRotary");
                 TypeRegister<ControlRX  >::registerType("ControlRXRotary");
@@ -206,12 +209,6 @@ int main(int argc, char* argv[])
 
   ProcessControllerClass*  ProcessController = ProcessControllerClass::GetInstance();
                            ProcessController->setParent(&WindowTableGroup);
-
-
-                           ProcessController->slotSetProcessAiming(true);
-                           //ProcessController->slotSetProcessCalibration(true);
-                           //ProcessController->slotSetProcessCalibration2(true);
-                           //ProcessController->slotSetProcessCamera(true);
 
   WindowProc1Control->linkToDevice(ProcessControllerClass::ModuleImageProc1);
   WindowProc2Control->linkToDevice(ProcessControllerClass::ModuleImageProc2);

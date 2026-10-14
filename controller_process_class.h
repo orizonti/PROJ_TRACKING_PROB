@@ -94,6 +94,8 @@ void printInfo();
 void initMessageDispatchers();
 void initProcessCalibration();
 
+MeasurePeriodNode MeasurePeriod;
+
 //=============================================================
 static std::shared_ptr<TypeCamera>      DeviceCamera;
 static constexpr int TypeCameraUsed = USE_CAMERA_TYPE; 
@@ -119,6 +121,8 @@ static std::shared_ptr<UDPConnectionEngine    > ConnectionRotaryUDP;
 static std::shared_ptr<UDPConnectionEngine    > ConnectionProcessorUDP;
 
 static std::shared_ptr<CANConnectionEngine    > ConnectionCAN;
+static std::shared_ptr<CANConnectionEngine    > ConnectionCAN2;
+
 static std::shared_ptr<CANOpenConnectionEngine> ConnectionCAN_OPEN;
 static std::shared_ptr<UARTConnectionEngine   > ConnectionUART;
 static std::shared_ptr<EmptyConnectionEngine   > ConnectionEmpty;
@@ -131,6 +135,9 @@ static std::shared_ptr<DispatcherType>          Dispatcher2 ;
 
 static std::shared_ptr<MessageStorageInterface> RingBuffer3 ;
 static std::shared_ptr<DispatcherType>          Dispatcher3 ;
+
+static std::shared_ptr<MessageStorageInterface> RingBuffer4 ;
+static std::shared_ptr<DispatcherType>          Dispatcher4 ;
 //static std::shared_ptr<DispatcherType2>          Dispatcher3 ; //PLATFORM MAGNITOGORSK
 //=============================================================
 static std::shared_ptr<VideoStreamRTSP>      ModuleVideoOutput;
@@ -147,8 +154,6 @@ std::vector<std::shared_ptr<ModuleImageProcessing>> ModulesActive;
     void operator=(const ProcessControllerClass& Copy) = delete;
 
 ProcessStateList ProcessState{ProcessStateList::ProcessAiming};
-void StopAllProcess();
-void DeleteModulesLinks();
 
 private:
     static ProcessControllerClass* ProcessControllerInstance;
@@ -166,15 +171,17 @@ void setScheme1(); //MAIN SCHEME
 void setScheme2(); //CONTROL CENTOID
 void setScheme3(); //CONTROL TEMPLATE
 
-public slots:
+public:
 
-void slotSetProcessCamera(bool OnOff);
-void slotSetProcessAiming(bool OnOff);
-void slotSetProcessAiming2(bool OnOff);
-void slotStartProcessRTSP(bool OnOff);
+void setProcessCamera();
+void setProcessAiming();
+void setProcessRTSP();
 
-void slotSetProcessCalibration(bool OnOff);
-void slotSetProcessCalibration2(bool OnOff);
+void setProcessCalibration(std::shared_ptr<PassCoordClass<float>> In, 
+                           std::shared_ptr<PassCoordClass<float>> Out, 
+                           std::pair<int,int> Null, float Ampl, float Tolerance);
+
+void setSchemeCalibration(int number);
 
 
 signals:

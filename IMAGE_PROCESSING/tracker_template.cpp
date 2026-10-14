@@ -47,7 +47,7 @@ void ImageTrackerTemplate::slotProcessImage()
 
 void ImageTrackerTemplate::ProcessInput()
 {
-  ImageProcessing = ImageProcessing*2.5;
+  ImageProcessing = ImageProcessing*1.0;
                     NodeTracker.trackObject(ImageProcessing); 
   CoordsObject[COORD_STABLE] = NodeTracker.GetObjectPos();
    RectsObject[0] = NodeTracker.GetObjectRect(); 

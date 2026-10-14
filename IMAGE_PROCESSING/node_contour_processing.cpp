@@ -14,6 +14,13 @@ ContoursProcessorClass::ContoursProcessorClass()
 
 void ContoursProcessorClass::SetImage(const cv::Mat& Image)
 {
+   if(ContoursMask.empty()) 
+   {
+     ContoursMask     = cv::Mat::zeros(Image.size(), CV_8UC1);
+     ContoursImage    = cv::Mat::zeros(Image.size(), CV_8UC1);
+     ContoursImageInv = cv::Mat::zeros(Image.size(), CV_8UC1);
+   }
+
    rectImage.width  = Image.cols-rectImage.x*2;
    rectImage.height = Image.rows-rectImage.y*2; ContoursCount = 0;
    //qDebug() << TAG_NAME.c_str() << "[RECT]" << rectImage.x << rectImage.y << rectImage.width << rectImage.height;
@@ -23,7 +30,11 @@ void ContoursProcessorClass::SetImage(const cv::Mat& Image)
    Contours.clear();
 
 	cv::findContours(Image,Contours,cv::RETR_EXTERNAL,cv::CHAIN_APPROX_SIMPLE); if(Contours.size() <= 0) return;
+  cv::drawContours(ContoursMask, Contours, -1, cv::Scalar(255), cv::FILLED);
+   cv::bitwise_not(ContoursMask, ContoursMaskInv);
 
+   Image.copyTo(ContoursImage,ContoursMask);
+   Image.copyTo(ContoursImageInv,ContoursMaskInv);
 
    auto ContourCurrent = ListContours.begin(); ListContoursEnd = ContourCurrent; 
    auto ContourLast    = ListContours.begin(); 

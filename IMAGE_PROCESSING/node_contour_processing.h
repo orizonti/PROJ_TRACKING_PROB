@@ -29,6 +29,12 @@ class ContoursProcessorClass
     int minLimit = 3*3;
     int maxLimit = 100*100;
     int maxDistance = 100;
+    ContoursProcessorClass& operator()(int bottomLimit) { minLimit = bottomLimit; return *this; } 
+
+    cv::Mat ContoursMask;
+    cv::Mat ContoursMaskInv;
+    cv::Mat ContoursImage;
+    cv::Mat ContoursImageInv;
 
     std::vector<ContourData> ListContours{20};
     std::vector<ContourData> ListContoursJoined{20};
@@ -41,7 +47,7 @@ class ContoursProcessorClass
 
     void SetImage(const cv::Mat& Image);
     void reset();
-    bool isFound() { return ContoursCount > 0; } 
+    bool isFound(int Limit = 5) { return ContoursCount > 0 && ContoursCount <= Limit; } 
      int countContours();
     void sortDistance();
     void sortArea();

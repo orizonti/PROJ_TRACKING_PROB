@@ -66,7 +66,8 @@ void PIDClass::setGain(float gain, int number)
 {
   if(number >= GainList.size()) return;
 
-  GainList[number] = gain; qDebug() << "[PID SET]" << gain << "[NUMBER]" << number;
+  MaxList[number] = gain; qDebug() << "[PID SET]" << gain << "[NUMBER]" << number;
+  GainList[number] = gain; 
 }
 
 

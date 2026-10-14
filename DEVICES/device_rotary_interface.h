@@ -141,11 +141,21 @@ public:
 	~DeviceRotaryControl() { qDebug() << TAG_NAME << "DELETE"; }
   //================================================
   std::vector<std::shared_ptr<DeviceControlAdapter<DEVICE_TYPE>>> ControlPort;
-
   std::vector<std::shared_ptr<PassCoordClass<float>>> getPorts() override 
   { 
     decltype(getPorts()) Ports; for(auto& port: ControlPort)  Ports.push_back(port); 
                   return Ports; }
+
+
+  std::shared_ptr<DeviceGenericInterface<ConnectionInterface,CommandSetPair<0>, 
+                                                             CommandSetPair<0>>> PortRemote = nullptr;
+  void linkTo(std::shared_ptr<ConnectionInterface> connection)
+  {
+    qDebug() << TAG_NAME.toStdString().c_str() << "[LINK TO ]" << typeid(connection).name();
+    PortRemote = std::make_shared<DeviceGenericInterface<ConnectionInterface,
+                                    CommandSetPair<0>, 
+                                    CommandSetPair<0>>>(connection);
+  }
 
 
 	std::array<QPair<float, float>,2> Limits
@@ -230,9 +240,11 @@ public:
 	void setMode  (CONTROL_PARAM Mode); 
 	void setPositonMode() { setMode(CONTROL_PARAM::POS); };
 	void setVelocityMode(){ setMode(CONTROL_PARAM::VEL); };
+  MeasurePeriodNode MeasurePeriod;
 
   void putMessage(T_MESSAGE Message) override 
   {
+    MeasurePeriod++;
      PositionDevice.first = Message[0]*GainSensorPos - PositionOffset.first;
     PositionDevice.second = Message[1]*GainSensorPos - PositionOffset.second;
   
@@ -241,9 +253,12 @@ public:
     VelocityDevice.second = Message[3]*GainSensorPos;
 
     PassCoordClass<float>::passCoord();
-    //qDebug() << OutputFilter::Filter(200) << TAG_NAME.toStdString().c_str() << "[GET POS]" 
-    //                                      << PositionDevice.first
-    //                                      << PositionDevice.second;
+    //if(PortRemote) PortRemote->sendCommand(PositionDevice);
+
+//    qDebug() << OutputFilter::Filter(200) << TAG_NAME.toStdString().c_str() << "[GET POS]" 
+//                                          << PositionDevice.first
+//                                          << PositionDevice.second 
+//                                          << "[PERIOD]" << MeasurePeriod.getMilliseconds();
   }; 
   //===============================================================================================
 
