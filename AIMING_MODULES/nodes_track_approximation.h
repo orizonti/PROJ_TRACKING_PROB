@@ -81,8 +81,10 @@ class PolynomApproximation: public GenericApproximation
 
     void operator=(const PolynomApproximation<NUM_PARAM>& copy);
     bool isLoaded() override { return IndexInput == SizeWindow;}
-
     void reset(); 
+
+    bool isValid() { return isApproxValid; } 
+    bool isApproxValid = false;
 
     Eigen::MatrixXd A_MAT1;
     Eigen::MatrixXd A_MAT3;
@@ -123,8 +125,9 @@ const std::pair<float,float>& PolynomApproximation<NUM_PARAM>::getFutureStep()
     posFuture.second = trackPolynom[2]*std::pow(posFuture.first,2) +
                        trackPolynom[1]*posFuture.first +
                        trackPolynom[0];
+
+    if(isValid()) return posFuture; else return posLast;
     //qDebug() << "POS LAST: " << posLast.first << posLast.second << "FUTURE: " << posFuture.first << posFuture.second; 
-    return posFuture;
 }
 
 template<int NUM_PARAM>

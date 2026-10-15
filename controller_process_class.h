@@ -47,10 +47,10 @@ using TypeCamera = CameraInterfaceUniversal;
 using CommandPlatform = MessageGenericExt<ControlTX, MESSAGE_HEADER_ROTARY>;
 
 using TypeRotaryPlatform     = DeviceRotaryControl<UDPConnectionEngine    , CommandPlatform, ControlRX>;
-using TypeRotaryPlatform2    = DeviceRotaryControl<CANOpenConnectionEngine, CommandSetPosRotary, RequestPosRotaryInt>;
-using TypeRotaryMirrorRemote = DeviceRotaryControl<EmptyConnectionEngine  , CommandSetPosRotary, RequestPosRotary>;
+using TypeRotaryPlatform2    = DeviceRotaryControl<CANOpenConnectionEngine, CommandSetPair<0>, RequestPosRotaryInt>;
+using TypeRotaryMirrorRemote = DeviceRotaryControl<EmptyConnectionEngine  , CommandSetPair<0>, RequestPosRotary>;
 
-using TypeRotaryScanator = DeviceRotaryControl<CANConnectionEngine  , CommandSetPosRotary, CommandSetPosRotary>;
+using TypeRotaryScanator = DeviceRotaryControl<CANConnectionEngine  , CommandSetPair<0>, CommandSetPair<0>>;
 
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_PLATFORM)
 using TypeDeviceRotary    = TypeRotaryPlatform;
@@ -166,10 +166,12 @@ QThread ThreadProcess4;
 QThread ThreadProcessAiming;
 QThread ThreadCamera;
 QThread ThreadUtilite;
+StatisticValue<float> Stat1{20};
 
 void setScheme1(); //MAIN SCHEME
 void setScheme2(); //CONTROL CENTOID
 void setScheme3(); //CONTROL TEMPLATE
+void setScheme4(); //AIMING_REMOTE
 
 public:
 

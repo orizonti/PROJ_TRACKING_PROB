@@ -114,9 +114,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   float sizeWindowApprox = 60;
   float sizeRollbackApprox = 10;
   float sizeFutureStep = sizeRollbackApprox/sizeWindowApprox;
-  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.0001};
-  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,0.0001};
-
+  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,2};
+  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,2};
 
   NodeValueApprox<float> RangerImageApprox{0,1,0,0};
          RangerProcessor RangerImageProc;
@@ -129,7 +128,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
     }};
 
   NodeCoordGain<float> GainPixelAngle{0.01322};
-  NodeCoordGain<float> GainRemote{0.001322};
+  NodeCoordGain<float> GainRemote{0.00489};
 
   std::pair<int,int> CoordOffset = SettingsRegister::GetPair("AIMING_OFFSET");
   std::vector<float> GainList {0.5,
@@ -217,6 +216,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   
   std::mutex mutexInput;
   bool isInputAvailable=false;
+  
 
   void setInput (const QPair<float,float>& Coord) override;
   public slots:
@@ -224,8 +224,8 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void slotProcessLoop1(); //INTEGRATOR
   void slotProcessLoop2(); //PID_CONTROL LARGE_STEP
   void slotProcessLoop3(); //SENSOR CONTROL WITH KALMAN
-  void slotProcessLoopTest(); //SENSOR CONTROL WITH KALMAN
-  void slotProcessLoopTest2(); //SENSOR CONTROL WITH KALMAN
+  void slotProcessLoopTest(); 
+  void slotProcessLoopTest2();
                            
   void slotProcessDirect1(); //DIRECT CONTROL PIXEL_ANGLE
   void slotProcessDirect2(); //DIRECT CONTROL PIXEL_ANGLE MANUAL

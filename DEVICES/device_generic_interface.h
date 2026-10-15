@@ -7,6 +7,9 @@
 #include "message_struct_generic.h"
 #include "message_header_generic.h"
 #include "message_command_structures.h"
+#include "engine_can_interface.h"
+#include "debug_output_filter.h"
+
 
 class DeviceGenericHandleControl
 {
@@ -32,6 +35,67 @@ class DeviceGenericHandleControl
 
 template<typename T_CONNECTION, typename T_COMMAND, typename T_REQUEST>
 class DeviceGenericInterface : public DeviceGenericHandleControl
+{
+public:
+  DeviceGenericInterface(std::shared_ptr<T_CONNECTION> Connection, QString Name = "[ DEVICE ]"): TAG_NAME(Name) 
+	{ 
+		ConnectionDevice = Connection;
+	};
+	QString TAG_NAME;
+
+	~DeviceGenericInterface() {};
+
+  virtual void putMessage(T_REQUEST Request) {};
+
+	void setParam (uint16_t CommandID, float    CommandParam) override {} ;
+
+  void transmitMessage(const char* Message, int size, uint16_t param) { ConnectionDevice->slotSendMessage(Message,size, param); }
+
+	void sendCommand(QByteArray command) { ConnectionDevice->slotSendMessage(command); };
+	void sendCommand(T_COMMAND& commandToSend) 
+	{ 
+				  Command = commandToSend;
+				  Command.dumpToByteArray(MessageOutputBuffer);
+		ConnectionDevice->slotSendMessage(MessageOutputBuffer, TypeRegister<T_COMMAND>::TYPE_ID);
+    //qDebug() << TAG_NAME << "[ SEND COMMAND ] " << MessageOutputBuffer.toHex(); 
+	};
+
+	template<typename T> 
+	void sendCommand(const QPair<T,T>& data) { 
+								 Command.setData(data); 
+								 Command.dumpToByteArray(MessageOutputBuffer);
+			           ConnectionDevice->slotSendMessage(MessageOutputBuffer, TypeRegister<T_COMMAND>::TYPE_ID); 
+    //qDebug() << TAG_NAME << "[ SEND COMMAND ] " << MessageOutputBuffer.toHex(); 
+  };
+
+	template<typename T> 
+	void sendCommand(const QPair<T,T>& data, const QPair<T,T>& data2) { 
+								 Command.setData(data,data2); 
+								 Command.dumpToByteArray(MessageOutputBuffer);
+			           ConnectionDevice->slotSendMessage(MessageOutputBuffer, TypeRegister<T_COMMAND>::TYPE_ID); 
+
+    //qDebug() << TAG_NAME << "[ SEND COMMAND ] " << MessageOutputBuffer.toHex(); 
+  };
+
+  template<COMMAND_STANDART TYPE>
+	void sendCommand(TYPE& commandToSend) 
+	{
+		Command.DATA = commandToSend;
+		ConnectionDevice->slotSendMessage(Command.castToByteArray(), TypeRegister<T_COMMAND>::TYPE_ID);
+		//qDebug()<< TAG_NAME << "[ SEND STANDART COMMAND ]" << typeid(commandToSend).name();
+	};
+	
+protected:
+    std::shared_ptr<T_CONNECTION> ConnectionDevice = nullptr;
+    T_COMMAND Command;
+    T_REQUEST Request;
+
+    QByteArray MessageOutputBuffer;
+};
+
+
+template<typename T_CONNECTION, MESSAGE_STANDART T_COMMAND, typename T_REQUEST>
+class DeviceGenericInterface<T_CONNECTION,T_COMMAND,T_REQUEST> : public DeviceGenericHandleControl
 {
 public:
   DeviceGenericInterface(std::shared_ptr<T_CONNECTION> Connection, QString Name = "[ DEVICE ]"): TAG_NAME(Name) 
@@ -90,6 +154,7 @@ protected:
     QByteArray MessageOutputBuffer;
 };
 
+//template<typename T, MESSAGE_STANDART H> 
 
 
 //=========================================================
@@ -98,7 +163,8 @@ template<typename T, typename H> class MessageGenericExt;
 
 template<int NUM_DEVICE> struct CommandDevice;
 template<int NUM_DEVICE> struct RequestDevice;
-template<int NUM_DEVICE>  class MessageDeviceGeneric : public MessageGenericExt<CommandDevice<NUM_DEVICE>   ,MESSAGE_HEADER_EXT> { public: };
+template<int NUM_DEVICE>  class MessageDeviceGeneric : public MessageGenericExt<CommandDevice<NUM_DEVICE>   ,MESSAGE_HEADER_EXT> 
+{ public: };
 
 template<typename T_CONNECTION, int NUM_DEVICE>
 class DeviceGenericControl : public DeviceGenericInterface<T_CONNECTION, MessageDeviceGeneric<NUM_DEVICE> ,MessageDeviceGeneric<NUM_DEVICE> >

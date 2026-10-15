@@ -147,14 +147,14 @@ public:
                   return Ports; }
 
 
-  std::shared_ptr<DeviceGenericInterface<ConnectionInterface,CommandSetPair<0>, 
-                                                             CommandSetPair<0>>> PortRemote = nullptr;
+  std::shared_ptr<DeviceGenericInterface<ConnectionInterface,CommandSetPair<2>, 
+                                                             CommandSetPair<2>>> PortRemote = nullptr;
   void linkTo(std::shared_ptr<ConnectionInterface> connection)
   {
     qDebug() << TAG_NAME.toStdString().c_str() << "[LINK TO ]" << typeid(connection).name();
     PortRemote = std::make_shared<DeviceGenericInterface<ConnectionInterface,
-                                    CommandSetPair<0>, 
-                                    CommandSetPair<0>>>(connection);
+                                    CommandSetPair<2>, 
+                                    CommandSetPair<2>>>(connection);
   }
 
 
@@ -252,13 +252,8 @@ public:
      VelocityDevice.first = Message[2]*GainSensorPos;
     VelocityDevice.second = Message[3]*GainSensorPos;
 
-    PassCoordClass<float>::passCoord();
-    //if(PortRemote) PortRemote->sendCommand(PositionDevice);
+    PassCoordClass<float>::passCoord(); if(PortRemote) PortRemote->sendCommand(PositionDevice);
 
-//    qDebug() << OutputFilter::Filter(200) << TAG_NAME.toStdString().c_str() << "[GET POS]" 
-//                                          << PositionDevice.first
-//                                          << PositionDevice.second 
-//                                          << "[PERIOD]" << MeasurePeriod.getMilliseconds();
   }; 
   //===============================================================================================
 

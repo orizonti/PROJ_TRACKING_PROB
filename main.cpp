@@ -35,7 +35,7 @@
 void OpenCL_Init();
 
 
-template<> constinit const int TypeRegister<CommandSetPosRotary    >::TYPE_ID{0 };
+template<> constinit const int TypeRegister<CommandSetPair<0>      >::TYPE_ID{0 };
 template<> constinit const int TypeRegister<RequestPosRotary       >::TYPE_ID{1 };
 template<> constinit const int TypeRegister<CommandAiming1         >::TYPE_ID{2 };
 template<> constinit const int TypeRegister<CommandAiming2         >::TYPE_ID{3 };
@@ -43,10 +43,11 @@ template<> constinit const int TypeRegister<RequestAiming          >::TYPE_ID{4 
 template<> constinit const int TypeRegister<CommandCheckConnection >::TYPE_ID{5 };
 template<> constinit const int TypeRegister<CommandMonitoring<0>   >::TYPE_ID{6 };
 template<> constinit const int TypeRegister<CommandMonitoring<1>   >::TYPE_ID{7 };
+template<> constinit const int TypeRegister<CommandSetTwoPair<0>   >::TYPE_ID{8 };
 template<> constinit const int TypeRegister<RequestState<0,int32_t>>::TYPE_ID{9 };
-template<> constinit const int TypeRegister<CommandSetPair<10>     >::TYPE_ID{10};
+template<> constinit const int TypeRegister<CommandSetPair<1>     >::TYPE_ID{10};
+template<> constinit const int TypeRegister<CommandSetPair<2>     >::TYPE_ID{11};
 
-template<> constinit const int TypeRegister<CommandSetTwoPair<0>>::TYPE_ID{8 };
 
 template<> constinit const int TypeRegister<CommandDevice<0>   >::TYPE_ID{20 };
 template<> constinit const int TypeRegister<CommandDevice<1>   >::TYPE_ID{21 };
@@ -72,7 +73,7 @@ template<> class TypeRegisterSizes<sizeof(MESSAGE_HEADER_GENERIC)>
       static constexpr std::array<int,100> SIZES
       {
           sizeof(CommandDevice<0>         ),
-          sizeof(CommandSetPosRotary      ),
+          sizeof(CommandSetPair<0>        ),
           sizeof(RequestPosRotary         ),
           sizeof(CommandAiming1           ),
           sizeof(CommandAiming2           ),
@@ -125,7 +126,9 @@ int main(int argc, char* argv[])
 
   qDebug() << "===========================================================";
 
-  TypeRegister<CommandSetPosRotary  >    ::registerType("SET_POS_ROTARY"); 
+  TypeRegister<CommandSetPair<0>  >      ::registerType("SET_POS_ROTARY"); 
+  TypeRegister<CommandSetPair<1>  >      ::registerType("REMOTE_AIMING_ERROR"); 
+  TypeRegister<CommandSetPair<2>  >      ::registerType("ROTARY_SENSOR_POS"); 
   TypeRegister<RequestPosRotary  >       ::registerType("REQUEST_POS_SCANATOR");
   TypeRegister<CommandAiming1>           ::registerType("COMMAND_AIMING1");
   TypeRegister<CommandAiming2>           ::registerType("COMMAND_AIMING2");
@@ -140,7 +143,6 @@ int main(int argc, char* argv[])
    TypeRegister<CommandCheckConnection  >::registerType("CHECK_CONNECTION");
    TypeRegister<CommandSetTwoPair<0>  >::registerType("COMMAND_ROTATE_CALIBRATION");
 
-  TypeRegister<CommandSetPair<10>   >    ::registerType("SET_ERROR_REMOTE"); 
                 TypeRegister<SystemState>::registerType("SystemStateRotary"); 
                TypeRegister <ControlTX  >::registerType("ControlTXRotary");
                 TypeRegister<ControlRX  >::registerType("ControlRXRotary");
@@ -295,7 +297,7 @@ int main(int argc, char* argv[])
 
               //====================================================
                 //TestMessageTransmission TestTransmission;
-                //TestTransmission.addType<CommandSetPosRotary>();
+                //TestTransmission.addType<CommandSetPair<0>>();
                 //TestTransmission.addType<CommandSetPosScanator>();
                 //TestTransmission.addType<RequestPosRotary>();
                 //TestTransmission.addType<RequestPosScanator>();

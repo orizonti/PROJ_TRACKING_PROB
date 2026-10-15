@@ -121,6 +121,8 @@ ConnectionEmpty  = make_shared<EmptyConnectionEngine>();
 
 
 ConnectionCAN2          = make_shared<CANConnectionEngine>("can1");
+ConnectionCAN2->moveToThread(&ThreadProcess1);
+
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_SCANATOR)
 ConnectionCAN          = make_shared<CANConnectionEngine>("can0");
 #endif
@@ -197,7 +199,7 @@ DeviceRotary->setLimits({0,220 },{-20,20});
 DeviceRotary->setNull  ({-180,0});
 DeviceRotary->setGainDevice(5000);
 DeviceRotary->setPositionInit({ROTARY_NULL_X,ROTARY_NULL_Y});
-DeviceRotary->linkTo(ConnectionCAN2);
+//DeviceRotary->linkTo(ConnectionCAN2);
 
 //DeviceRotary->ModuleMoveSinus.setFreq(0.2);
 //DeviceRotary->ModuleMoveSinus.setAmplitude(20*5000);
@@ -394,6 +396,26 @@ void ProcessControllerClass::setScheme3()
    ModulesActive.push_back(ModuleImageProc2);
 }
 
+void ProcessControllerClass::setScheme4()
+{
+
+   DeviceCamera | ModuleImageProc2;                     
+                  DeviceRotary | ModuleAiming1->PortSetPosDevice;
+
+   DeviceCamera | ModuleImageProc4 | ModuleImageProc2; ModuleAiming1 | DeviceRotary;
+                  
+   //ModuleImageProc2->PortOutput[0] | ModuleImageProc1->PortInput[0];
+   //ModuleAiming1->NodeSignalStep | ModuleImageProc1->NodeSignalStep;
+   
+   ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
+   ModuleAiming1->NodeSignalStep | ModuleImageProc4->NodeSignalStep;
+
+
+     //ModuleImageProc1->SetStateWork(); ModulesActive.push_back(ModuleImageProc1);
+     ModuleImageProc2->SetStateWork(); ModulesActive.push_back(ModuleImageProc2);
+     ModuleImageProc4->SetStateWork(); ModulesActive.push_back(ModuleImageProc4);
+}
+
 void ProcessControllerClass::setProcessAiming()
 {
   QThread::msleep(100);
@@ -414,6 +436,7 @@ void ProcessControllerClass::setProcessAiming()
     case 0:  setScheme1(); break;
     case 1:  setScheme2(); break;
     case 2:  setScheme3(); break;
+    case 3:  setScheme4(); break;
   }
   //=====================================================
 
@@ -462,9 +485,9 @@ void ProcessControllerClass::initMessageDispatchers()
 {
 qDebug() << "===============================================";
 
-Dispatcher->AppendCallback<CommandSetPosRotary>( [this](MessageType& message)
+Dispatcher->AppendCallback<CommandSetPair<0>>( [this](MessageType& message)
                   {
-                     auto data = DispatcherType::ExtractData<CommandSetPosRotary>(&message);
+                     auto data = DispatcherType::ExtractData<CommandSetPair<0>>(&message);
                      this->DeviceRotary->moveToPos(data->Command); 
                      //qDebug() << OutputFilter::Filter(10) << "SET POS ROTARY: " << data->Command.first << data->Command.second;
                      qDebug() << "[ SET POS ROTARY ]" << data->Command.first << data->Command.second;
@@ -561,26 +584,26 @@ Dispatcher->AppendCallback<CommandDevice<3>>( [this](MessageType& message)
 
 
 Dispatcher3->AppendCallback<RequestState<0,int32_t>>( [this](MessageType& message)
-                  {
-                     auto data = DispatcherType::ExtractData<RequestState<0,int32_t>>(&message);
-                     //qDebug() << OutputFilter::Filter(200) << "[ ROTARY POS ]" << data->Param1/5000 << data->Param2/5000;
-                     DeviceRotary->putMessage(*data);
-                  }
-                  );
+             {
+                auto data = DispatcherType::ExtractData<RequestState<0,int32_t>>(&message);
+                //qDebug() << OutputFilter::Filter(200) << "[ ROTARY POS ]" << data->Param1/5000 << data->Param2/5000;
+                DeviceRotary->putMessage(*data);
+             }
+             );
 
 
-Dispatcher4->AppendCallback<CommandSetPair<10>>( [this](MessageType& message)
-                  {
-                     auto data = DispatcherType::ExtractData<CommandSetPair<10>>(&message);
-                     MeasurePeriod++;
-                     //qDebug() << OutputFilter::Filter(40) 
-                     //         << "[REMOTE AIMING]" << data->Command.first << data->Command.second 
-                     //         << "[PERIOD]" << MeasurePeriod.getMilliseconds();
-                     
-
-                     data->Command >> *ModuleAiming1;
-                  }
-                  );
+Dispatcher4->AppendCallback<CommandSetPair<1>>( [this](MessageType& message)
+            {
+             auto data = DispatcherType::ExtractData<CommandSetPair<1>>(&message);
+             //MeasurePeriod++;
+             //MeasurePeriod.getMilliseconds() >> Stat1;
+             //qDebug() << OutputFilter::Filter(30) << "[REMOTE AIMING]" << data->Command.first << data->Command.second 
+             //         << "[PERIOD]" << MeasurePeriod.getMilliseconds() << Stat1.GetAvarageValue();
+             
+            
+             data->Command >> *ModuleAiming1;
+            }
+            );
 
 
 

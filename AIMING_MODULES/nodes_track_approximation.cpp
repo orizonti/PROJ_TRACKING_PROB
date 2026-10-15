@@ -23,7 +23,7 @@ void PolynomApproximation<2>::setInput(const QPair<float,float>& Coord)
 {
               Coord >> TrackInput; Coord.first >> NodeAvarageStep >> StepTimeScale;
     posLast = Coord;
-    if(isLoaded()) reset();
+    if(isLoaded()) { reset(); isApproxValid = true; } 
 
     sums[0] += Coord.first;
     sums[1] += Coord.second;
@@ -108,7 +108,8 @@ void PolynomApproximation<3>::setInput(const QPair<float,float>& Coord)
 {
               Coord >> TrackInput; Coord.first >> NodeAvarageStep >> StepTimeScale;
     posLast = Coord;
-    if(isLoaded()) reset();
+
+    if(isLoaded()) { reset(); isApproxValid = true; } 
 
     //qDebug() << "[ TRACK INPUT ]" << Coord.first << Coord.second << "IDX: " << IndexInput;
     A_MAT3(IndexInput, 0) = Coord.first * Coord.first;
