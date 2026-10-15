@@ -290,7 +290,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
                StatesModule StateProcessing { StatesModule::Disabled }; 
                 ModesModule ModeProcessing  { ModesModule::Master}; 
 
-    std::vector<float> ListParameters{0.5};
+    std::vector<float> ListParameters{0.5,0.5};
     std::vector<std::tuple<float,float,int>> ListRanges{{0.01,1.0,100}};
     void appendParameter(float Value, std::tuple<float,float,int> Range)
     { ListParameters.push_back(Value); ListRanges.push_back(Range); }

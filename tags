@@ -2907,7 +2907,11 @@ ContinousLoad	UTILITIES/thread_operation_nodes.h	/^  bool ContinousLoad = false;
 ContourData	IMAGE_PROCESSING/node_contour_processing.h	/^struct ContourData$/;"	s
 Contours	IMAGE_PROCESSING/node_contour_processing.h	/^    std::vector<std::vector<cv::Point>> Contours;$/;"	m	class:ContoursProcessorClass	typeref:typename:std::vector<std::vector<cv::Point>>
 ContoursCount	IMAGE_PROCESSING/node_contour_processing.h	/^    int ContoursCount = 0;$/;"	m	class:ContoursProcessorClass	typeref:typename:int
+ContoursImage	IMAGE_PROCESSING/node_contour_processing.h	/^    cv::Mat ContoursImage;$/;"	m	class:ContoursProcessorClass	typeref:typename:cv::Mat
+ContoursImageInv	IMAGE_PROCESSING/node_contour_processing.h	/^    cv::Mat ContoursImageInv;$/;"	m	class:ContoursProcessorClass	typeref:typename:cv::Mat
 ContoursLimit	IMAGE_PROCESSING/node_contour_processing.h	/^    int ContoursLimit = 15;$/;"	m	class:ContoursProcessorClass	typeref:typename:int
+ContoursMask	IMAGE_PROCESSING/node_contour_processing.h	/^    cv::Mat ContoursMask;$/;"	m	class:ContoursProcessorClass	typeref:typename:cv::Mat
+ContoursMaskInv	IMAGE_PROCESSING/node_contour_processing.h	/^    cv::Mat ContoursMaskInv;$/;"	m	class:ContoursProcessorClass	typeref:typename:cv::Mat
 ContoursProcessorClass	IMAGE_PROCESSING/node_contour_processing.cpp	/^ContoursProcessorClass::ContoursProcessorClass() $/;"	f	class:ContoursProcessorClass
 ContoursProcessorClass	IMAGE_PROCESSING/node_contour_processing.h	/^class ContoursProcessorClass$/;"	c
 ControlCommandLaser	DEVICES/LaserPointerControlLib/LaserCommandStructures.h	/^    ControlCommandLaser()$/;"	f	struct:ControlCommandLaser
@@ -3091,6 +3095,7 @@ DeserializationOptions	UTILITIES/COMMON/arduino_json.h	/^struct DeserializationO
 DestroyBufferInfo	CAMERA_INTERFACE/camera_interface_class.cpp	/^void DestroyBufferInfo ( gpointer data)$/;"	f	typeref:typename:void
 Detection	IMAGE_PROCESSING/interface_rockchip_neural.h	/^struct Detection $/;"	s
 Detection	IMAGE_PROCESSING/node_postprocessor_v26.h	/^struct Detection $/;"	s
+DetectionLast	IMAGE_PROCESSING/tracker_neural.h	/^    Detection DetectionLast;$/;"	m	class:TrackerNeural	typeref:typename:Detection
 Detections	IMAGE_PROCESSING/node_postprocessor_v26.h	/^std::vector<Detection> Detections;$/;"	m	class:NodePostprocessor	typeref:typename:std::vector<Detection>
 Detector	IMAGE_PROCESSING/node_detector_track_loss.h	/^   DetectorTrackLoss* Detector = nullptr;$/;"	m	class:DetectorInputAdapter	typeref:typename:DetectorTrackLoss *
 Detector	ROTATE_OPTIMIZATION/rotation_data_collector.h	/^   NodeCoordDetector   <float> Detector{2};$/;"	m	class:RotationDataCollector	typeref:typename:NodeCoordDetector<float>
@@ -3718,6 +3723,7 @@ JsonVariantCopier	UTILITIES/COMMON/arduino_json.h	/^class JsonVariantCopier {$/;
 JsonVariantVisitor	UTILITIES/COMMON/arduino_json.h	/^struct JsonVariantVisitor {$/;"	s
 JumpBlocked	AIMING_MODULES/aiming_class.h	/^  bool JumpBlocked = false;$/;"	m	class:AimingClass	typeref:typename:bool
 JumpShutter	IMAGE_PROCESSING/tracker_neural.h	/^    NodeCoordJumpShutter<float> JumpShutter{60};$/;"	m	class:TrackerNeural	typeref:typename:NodeCoordJumpShutter<float>
+JumpShutter2	IMAGE_PROCESSING/tracker_neural.h	/^    NodeCoordJumpShutter<float> JumpShutter2{60};$/;"	m	class:TrackerNeural	typeref:typename:NodeCoordJumpShutter<float>
 KEY_EVENT_ENGINE_H	UTILITIES/engine_keyfilter.h	/^#define KEY_EVENT_ENGINE_H$/;"	d
 KLPInterfaceBlock	UTILITIES/COMMON/type_block_enum.h	/^	ImageProcBlock, ChillControlBlock, WeatherControlBlock, CamerasControlBlock, AimingBlock, Recie/;"	e	enum:TypeEnumBlock
 KalmanPixelTracker	AIMING_MODULES/node_kalman_filter.h	/^    explicit KalmanPixelTracker(const ParamsKalman& params = ParamsKalman()) : params_filter(par/;"	f	class:KalmanPixelTracker
@@ -3825,7 +3831,7 @@ ListContoursScaled	IMAGE_PROCESSING/node_contour_processing.h	/^    std::vector<
 ListInputs	IMAGE_PROCESSING/node_detector_track_loss.h	/^       std::vector<std::pair<float,float>> ListInputs; $/;"	m	class:DetectorTrackLoss	typeref:typename:std::vector<std::pair<float,float>>
 ListParameters	CAMERA_INTERFACE/interface_camera_hik.h	/^  std::vector<float> ListParameters{0.5};$/;"	m	class:CameraInterfaceHIK	typeref:typename:std::vector<float>
 ListParameters	CAMERA_INTERFACE/interface_camera_rtsp.h	/^  std::vector<float> ListParameters{0.5};$/;"	m	class:CameraInterfaceUniversal	typeref:typename:std::vector<float>
-ListParameters	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<float> ListParameters{0.5};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<float>
+ListParameters	IMAGE_PROCESSING/module_image_processing.h	/^    std::vector<float> ListParameters{0.5,0.5};$/;"	m	class:ModuleImageProcessing	typeref:typename:std::vector<float>
 ListParams	IMAGE_PROCESSING/node_detector_track_loss.h	/^  enum ListParams { COORD_STABLE=0, SIZE_ROI=1, CENTER_ROI=2, COORD_ABS=3,COORD_ROI=4,SIZE_IMAGE/;"	g	class:DetectorTrackLoss
 ListPoints	gui_sources/GRAPHICS_WINDOW_GRAPH/linegraph.h	/^    QLineSeries* ListPoints;$/;"	m	class:GraphPointsLineInterface	typeref:typename:QLineSeries *
 ListRanges	CAMERA_INTERFACE/interface_camera_hik.h	/^  std::vector<std::tuple<float,float,int>> ListRanges{{0.01,1.0,100}};$/;"	m	class:CameraInterfaceHIK	typeref:typename:std::vector<std::tuple<float,float,int>>
@@ -5220,7 +5226,6 @@ SetStateWork	IMAGE_PROCESSING/module_image_processing.cpp	/^void ModuleImageProc
 SetStaticSettings	UTILITIES/register_settings.cpp	/^void SettingsRegister::SetStaticSettings()$/;"	f	class:SettingsRegister	typeref:typename:void
 SetTestPoints	ROTATE_OPTIMIZATION/rotation_data_collector.h	/^   void SetTestPoints(std::vector<QPair<float,float>> points) { StorageInputPop.SetCoords(points/;"	f	class:RotationDataCollector	typeref:typename:void
 SetThreshold	IMAGE_PROCESSING/module_image_processing.h	/^    virtual void SetThreshold(float Value)    { ListParameters[0] = Value\/100; } ;$/;"	f	class:ModuleImageProcessing	typeref:typename:void
-SetThreshold	IMAGE_PROCESSING/tracker_centroid.h	/^    void SetThreshold(float Value) override $/;"	f	class:ImageTrackerCentroid	typeref:typename:void
 SetTimeScale	gui_sources/GRAPHICS_WINDOW/widget_graphics_plot.h	/^    void SetTimeScale(double StepMilli, double LimitMilli) { TimePos = 0; TimeStep = StepMilli; /;"	f	class:PlotGraphicsInterface	typeref:typename:void
 SetWidgetActive	gui_sources/widget_scene_node_interface.cpp	/^void WidgetSceneNodeInterface::SetWidgetActive(bool active)$/;"	f	class:WidgetSceneNodeInterface	typeref:typename:void
 SetWidgetsPosition	gui_sources/widget_main_window.cpp	/^void WidgetMainWindow::SetWidgetsPosition(int group_number)$/;"	f	class:WidgetMainWindow	typeref:typename:void
@@ -5344,8 +5349,11 @@ StartProcess	ROTATE_OPTIMIZATION/rotation_data_collector.cpp	/^void RotationData
 StartStream	CAMERA_INTERFACE/interface_camera_hik.cpp	/^void CameraInterfaceHIK::StartStream()$/;"	f	class:CameraInterfaceHIK	typeref:typename:void
 Stat	UTILITIES/thread_operation_nodes.h	/^  StatisticCoord<float> Stat{5};$/;"	m	class:NodeCoordJumpShutter	typeref:typename:StatisticCoord<float>
 Stat1	IMAGE_PROCESSING/tracker_centroid.h	/^    StatisticValue<float> Stat1{50};$/;"	m	class:ImageTrackerCentroid	typeref:typename:StatisticValue<float>
+Stat1	IMAGE_PROCESSING/tracker_neural.h	/^    StatisticCoord<float> Stat1{10};$/;"	m	class:TrackerNeural	typeref:typename:StatisticCoord<float>
 Stat1_1	IMAGE_PROCESSING/engine_statistics_track.h	/^  StatisticValue<T> Stat1_1{10}; $/;"	m	class:EstimatorDispersionCoordSpan	typeref:typename:StatisticValue<T>
 Stat1_2	IMAGE_PROCESSING/engine_statistics_track.h	/^  StatisticValue<T> Stat1_2{10}; $/;"	m	class:EstimatorDispersionCoordSpan	typeref:typename:StatisticValue<T>
+Stat2	IMAGE_PROCESSING/tracker_centroid.h	/^    StatisticValue<float> Stat2{10};$/;"	m	class:ImageTrackerCentroid	typeref:typename:StatisticValue<float>
+Stat3	IMAGE_PROCESSING/tracker_centroid.h	/^    StatisticValue<float> Stat3{10};$/;"	m	class:ImageTrackerCentroid	typeref:typename:StatisticValue<float>
 StatFast	IMAGE_PROCESSING/engine_statistics_track.h	/^  StatisticCoord<T> StatFast {3}; $/;"	m	class:EstimatorDispersionCoordSpan	typeref:typename:StatisticCoord<T>
 StatFast	IMAGE_PROCESSING/engine_statistics_track.h	/^  StatisticValue<T> StatFast {3}; $/;"	m	class:EstimatorDispersionCoordSpan	typeref:typename:StatisticValue<T>
 StatFast2	IMAGE_PROCESSING/engine_statistics_track.h	/^  StatisticCoord<T> StatFast2{20}; $/;"	m	class:EstimatorDispersionCoordSpan	typeref:typename:StatisticCoord<T>
@@ -5615,7 +5623,7 @@ Threshold	UTILITIES/thread_operation_nodes.h	/^  float Threshold = 10;$/;"	m	cla
 ThresholdAdjuster	IMAGE_PROCESSING/module_finder_moving.h	/^    ThresholdOptimizatorEngine ThresholdAdjuster{PROCESS_METHOD::PARALLEL_BY_DISPERSION};$/;"	m	class:FinderObjectMoving	typeref:typename:ThresholdOptimizatorEngine
 ThresholdAdjustionDispersion	IMAGE_PROCESSING/optimization_threshold.h	/^class ThresholdAdjustionDispersion : public OptimizationThreshold$/;"	c
 ThresholdBase	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdBase = 100;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
-ThresholdBaseLevel	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdBaseLevel = 0.6;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
+ThresholdBaseLevel	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdBaseLevel = 0.4;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
 ThresholdCalculationLumen	IMAGE_PROCESSING/optimization_threshold.h	/^class ThresholdCalculationLumen : public OptimizationThreshold$/;"	c
 ThresholdExposure	IMAGE_PROCESSING/tracker_centroid.h	/^     float ThresholdExposure = 255*SizeROI*SizeROI*0.3;$/;"	m	class:ImageTrackerCentroid	typeref:typename:float
 ThresholdFindingParallelDispersion	IMAGE_PROCESSING/optimization_threshold.cpp	/^ThresholdFindingParallelDispersion::ThresholdFindingParallelDispersion(int MinThreshold, int Ste/;"	f	class:ThresholdFindingParallelDispersion
@@ -7023,7 +7031,6 @@ bracketHeight	gui_sources/qcustomplot.h	/^  int bracketHeight() const { return m
 bracketPen	gui_sources/qcustomplot.h	/^  QPen bracketPen() const { return mBracketPen; }$/;"	f	class:QCPSelectionDecoratorBracket	typeref:typename:QPen
 bracketStyle	gui_sources/qcustomplot.h	/^  BracketStyle bracketStyle() const { return mBracketStyle; }$/;"	f	class:QCPSelectionDecoratorBracket	typeref:typename:BracketStyle
 bracketWidth	gui_sources/qcustomplot.h	/^  int bracketWidth() const { return mBracketWidth; }$/;"	f	class:QCPSelectionDecoratorBracket	typeref:typename:int
-bright_gain	IMAGE_PROCESSING/tracker_neural.h	/^    float bright_gain = 1.1;$/;"	m	class:TrackerNeural	typeref:typename:float
 brush	gui_sources/qcustomplot.h	/^  QBrush brush() const { return mBrush; }$/;"	f	class:QCPAbstractPlottable	typeref:typename:QBrush
 brush	gui_sources/qcustomplot.h	/^  QBrush brush() const { return mBrush; }$/;"	f	class:QCPItemEllipse	typeref:typename:QBrush
 brush	gui_sources/qcustomplot.h	/^  QBrush brush() const { return mBrush; }$/;"	f	class:QCPItemRect	typeref:typename:QBrush
@@ -7122,8 +7129,10 @@ channel_counter	ROTATE_OPTIMIZATION/RotationContainerLib/RotateOperationContaine
 chartStyle	gui_sources/qcustomplot.h	/^  ChartStyle chartStyle() const { return mChartStyle; }$/;"	f	class:QCPFinancial	typeref:typename:ChartStyle
 chartStyle	gui_sources/qcustomplot.h	/^  Q_PROPERTY(ChartStyle chartStyle READ chartStyle WRITE setChartStyle)$/;"	p	class:QCPFinancial	typeref:typename:ChartStyle
 cheb_attenuation	IMAGE_PROCESSING/TRACKER_ROBUST/tracking.hpp	/^        CV_PROP_RW float cheb_attenuation;$/;"	m	struct:cv::tracking::TrackerCSRT::Params	typeref:typename:CV_PROP_RW float
+checkCentroid	IMAGE_PROCESSING/tracker_neural.cpp	/^bool TrackerNeural::checkCentroid(cv::Mat& Image)$/;"	f	class:TrackerNeural	typeref:typename:bool
 checkJson	UTILITIES/COMMON/arduino_json.h	/^  static bool checkJson(JsonVariant src) {$/;"	f	struct:Converter	typeref:typename:bool
 checkJson	UTILITIES/COMMON/arduino_json.h	/^  static bool checkJson(JsonVariantConst src) {$/;"	f	struct:Converter	typeref:typename:bool
+checkObject	IMAGE_PROCESSING/tracker_neural.cpp	/^bool TrackerNeural::checkObject()$/;"	f	class:TrackerNeural	typeref:typename:bool
 checkPositionOffset	DEVICES/BACKUP/device_rotary_interface.h	/^void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::checkPositionOffset()$/;"	f	class:DeviceRotaryControl	typeref:typename:void
 checkPositionOffset	DEVICES/BACKUP/device_rotary_interface.h	/^void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::checkPositionOffset(QPair<float,floa/;"	f	class:DeviceRotaryControl	typeref:typename:void
 checkPositionOffset	DEVICES/device_rotary_interface.h	/^void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::checkPositionOffset()$/;"	f	class:DeviceRotaryControl	typeref:typename:void
@@ -8751,7 +8760,7 @@ isEnabled	DEVICES/device_generic_interface.h	/^	virtual bool isEnabled(int chann
 isEnabled	IMAGE_PROCESSING/module_image_processing.h	/^    bool isEnabled(int channel)  override { return !isDisabled(); } $/;"	f	class:ModuleImageProcessing	typeref:typename:bool
 isEnabled	IMAGE_PROCESSING/optimization_threshold.h	/^	bool isEnabled() { return !DISABLED;}$/;"	f	class:OptimizationThreshold	typeref:typename:bool
 isFloat	UTILITIES/COMMON/arduino_json.h	/^  bool isFloat() const {$/;"	f	class:VariantData	typeref:typename:bool
-isFound	IMAGE_PROCESSING/node_contour_processing.h	/^    bool isFound() { return ContoursCount > 0; } $/;"	f	class:ContoursProcessorClass	typeref:typename:bool
+isFound	IMAGE_PROCESSING/node_contour_processing.h	/^    bool isFound(int Limit = 5) { return ContoursCount > 0 && ContoursCount <= Limit; } $/;"	f	class:ContoursProcessorClass	typeref:typename:bool
 isFrameAvailable	CAMERA_INTERFACE/camera_image_storage.h	/^    bool isFrameAvailable()   override { return BufferToWrite != BufferToRead;};$/;"	f	class:CameraImageStorage	typeref:typename:bool
 isFrameAvailable	CAMERA_INTERFACE/interface_camera_hik.h	/^      bool isFrameAvailable() override { return (*CurrentStoreChannel)->isFrameAvailable();};$/;"	f	class:CameraInterfaceHIK	typeref:typename:bool
 isFrameAvailable	UTILITIES/COMMON/interface_image_source.h	/^    virtual               bool isFrameAvailable()   { return getAvailableFrames() > 0;};$/;"	f	class:SourceImageInterface	typeref:typename:bool
@@ -8824,6 +8833,7 @@ isNull	UTILITIES/COMMON/arduino_json.h	/^  bool isNull() const {$/;"	f	class:Var
 isNull	UTILITIES/COMMON/arduino_json.h	/^  static bool isNull(const VariantData* var) {$/;"	f	class:VariantData	typeref:typename:bool
 isNull	gui_sources/qcustomplot.h	/^  bool isNull() const { return qIsNull(mX) && qIsNull(mY); }$/;"	f	class:QCPVector2D	typeref:typename:bool
 isObject	UTILITIES/COMMON/arduino_json.h	/^  bool isObject() const {$/;"	f	class:VariantData	typeref:typename:bool
+isObjectMissing	IMAGE_PROCESSING/tracker_neural.h	/^    bool isObjectMissing = true;$/;"	m	class:TrackerNeural	typeref:typename:bool
 isObjectTracking	IMAGE_PROCESSING/tracker_centroid.h	/^    bool isObjectTracking = false;$/;"	m	class:ImageTrackerCentroid	typeref:typename:bool
 isOpen	UTILITIES/debug_output_filter.h	/^    bool isOpen(){ return counter == peak;}$/;"	f	class:OutputFilter	typeref:typename:bool
 isOpen	UTILITIES/debug_output_filter.h	/^  bool isOpen() { return (Counter >= Peak) ^ FlagInverse;}$/;"	f	class:BlockCounterClass	typeref:typename:bool
@@ -9013,7 +9023,7 @@ limAbove	gui_sources/qcustomplot.h	/^                         ,limAbove \/\/\/< 
 limBelow	gui_sources/qcustomplot.h	/^  enum LayerInsertMode { limBelow  \/\/\/< Layer is inserted below other layer$/;"	e	enum:QCustomPlot::LayerInsertMode
 limitIteratorsToDataRange	gui_sources/qcustomplot.h	/^void QCPDataContainer<DataType>::limitIteratorsToDataRange(const_iterator &begin, const_iterator/;"	f	class:QCPDataContainer	typeref:typename:void
 limit_predict	AIMING_MODULES/node_kalman_filter.h	/^    int   limit_predict = 8;$/;"	m	class:KalmanPixelTracker	typeref:typename:int
-limit_reset	AIMING_MODULES/node_kalman_filter.h	/^    int  limit_reset = 50*20;$/;"	m	class:KalmanPixelTracker	typeref:typename:int
+limit_reset	AIMING_MODULES/node_kalman_filter.h	/^    int  limit_reset = 50*10;$/;"	m	class:KalmanPixelTracker	typeref:typename:int
 lineStyle	gui_sources/qcustomplot.h	/^  LineStyle lineStyle() const { return mLineStyle; }$/;"	f	class:QCPCurve	typeref:typename:LineStyle
 lineStyle	gui_sources/qcustomplot.h	/^  LineStyle lineStyle() const { return mLineStyle; }$/;"	f	class:QCPGraph	typeref:typename:LineStyle
 lineStyle	gui_sources/qcustomplot.h	/^  LineStyle lineStyle() const { return mLineStyle; }$/;"	f	class:QCPPolarGraph	typeref:typename:LineStyle
@@ -9757,7 +9767,7 @@ maxDistance	IMAGE_PROCESSING/node_contour_processing.h	/^    int maxDistance = 1
 maxLabelsSize	gui_sources/widget_device_control.h	/^    QSize maxLabelsSize{100,50};$/;"	m	class:WidgetDeviceControl	typeref:typename:QSize
 maxLength	UTILITIES/COMMON/arduino_json.h	/^  static constexpr size_t maxLength = numeric_limits<length_type>::highest();$/;"	m	struct:StringNode	typeref:typename:size_t
 maxLevelsSize	gui_sources/widget_device_control.h	/^    QSize maxLevelsSize{60,50};$/;"	m	class:WidgetDeviceControl	typeref:typename:QSize
-maxLimit	IMAGE_PROCESSING/node_contour_processing.h	/^    int maxLimit = 100*100;$/;"	m	class:ContoursProcessorClass	typeref:typename:int
+maxLimit	IMAGE_PROCESSING/node_contour_processing.h	/^    int maxLimit = 50*50;$/;"	m	class:ContoursProcessorClass	typeref:typename:int
 maxPools	UTILITIES/COMMON/arduino_json.h	/^  static const PoolCount maxPools =$/;"	m	class:MemoryPoolList	typeref:typename:const PoolCount
 maxRange	gui_sources/qcustomplot.cpp	/^const double QCPRange::maxRange = 1e250;$/;"	m	class:QCPRange	typeref:typename:const double
 maxRange	gui_sources/qcustomplot.h	/^  static const double maxRange;$/;"	m	class:QCPRange	typeref:typename:const double
@@ -10037,6 +10047,7 @@ operator &	UTILITIES/COMMON/arduino_json.h	/^inline bool operator&(VariantType t
 operator &&	UTILITIES/thread_operation_nodes.h	/^  NodeValueDetector<T>& operator&&(NodeValueDetector<T>& Detector) { LinkedDetector = &Detector;/;"	f	class:NodeValueDetector	typeref:typename:NodeValueDetector<T> &
 operator ()	AIMING_MODULES/aiming_class.h	/^  PassCoordClass<T>& operator()(float Value) {Saturation.setLimit(Value); return *this; };$/;"	f	class:TimeIntegratorClass	typeref:typename:PassCoordClass<T> &
 operator ()	AIMING_MODULES/aiming_class.h	/^  PassCoordClass<T>& operator()(float Value, float Value2) {Saturation.setLimit(Value, Value2); /;"	f	class:TimeIntegratorClass	typeref:typename:PassCoordClass<T> &
+operator ()	IMAGE_PROCESSING/node_contour_processing.h	/^    ContoursProcessorClass& operator()(int bottomLimit) { minLimit = bottomLimit; return *this; /;"	f	class:ContoursProcessorClass	typeref:typename:ContoursProcessorClass &
 operator ()	IMAGE_PROCESSING/node_detector_track_loss.h	/^   DetectorTrackLoss& operator()(int num) $/;"	f	class:DetectorTrackLoss	typeref:typename:DetectorTrackLoss &
 operator ()	IMAGE_PROCESSING/optimization_threshold.h	/^  NodeValueSpongeShift<T>& operator()(float SpongeSpeed){ Speed = SpongeSpeed; return *this;};$/;"	f	class:NodeValueSpongeShift	typeref:typename:NodeValueSpongeShift<T> &
 operator ()	UTILITIES/debug_output_filter.h	/^  	OutputFilter& operator()(int size) { peak = size; return *this; };$/;"	f	class:OutputFilter	typeref:typename:OutputFilter &
@@ -10661,6 +10672,7 @@ prediction_vector	AIMING_MODULES/node_kalman_filter.h	/^    cv::Mat prediction_v
 preinstall	Makefile	/^preinstall: all$/;"	t
 preinstall/fast	Makefile	/^preinstall\/fast:$/;"	t
 preprocessImage	IMAGE_PROCESSING/tracker_centroid.cpp	/^void ImageTrackerCentroid::preprocessImage(cv::Mat& Image)$/;"	f	class:ImageTrackerCentroid	typeref:typename:void
+preprocessImage	IMAGE_PROCESSING/tracker_neural.cpp	/^void TrackerNeural::preprocessImage(cv::Mat& image)$/;"	f	class:TrackerNeural	typeref:typename:void
 print	IMAGE_PROCESSING/interface_rockchip_neural.cpp	/^void InterfaceRockchipNeural::print(std::string Error, int code) $/;"	f	class:InterfaceRockchipNeural	typeref:typename:void
 print	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   std::string print() { std::string str; std::stringstream stream; stream << Command.first<<" "/;"	f	class:CommandAiming	typeref:typename:std::string
 print	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures.h	/^   std::string print() { std::string str; std::stringstream stream; stream << Command.first<<" "/;"	f	class:CommandMonitoring	typeref:typename:std::string

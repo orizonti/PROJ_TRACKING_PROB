@@ -1,6 +1,7 @@
 #ifndef NEURAL_TRACKER_H
 #define NEURAL_TRACKER_H
 
+#include "engine_statistics.h"
 #include "module_image_processing.h"
 
 #include <stdio.h>
@@ -9,6 +10,7 @@
 
 #include "interface_rockchip_neural.h"
 #include "node_kalman_filter.h"
+#include <opencv2/opencv.hpp>
 
 
 class TrackerNeural : public ModuleImageProcessing
@@ -33,14 +35,22 @@ public:
       };
     ~TrackerNeural() {this->PassBlocked = false; };
 
-    float bright_gain = 1.1;
     std::vector<std::shared_ptr<DetectorNeural>> Detectors;
     int counter = 0;
 
-    NodeCoordJumpShutter<float> JumpShutter{60};
+    bool checkObject();
+    bool checkCentroid(cv::Mat& Image);
 
+    StatisticCoord<float> Stat1{10};
+    NodeCoordJumpShutter<float> JumpShutter{60};
+    NodeCoordJumpShutter<float> JumpShutter2{60};
+    bool isObjectMissing = true;
+
+
+    void preprocessImage(cv::Mat& image);
     std::pair<float,float> rectToCoord(cv::Rect2f rect);
     std::shared_ptr<RingBuffer<Detection>> BufferDetection;
+    Detection DetectionLast;
 
     std::vector<float> GainList
     {

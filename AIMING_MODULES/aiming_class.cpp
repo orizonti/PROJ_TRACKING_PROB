@@ -91,9 +91,9 @@ void AimingClass::setProcessScheme(int Scheme)
 
   qDebug() << TAG_NAME.c_str() << "[SET SCHEME]" << Scheme;
 
-	ModulePID1.setGainList(12.000, 0.0400, 0.0010, 1, 0.5);
+	ModulePID1.setGainList(10.000, 0.0100, 0.0010, 1, 0.5);
 	//ModulePID1.setGainList(12.000, 0.1000, 0.0100, 1, 0.7);
-	ModulePID1.setMaxList (12.000, 0.1000, 0.0010, 1, 0.5);
+	ModulePID1.setMaxList (10.000, 0.0100, 0.0610, 1, 0.5);
 	ModulePID1.setIncList (0.0500, 0.0010, 0.0001, 0, 0.0);
 
 	ModulePID2.setGainList(0.30,0.02,0.004,1,0.5);
@@ -376,7 +376,7 @@ void AimingClass::slotProcessLoop2()
      if(ErrorNorm < 40 && AimingState == AimingInit) 
      { 
        qDebug() << TAG_NAME.c_str() << "[AIMING LOOP MODE SET]";
-       AimingState = AimingLoop; 
+       AimingState = AimingLoop; //true >> NodeSignalStep; 
      }   
     //==========================================================================
     

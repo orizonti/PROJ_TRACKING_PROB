@@ -27,7 +27,7 @@ class ContoursProcessorClass
     int ContoursLimit = 15;
     int ContoursCount = 0;
     int minLimit = 3*3;
-    int maxLimit = 100*100;
+    int maxLimit = 50*50;
     int maxDistance = 100;
     ContoursProcessorClass& operator()(int bottomLimit) { minLimit = bottomLimit; return *this; } 
 
@@ -39,6 +39,7 @@ class ContoursProcessorClass
     std::vector<ContourData> ListContours{20};
     std::vector<ContourData> ListContoursJoined{20};
     std::vector<ContourData> ListContoursScaled{20};
+
 
     std::vector<ContourData>::iterator ListContoursEnd;
 

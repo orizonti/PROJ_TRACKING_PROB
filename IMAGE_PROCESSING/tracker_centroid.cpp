@@ -100,10 +100,10 @@ void ImageTrackerCentroid::slotProcessImage()
    CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
    correctOutput(); 
 
-   //checkTrack();  if(DetectorLoss.isDetected()) qDebug() << "[LOSS DETECTED] !!!!!" << DetectorLoss.StatSignal.ValueAvarage;
-   //               if(DetectorLoss.isDetected()) { resetState(); DetectorLoss.reset(); 
-   //                  MeasurePeriod1++;
-   //                 return; }
+   checkTrack();  if(DetectorLoss.isDetected()) qDebug() << "[LOSS DETECTED] !!!!!" << DetectorLoss.StatSignal.ValueAvarage;
+                  if(DetectorLoss.isDetected()) { resetState(); DetectorLoss.reset(); 
+                     MeasurePeriod1++;
+                    return; }
 
      ValuesImage[SUM] >> Stat1 >> ThinningValue(10) >> PortOutput[0];      
     CoordsObject[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0]; //REMOTE MONITOR
@@ -150,10 +150,15 @@ void ImageTrackerCentroid::checkTrack()
 void ImageTrackerCentroid::correctOutput()
 {
 
-  //auto Length = StatisticCoord<float>::Norm(CoordsObject[COORD_STABLE] - CoordsObject[COORD_AUXIL]);
-  //if(Length < 100)
+  auto Length = StatisticCoord<float>::Norm(CoordsObject[COORD_STABLE] - CoordsObject[COORD_AUXIL]);
+
+  RectsObject[0] = cv::Rect(CoordsObject[COORD_STABLE].first  - SizeROI/2, 
+                            CoordsObject[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
+
+     Length >> Stat2 >> Length; if(Length < 100 || !Stat2.isLoaded()) return;
   RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
                             CoordsObject[COORD_AUXIL].second - SizeROI/2 ,SizeROI,SizeROI);
+
 }
 
 //bool ImageTrackerCentroid::isTrackMiss()  { return !isTrackHold(); }
@@ -226,14 +231,14 @@ bool ImageTrackerCentroid::processImage(cv::Mat& Image, cv::Rect& ROI)
                            CheckCorrectROI(ROI);
                  ImageProcessingROI = Image(ROI); if(ImageProcessingROI.empty()) return false;
 
-  preprocessImage(ImageProcessingROI);
+  //preprocessImage(ImageProcessingROI);
 
   auto TypeThresh = cv::THRESH_BINARY;
   if(ModeProcessingState == ModesProcessing::ModeProcess1) 
   { ThresholdOpt = getThreshold2(ImageProcessingROI); TypeThresh = cv::THRESH_BINARY; }
 
   if(ModeProcessingState == ModesProcessing::ModeProcess2) 
-  { ThresholdOpt = getThresholdInv(ImageProcessingROI); TypeThresh = cv::THRESH_BINARY_INV; }
+  { ThresholdOpt = getThresholdInv2(ImageProcessingROI); TypeThresh = cv::THRESH_BINARY_INV; }
 
 
   cv::medianBlur(ImageProcessingROI, ImageProcessingROI,7);
@@ -435,25 +440,42 @@ float ImageTrackerCentroid::getThresholdInv2(cv::Mat& Image)
 {
 
   cv::minMaxLoc(Image, &MinPixel, &MaxPixel);
+  float Sum = 0;
+
+  cv::medianBlur(Image, Image, 7);
   do 
   {
-                                    ThresholdBase = MaxPixel - (MaxPixel - MinPixel)*ListParameters[0];
+                                    ThresholdBase = MaxPixel - (MaxPixel - MinPixel)*ThresholdBaseLevel;
    cv::threshold(Image, ImageTemp1, ThresholdBase,255,cv::THRESH_BINARY_INV);
-   ProcContours(20*20).SetImage(ImageTemp1);
+
+   Sum = cv::sum(ImageTemp1)[0]/255;
+   ProcContours(10*10).SetImage(ImageTemp1);
 
       ThresholdBaseLevel += 0.1;
-   if(ThresholdBaseLevel > 0.8) break;
+   if(ThresholdBaseLevel > 0.9) break;
   }
-  while (!ProcContours.isFound(10) );
-  //cv::imshow("test",ImageTemp1);
+  while (!ProcContours.isFound(10) || Sum > 60*60);
 
-//  qDebug() << OutputFilter::Filter(200) << TAG_NAME.c_str() << "[CHECK LEVEL]" << ThresholdBaseLevel << ThresholdBase << ProcContours.ContoursCount;
-//
-  ThresholdBaseLevel -= 0.3; std::clamp(ThresholdBaseLevel,0.1f,0.8f); 
-  if(!ProcContours.isFound()) return ThresholdMin;
+  //qDebug() << TAG_NAME.c_str() << "[FOUND LEVEL]" 
+  //         << ThresholdBaseLevel << ThresholdBase << ProcContours.ContoursCount << Sum/60;
 
-    MaxPixel = cv::mean(ProcContours.ContoursImage)[0];
-    MinPixel = cv::mean(ProcContours.ContoursImageInv)[0];
+  ProcContours.PrintContoursRect(ImageTemp1);
+
+  ThresholdBaseLevel -= 0.3; std::clamp(ThresholdBaseLevel,0.4f,0.8f); 
+
+  if(!ProcContours.isFound(10)) return ThresholdMin;
+
+   ImageTemp1.setTo(0);
+   ImageTemp2.setTo(0);
+   Image.copyTo(ImageTemp1,ProcContours.ContoursMask);
+   Image.copyTo(ImageTemp2,ProcContours.ContoursMaskInv);
+
+    MaxPixel = cv::mean(ImageTemp1)[0];
+    MinPixel = cv::mean(ImageTemp2)[0];
+
+  //cv::imshow("MASK" ,ProcContours.ContoursMask); 
+  //cv::imshow("MASK_INV" ,ProcContours.ContoursMaskInv); 
+  //cv::imshow("IMAGE",ImageTemp1); 
 
   ThresholdBase = MaxPixel - (MaxPixel - MinPixel)*ListParameters[0];
 
@@ -461,13 +483,12 @@ float ImageTrackerCentroid::getThresholdInv2(cv::Mat& Image)
 
                           ProcContours.SetImage(ImageTemp1);
 
+  //Threshold = ThresholdBase;
   Threshold = ThresholdBase - ThresholdBase*(ProcContours.ContoursCount-1)*ListParameters[0];
+  Threshold >> Stat3 >> Threshold;
 
   //ThresholdOpt = 100*ListParameters[0];
-//  qDebug() << OutputFilter::Filter(200) << TAG_NAME.c_str() << "[GET THRESH    ]" << ThresholdOpt 
-//                                                                                  << Threshold 
-//                                                                                  << ThresholdBase 
-//                                                                                  << ProcContours.ContoursCount;
+  //qDebug() << TAG_NAME.c_str() << "[GET THRESH    ]" << Threshold << ListParameters[0] << ProcContours.ContoursCount;
   return Threshold;
 }
 

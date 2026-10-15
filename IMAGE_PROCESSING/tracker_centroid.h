@@ -52,11 +52,11 @@ public:
    ~ImageTrackerCentroid();
 
 
-    void SetThreshold(float Value) override 
-    {
-      ThresholdInv = 255.0*Value/100;
-      qDebug() << TAG_NAME.c_str() << "[THRESHOLD INV]" << Value;
-    };
+    //void SetThreshold(float Value) override 
+    //{
+    //  ThresholdInv = 255.0*Value/100;
+    //  qDebug() << TAG_NAME.c_str() << "[THRESHOLD INV]" << Value;
+    //};
 
     static int CounterTrackers;
            int NumberTracker = 0;
@@ -65,6 +65,8 @@ public:
     DetectorTrackLoss DetectorLoss{{0.7,0.7,0.6,0.5,0.5,0.8,0.8},{60,60,60,80,80}};
     ContoursProcessorClass ProcContours;
     StatisticValue<float> Stat1{50};
+    StatisticValue<float> Stat2{10};
+    StatisticValue<float> Stat3{10};
 
     KalmanPixelTracker<3> FilterKalman {{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
     KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
@@ -93,7 +95,7 @@ public:
 
     bool getFeatures(cv::Mat& Image);
     bool getCentroid(cv::Mat& Image);
-
+    
     bool isIntersects(std::vector<std::shared_ptr<ImageTrackerCentroid>>& Trackers);
 
     bool isIntersects(std::shared_ptr<ImageTrackerCentroid> Tracker);
@@ -123,7 +125,7 @@ public:
      float ThresholdMin = 10;
      float ThresholdBase = 100;
      float ThresholdOpt = 100;
-     float ThresholdBaseLevel = 0.6;
+     float ThresholdBaseLevel = 0.4;
      float ThresholdExposure = 255*SizeROI*SizeROI*0.3;
 
      cv::Rect rectObjectLast{1,1,SizeROI-1,SizeROI-1};

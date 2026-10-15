@@ -21,6 +21,10 @@ void ContoursProcessorClass::SetImage(const cv::Mat& Image)
      ContoursImageInv = cv::Mat::zeros(Image.size(), CV_8UC1);
    }
 
+     ContoursMask.setTo(0);
+     ContoursImage.setTo(0);
+     ContoursImageInv.setTo(0);
+
    rectImage.width  = Image.cols-rectImage.x*2;
    rectImage.height = Image.rows-rectImage.y*2; ContoursCount = 0;
    //qDebug() << TAG_NAME.c_str() << "[RECT]" << rectImage.x << rectImage.y << rectImage.width << rectImage.height;
@@ -30,11 +34,7 @@ void ContoursProcessorClass::SetImage(const cv::Mat& Image)
    Contours.clear();
 
 	cv::findContours(Image,Contours,cv::RETR_EXTERNAL,cv::CHAIN_APPROX_SIMPLE); if(Contours.size() <= 0) return;
-  cv::drawContours(ContoursMask, Contours, -1, cv::Scalar(255), cv::FILLED);
-   cv::bitwise_not(ContoursMask, ContoursMaskInv);
 
-   Image.copyTo(ContoursImage,ContoursMask);
-   Image.copyTo(ContoursImageInv,ContoursMaskInv);
 
    auto ContourCurrent = ListContours.begin(); ListContoursEnd = ContourCurrent; 
    auto ContourLast    = ListContours.begin(); 
@@ -51,19 +51,25 @@ void ContoursProcessorClass::SetImage(const cv::Mat& Image)
       if(ContourCurrent->contRect.area() <= minLimit ||
          ContourCurrent->contRect.area() >= maxLimit || ContourCurrent->contDistance >= maxDistance) continue; 
 
-
       ContourCurrent->contIntersection = (rectImage & ContourCurrent->contRect).area() != ContourCurrent->contRect.area(); 
       ContourLast = ContourCurrent;
       ContourCurrent++; ContoursCount++; if(ContourCurrent == ListContours.end()) break; 
 
       if(ContoursCount >= ContoursLimit) { reset(); break; }; // if it has two many controus we assume that is bad image
    }                                           
-   ListContoursEnd = ContourCurrent; 
+
+      ListContoursEnd = ContourCurrent; if(ContoursCount == 0)  return;
 
    //if contours not found assume that best rect is all image
    //if(ContoursCount == 0) { ContourCurrent->contRect = rectImage; return; }
 
    sortDistance();
+
+   cv::drawContours(ContoursMask, Contours, -1, cv::Scalar(255), cv::FILLED);
+   //cv::rectangle(ContoursMask, ListContours[0].contRect , cv::Scalar(255), cv::FILLED);
+   cv::bitwise_not(ContoursMask, ContoursMaskInv);
+   
+
 }
 
 bool ContoursProcessorClass::isIntersection(cv::Rect& rect1, cv::Rect& rect2)

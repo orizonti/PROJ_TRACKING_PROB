@@ -217,9 +217,10 @@ ModuleVideoOutput   = make_shared<VideoStreamRTSP>();
 ModuleDataCollector = std::make_shared<RotationDataCollector>(ModuleAiming1->PortCalibration,DeviceRotary);
 
 
-ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
 ModuleImageProc1->SetPeriodProcess(SettingsRegister::GetValue("PERIOD3"));
-ModuleImageProc4->SetPeriodProcess(SettingsRegister::GetValue("PERIOD4"));
+ModuleImageProc4->SetPeriodProcess(SettingsRegister::GetValue("PERIOD3"));
+
+ModuleImageProc2->setModeProcessing(ModuleImageProcessing::ModesProcessing::ModeProcess2);
 ModuleImageProc2->SetPeriodProcess(SettingsRegister::GetValue("PERIOD4"));
 
 
@@ -403,13 +404,8 @@ void ProcessControllerClass::setProcessAiming()
      ModuleAiming1->moveToThread(&ThreadProcessAiming);
       DeviceCamera->moveToThread(&ThreadCamera);
 
-  ModuleImageProc1->SetPeriodProcess(5);
-  ModuleImageProc2->SetPeriodProcess(5);
-  ModuleImageProc3->SetPeriodProcess(5);
-  ModuleImageProc4->SetPeriodProcess(5);
-
-  //ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
-  ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.492,0.468));
+  ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
+  //ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.492,0.468));
    
   //=====================================================
          TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
@@ -428,11 +424,11 @@ void ProcessControllerClass::setProcessAiming()
   ModuleAimingMonitor2->moveToThread(&ThreadProcess1);
 
   ThreadProcess1.start(QThread::NormalPriority);
-  ThreadProcess2.start(QThread::HighestPriority);
+  ThreadProcess2.start(QThread::HighPriority);
   ThreadProcess3.start(QThread::LowPriority);
   ThreadProcess4.start(QThread::LowPriority);
-  ThreadCamera.start(QThread::LowPriority);
-  ThreadProcessAiming.start(QThread::NormalPriority);
+  ThreadCamera.start(QThread::HighPriority);
+  ThreadProcessAiming.start(QThread::HighPriority);
 
   ModuleAimingMonitor1->startWork(true);
    

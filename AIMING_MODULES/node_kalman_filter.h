@@ -39,7 +39,7 @@ public:
     int threshold_load = 100;
 
     int counter_work = 0;
-    int  limit_reset = 50*20;
+    int  limit_reset = 50*10;
 
     bool isLoaded = false;
     std::pair<float,float> CoordInput{0,0};
@@ -53,9 +53,8 @@ public:
 
                           counter_work++;
         if (!init_done || counter_work > limit_reset) 
-        { 
+        { initialize(Coord); counter_work = 0; return; }
 
-          initialize(Coord); counter_work = 0; return; }
         predict(); correct(Coord); passCoord(); 
     };
 

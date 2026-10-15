@@ -72,13 +72,14 @@ void KalmanPixelTracker<2>::initialize( std::pair<float,float> pos, std::pair<fl
     filter.statePost.at<float>(3) = vel.second;
 
     init_done = true;
+    isLoaded = false;
 }
 
 template<>
 void KalmanPixelTracker<2>::predict() 
 {
         if (!init_done  || counter_predict == limit_predict) return;
-    filter.errorCovPost *= 1.02;         // forget factor, e.g. 1.01 – 1.05
+    filter.errorCovPost *= 1.01;         // forget factor, e.g. 1.01 – 1.05
                              prediction_vector = filter.predict();
     PredictPosition.first  = prediction_vector.at<float>(0);
     PredictPosition.second = prediction_vector.at<float>(1);
@@ -214,6 +215,7 @@ void KalmanPixelTracker<3>::initialize( std::pair<float,float> pos, std::pair<fl
     filter.statePost.at<float>(5) = accel.second;
 
     init_done = true;
+    isLoaded = false;
 }
 
 template<>
