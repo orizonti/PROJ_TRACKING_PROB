@@ -93,7 +93,7 @@ Q_OBJECT
 public:
           enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};
           enum class ModesProcessing  {ModeProcess1 = 0, ModeProcess2 = 1, ModeProcess3 = 2};
-          enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2};
+          enum class StatesModule { Disabled = 0, Idle = 1, WorkTrack = 2, WaitJump = 3};
 
           enum Features { SUM=0, SUM_X=1, SUM_Y=2, WIDTH_X=3, WIDTH_Y=4 }; 
           enum RectsProc{ RECT_STABLE=0 , RECT_PROCESS=1 , RECT_SUB=2}; 
@@ -179,7 +179,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     void SetSlaveMode(ModesModule Mode)   { ModeProcessing  = Mode; StateProcessing = StatesModule::Idle; }
 
     void SetStateWork    ();
-    void SetStateIdle    ();
+    void SetStateReset    ();
     void SetStateDisabled(); 
 
     void SetBlockOutput(bool OnOff) { this->PassBlocked = OnOff; } ;
@@ -197,6 +197,8 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     } ;
 
 
+    void activateTracking() { StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);};
+
     bool isDisabled()  { return StateProcessing == StatesModule::Disabled; } 
     bool isIdle()      { return StateProcessing == StatesModule::Idle;     } 
     virtual bool isTrackMiss() { return StateProcessing != StatesModule::WorkTrack;}
@@ -209,8 +211,9 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     virtual void resetState();
     public slots:
             void SlotSetInput(const QPair<float,float>& Coord) { setInput(Coord); };
-            void SlotToggleHalt() { toggleHalt(); };
 
+            void SlotSetJumpMode(){ resetState(); StateProcessing = StatesModule::WaitJump; }
+            void SlotResetState() { resetState(); }
     virtual void SlotResetProcessing();
     virtual void SlotStopProcessing ();
     virtual void SlotStartProcessing();
@@ -222,8 +225,6 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     public:
     void resetOutput();
     virtual void setToNull() {};
-            void toggleHalt();
-            bool isHalted = false;
 
             void SetPeriodProcess(int period) { timerProcessImage.setInterval(period); };
     virtual void SetThreshold(float Value)    { ListParameters[0] = Value/100; } ;
@@ -236,8 +237,8 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     bool isActive() override { return true; } 
 
     NodeSignalAdapter NodeSignalEnable{this,0};
-    NodeSignalAdapter NodeSignalFault {this,1};
-    NodeSignalAdapter NodeSignalStep  {this,5};
+    NodeSignalAdapter NodeSignalReset {this,1};
+    NodeSignalAdapter NodeSignalJump  {this,4};
 
     std::vector<std::shared_ptr<PortAdapterParam<ModuleImageProcessing>>> PortInput;
     std::vector<std::shared_ptr<NodeParamSignalAdapter                 >> PortOutput;
@@ -278,8 +279,8 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     cv::Rect RectCurrent;
             NodeCoordStorage<float> CoordsTrack{60};
     std::vector<QPair<float,float>> CoordsObject{7};
-    std::vector<QPair<float,float>> CoordsInput {3};
-                 std::vector<float> ValuesInput {3};
+    std::vector<QPair<float,float>> CoordsInput {7};
+                 std::vector<float> ValuesInput {7};
 
              std::vector<cv::Rect > RectsObject  {2};
              std::vector<cv::Point> PointsProcess{2};
@@ -310,7 +311,7 @@ ModuleImageProcessing(int width, int height, int size,QString name = "TRACKER" ,
     void signalStart();
     void signalStop();
     void signalReset();
-    void signalToggleHalt();
+    void signalJump();
 };
 
 

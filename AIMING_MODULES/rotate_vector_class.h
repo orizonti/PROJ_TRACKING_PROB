@@ -226,7 +226,6 @@ template<typename T>
 void RotateVectorClass<T>::LoadRotationFromFile(QString Filename)
 {
 
-qDebug() << "[ROTATE_VECTOR] [TRY LOAD ROTATION FROM FILE] " << Filename;
 
                  QFile data(Filename); data.open(QFile::ReadOnly); if(!data.isOpen()) return;
 QTextStream in_stream(&data);

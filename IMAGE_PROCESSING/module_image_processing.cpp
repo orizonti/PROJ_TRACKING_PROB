@@ -25,7 +25,7 @@ connect(&timerProcessImage   , SIGNAL(timeout()), this, SLOT(slotProcessImage())
 QObject::connect(this,SIGNAL(signalStart()), this, SLOT(SlotStartProcessing()),Qt::QueuedConnection);
 QObject::connect(this,SIGNAL(signalStop()) , this, SLOT(SlotStopProcessing()) ,Qt::QueuedConnection);
 QObject::connect(this,SIGNAL(signalReset()), this, SLOT(SlotResetProcessing()),Qt::QueuedConnection);
-QObject::connect(this,SIGNAL(signalToggleHalt()), this, SLOT(SlotToggleHalt()),Qt::QueuedConnection);
+QObject::connect(this,SIGNAL(signalJump()) , this, SLOT(SlotSetJumpMode())    ,Qt::QueuedConnection);
 
 PassCoordClass<float>::PassBlocked = false; 
 CoordsTrack.setContinousMode(true);
@@ -49,7 +49,7 @@ CoordsTrack.fill({SizeImage.first/2, SizeImage.first/2});
 };
 
 ModuleImageProcessing::ModuleImageProcessing(QString name, QObject* parent) : QObject(parent), 
-TAG_NAME(QString("[ %1 ] ").arg(name,16).toStdString())
+TAG_NAME(QString("[ %1 ]").arg(name,16).toStdString())
 { init(); };
 
 
@@ -117,11 +117,6 @@ void ModuleImageProcessing::printLinks()
 {
   for(auto Link: Links)
   qDebug() << TAG_NAME.c_str() << "[CONNECTED TO]" << Link->TAG_NAME.c_str();
-}
-
-void ModuleImageProcessing::toggleHalt() 
-{ 
-  isHalted = !isHalted; qDebug() << TAG_NAME.c_str() << "[HALT]" << isHalted;
 }
 
 std::shared_ptr<ModuleImageProcessing> operator|(std::shared_ptr<ModuleImageProcessing > Source, std::shared_ptr<ModuleImageProcessing> Dst)
@@ -206,33 +201,30 @@ void ModuleImageProcessing::setParam (uint16_t CommandID, float    CommandParam)
 
 void ModuleImageProcessing::setEnable(bool OnOff, uint16_t Number)
 {
-  //qDebug() << TAG_NAME.c_str() << "[SET ENABLE]" << OnOff << Number;
+  qDebug() << TAG_NAME.c_str() << "[SET ENABLE]" << OnOff << Number;
   switch(Number)
   {
-    case 0: emit signalStop();  break;                                   //FAULT SIGNAL
-    case 1: if(OnOff) emit signalStart(); else emit signalStop(); break; //ENABLE SIGNAL
-    case 2: emit signalReset(); break;                                   
-    case 3: setModeProcessing(ModesProcessing::ModeProcess1); break;                                   
-    case 4: setModeProcessing(ModesProcessing::ModeProcess2); break;                                   
-    case 5: emit signalToggleHalt(); break;                                   
-
-    //case 5: qDebug() << TAG_NAME.c_str() << "[GOT SIGNAL STEP]"; break;                                   
+    case 0: if(OnOff) emit signalStart(); else emit signalStop(); break; 
+    case 1: if(OnOff) emit signalReset(); break;                                   
+    case 2: setModeProcessing(ModesProcessing::ModeProcess1); break;                                   
+    case 3: setModeProcessing(ModesProcessing::ModeProcess2); break;                                   
+    case 4: if(OnOff) emit signalJump(); qDebug() << TAG_NAME.c_str() << "[GOT SIGNAL JUMP]"; break;                                   
   }
 }
 
 
 void ModuleImageProcessing::moveToThread(QThread* thread)
 {
-
+  qDebug() << TAG_NAME.c_str() << "[ MOVE TO THREAD ]" << thread;
           QObject::moveToThread(thread);
  timerProcessImage.moveToThread(thread);
-   NodeSignalFault.moveToThread(thread);
-  NodeSignalEnable.moveToThread(thread);
 
-  for(auto Node: PortInput) Node->moveToThread(thread);
+ //  NodeSignalReset.moveToThread(thread);
+ // NodeSignalEnable.moveToThread(thread);
+
+  for(auto Node: PortInput)  Node->moveToThread(thread);
   for(auto Node: PortOutput) Node->moveToThread(thread);
 
-  qDebug() << TAG_NAME.c_str() << "[ MOVE TO THREAD ]" << this->thread();
 }
 
 void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)
@@ -254,37 +246,42 @@ void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)
 
 
 
-void ModuleImageProcessing::resetState() { StateProcessing = StatesModule::Idle; SetBlockOutput(true); }
-
-void ModuleImageProcessing::SlotResetProcessing() 
+void ModuleImageProcessing::resetState() 
 { 
-    //qDebug() << TAG_NAME.c_str() << "[RESET PROCESSING]"; 
+  qDebug() << TAG_NAME.c_str() << "[RESET STATE]";
+  StateProcessing = StatesModule::Idle; 
 
-    if(isIdle()) return; 
-    for(auto& Link: Links) if(Link->isModuleSlave()) Link->SetStateIdle();
+  SetBlockOutput(true); 
+   SetBlockInput(false); 
+  //WAIT INPUT FROM OTHER SOURCES TO ACTIVATION
+  //BLOCK OUTPUT UNTIL ACTIVATION OCCURE
+}
 
-    SlotStopProcessing(); QThread::msleep(20); SlotStartProcessing(); 
+
+void ModuleImageProcessing::SlotStopProcessing() 
+{ 
+    if(timerProcessImage.isActive()) timerProcessImage.stop(); 
+
+    SetBlockInput(true); StateProcessing = StatesModule::Disabled; 
+    qDebug() << TAG_NAME.c_str() << "[STOP PROCESSING]"; 
 }
 
 void ModuleImageProcessing::SlotStartProcessing() 
 { 
-   //qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]"; 
-
-    StateProcessing = StatesModule::Idle; SetBlockInput(false); //TRACKER WAIT INPUT FROM OTHER SOURCES
-  if(ModeProcessing == ModesModule::SlavePassive) return;
-
-  //if(SourceImage) SourceImage->skipFrames();
-  if(!timerProcessImage.isActive()) timerProcessImage.start(); 
-  SetBlockOutput(true); //BLOCK OUTPUT UNTIL TRACK ESTABLISHED FOR ACTIVE MODULES
+    qDebug() << TAG_NAME.c_str() << "[START PROCESSING]"; 
+    resetState();
+                                                                
+    if(!timerProcessImage.isActive() && !isModulePassive()) 
+        timerProcessImage.start(); 
 }
 
-void ModuleImageProcessing::SlotStopProcessing() 
+void ModuleImageProcessing::SlotResetProcessing() 
 { 
-    qDebug() << TAG_NAME.c_str() << "[STOP PROCESSING]" << "[DISABLED]"; 
-
-    resetState(); StateProcessing = StatesModule::Disabled; SetBlockInput(true);
-    if(timerProcessImage.isActive()) timerProcessImage.stop(); 
+    if(isIdle()) return; 
+    for(auto& Link: Links) if(Link->isModuleSlave()) Link->SetStateReset();
+    SlotStopProcessing(); QThread::msleep(10); SlotStartProcessing(); 
 }
+
 
 
 void ModuleImageProcessing::resetOutput()
@@ -294,7 +291,7 @@ void ModuleImageProcessing::resetOutput()
 
 void ModuleImageProcessing::SetStateWork    (){ emit signalStart(); };
 void ModuleImageProcessing::SetStateDisabled(){ emit signalStop (); }; 
-void ModuleImageProcessing::SetStateIdle  ()  { emit signalReset();}
+void ModuleImageProcessing::SetStateReset   (){ emit signalReset();}
 
 
 void RingBuffer<cv::Mat>::push_copy(const cv::Mat& value) 
@@ -366,3 +363,6 @@ cv::Mat& RingBuffer<cv::Mat>::back()
     lock_buffer.lock(); auto& element = buffer[tail]; lock_buffer.unlock();
     return buffer[tail];
 }
+//qDebug() << TAG_NAME.c_str() << "[RESET PROCESSING]"; 
+//if(SourceImage) SourceImage->skipFrames();
+//

@@ -51,6 +51,7 @@ public:
 
    ~ImageTrackerCentroid();
 
+   int counterCorrect = 0;
 
     //void SetThreshold(float Value) override 
     //{
@@ -64,16 +65,23 @@ public:
 
     DetectorTrackLoss DetectorLoss{{0.7,0.7,0.6,0.5,0.5,0.8,0.8},{60,60,60,80,80}};
     ContoursProcessorClass ProcContours;
+
     StatisticValue<float> Stat1{50};
     StatisticValue<float> Stat2{10};
     StatisticValue<float> Stat3{10};
+    StatisticValue<float> Stat4{20};
+    StatisticValue<float> Stat5{20};
+    StatisticValue<float> Stat6{5};
+    NodeCoordPassNorm<float> Norm;
+    NodeCoordDifference<float> Diff;
 
-    KalmanPixelTracker<3> FilterKalman {{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
-    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f, 5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 1.0f, 50.0f,20}, {5.0f,100.0f,500.0f}};
+    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f,20}};
 
-    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 1.0f, 20.0f}};
-    KalmanPixelTracker<2> FilterKalman2_2{{1.0f/50.0f, 1.0f, 20.0f}};
     MeasurePeriodNode MeasurePeriod1; 
+
+    float PeriodProcessMeasure = 0; 
+    float PeriodInputMeasure = 0; 
 
     ApproximationTwoAxis<3> TrackApproximation{30,2,5};
 
@@ -83,7 +91,8 @@ public:
     void preprocessImage(cv::Mat& Image);
     bool processImage (cv::Mat& Image, cv::Rect& ROI);
     void processImage2(cv::Mat& Image, cv::Rect& ROI);
-    void correctOutput();
+
+    void correctTrack();
     void checkTrack();
     void resetState() override;
 
@@ -135,7 +144,6 @@ public:
     bool isTrackHold() override;
 
     void setInput(const QPair<float,float>& Coord) override;
-    void setToNull() override;
 
 public  slots:
    void slotProcessImage(const cv::Mat& Image) override;

@@ -162,7 +162,8 @@ int main(int argc, char* argv[])
   auto WindowProc2Control  = new WidgetDeviceControl("[ЦЕНТРОИД]");
   auto WindowProc3Control  = new WidgetDeviceControl("[ДЕТЕКТОР]");
   auto WindowVideoControl  = new WidgetDeviceControl("[ЗАПИСЬ]");
-  auto WindowAimingControl = new WidgetDeviceControl("[КОНТУР  ]");
+  auto WindowAimingControl = new WidgetDeviceControl("[КОНТУР1 ]");
+  auto WindowAimingControl2 = new WidgetDeviceControl("[КОНТУР2 ]");
   auto WindowCalibrationControl = new WidgetDeviceControl("[ПРИВЯЗКА]");
 
   WindowVideoControl->enableScheme(0,1,0,1,0);  WindowVideoControl->setScheme(0,1,0);
@@ -182,6 +183,9 @@ int main(int argc, char* argv[])
   WindowAimingControl->enableScheme(1,0,0,1,0); WindowAimingControl->setScheme(0,2,0);
   WindowAimingControl->setButtonsMode({true,false});
 
+  WindowAimingControl2->enableScheme(1,0,0,1,0); WindowAimingControl2->setScheme(0,2,0);
+  WindowAimingControl2->setButtonsMode({true,false});
+
   WindowProc1Control->setParamList(1000,50,100);
   WindowProc2Control->setParamList(1000,50,100);
   WindowProc3Control->setParamList(1000,50,100);
@@ -190,6 +194,7 @@ int main(int argc, char* argv[])
   WindowProc2Control->setButtonsName({"ПУСК", "СБРОС","ЯРКИЙ","ТЕМНЫЙ"});
   WindowProc3Control->setButtonsName({"ПУСК", "СБРОС"});
   WindowAimingControl->setButtonsName({"ПУСК", "СБРОС"});
+  WindowAimingControl2->setButtonsName({"ПУСК", "СБРОС"});
   WindowCalibrationControl->setButtonsName({"ПУСК", "СБРОС"});
   WindowVideoControl->setButtonsName({"ПУСК"});
 
@@ -203,11 +208,13 @@ int main(int argc, char* argv[])
   WindowTableGroup.AddWidget(WindowProc2Control);
   WindowTableGroup.AddWidget(WindowProc3Control);
   WindowTableGroup.AddWidget(WindowAimingControl);
+  WindowTableGroup.AddWidget(WindowAimingControl2);
   WindowTableGroup.AddWidget(WindowCalibrationControl);
   WindowTableGroup.AddWidget(WindowVideoControl);
 
   //WindowTableGroup.setMinimumSize(720,1100);
   WindowTableGroup.setMaximumSize(720,1000);
+  WindowTableGroup.move(2290,26);
 
   ProcessControllerClass*  ProcessController = ProcessControllerClass::GetInstance();
                            ProcessController->setParent(&WindowTableGroup);
@@ -218,16 +225,14 @@ int main(int argc, char* argv[])
   WindowCalibrationControl->linkToDevice(ProcessControllerClass::ModuleDataCollector);
 
   WindowAimingControl->linkToDevice(ProcessControllerClass::ModuleAiming1 );
+  WindowAimingControl2->linkToDevice(ProcessControllerClass::ModuleAiming2 );
 
   WindowVideoControl->linkToDevice(ProcessControllerClass::DeviceCamera);
 
   for(auto module: ProcessController->ModulesActive)
   WindowImageProcessingDisplay->linkToModule(module);    
 
-  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc4);
-  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc3);
-  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::ModuleImageProc2);
-  //WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::DeviceCamera);
+  WindowImageProcessingDisplay->linkToModule(ProcessControllerClass::DeviceCamera);
 
   auto AimingPort = &ProcessController->ModuleAiming1->PortSignalSetAiming; 
   QObject::connect(WindowImageProcessingDisplay->LabelImageAiming, SIGNAL(signalPosPressed2(QPair<float,float>)), 

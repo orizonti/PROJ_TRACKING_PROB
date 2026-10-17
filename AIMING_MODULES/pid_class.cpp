@@ -3,7 +3,7 @@
 #define TAG "[PID_CONTROL]" 
 
 
-void PIDClass::Reset()
+void PIDClass::reset()
 {
 	  this->SummInput     = QPair<float,float>(0, 0);
     this->OutputCoord   = QPair<float,float>(0, 0);

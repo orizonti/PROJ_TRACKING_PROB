@@ -88,7 +88,7 @@ class ProcessControllerClass : public QObject
     Q_OBJECT
 public:
       ~ProcessControllerClass();
-std::string TAG_NAME = QString("[%1 ]").arg("CONTROLLER",15).toStdString();
+std::string TAG_NAME = QString("[%1 ]").arg("CONTROLLER",17).toStdString();
 static ProcessControllerClass* GetInstance(QObject* parent = nullptr);
 void printInfo();
 void initMessageDispatchers();
@@ -172,6 +172,7 @@ void setScheme1(); //MAIN SCHEME
 void setScheme2(); //CONTROL CENTOID
 void setScheme3(); //CONTROL TEMPLATE
 void setScheme4(); //AIMING_REMOTE
+void setScheme5(); //AIMING_REMOTE TWO PIPE
 
 public:
 

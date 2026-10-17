@@ -20,6 +20,12 @@ public:
 
     void AddWidget(WidgetAdjustable* Widget);
 
+void moveEvent(QMoveEvent* event)
+{
+  //qDebug() << "[WIDGET GROUP]" << "[POS]" << event->pos().x() << event->pos().y();
+  //WidgetAdjustable::moveEvent(event);
+}
+
 };
 
 #endif 

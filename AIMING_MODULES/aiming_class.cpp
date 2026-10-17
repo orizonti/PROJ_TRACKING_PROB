@@ -12,11 +12,6 @@
 
 
 
-OutputFilter FilterOutput50{20};
-OutputFilter FilterOutput2{100};
-OutputFilter FilterOutput3{2};
-OutputFilter FilterOutput4{200};
-
 int AimingClass::ModuleCounter = 0;
 
 AimingClass::~AimingClass() 
@@ -31,7 +26,7 @@ AimingClass::AimingClass()
 {
   ModuleCounter++; NumberChannel = ModuleCounter;
 
-  TAG_NAME = QString("[%1_%2]").arg("AIMING",14).arg(NumberChannel).toStdString();
+  TAG_NAME = QString("[%1_%2 ]").arg("AIMING",15).arg(NumberChannel).toStdString();
 	//======================================================================
   PortSetAiming   = std::make_shared<PortAdapter<AimingClass>>();
   PortMoveAiming  = std::make_shared<PortAdapter<AimingClass>>();
@@ -55,35 +50,25 @@ AimingClass::AimingClass()
 
   auto path = QString("/home/%1/DATA/TrackingProject/MEASURES/MeasureData.txt").arg(SettingsRegister::GetString("USER"));
   Rotation.LoadRotationFromFile(path);
-                                            
 
+  qDebug() << TAG_NAME.c_str() << "[ROTATION FILE] " << path;
+                                            
   QObject::connect(this, SIGNAL(signalStateIdle())  , this, SLOT(slotStopProcessing  ()), Qt::QueuedConnection); 
   QObject::connect(this, SIGNAL(signalStateActive()), this, SLOT(slotStartProcessing()) , Qt::QueuedConnection); 
   QObject::connect(this, SIGNAL(signalReset())      , this, SLOT(slotReset())           , Qt::QueuedConnection);
 
-  setProcessScheme(SettingsRegister::GetValue("AIMING_SCHEME"));
 
   qDebug() << TAG_NAME.c_str() << "[PERIOD INPUT  ]" << periodProcessInput; 
   qDebug() << TAG_NAME.c_str() << "[PERIOD PROCESS]" << periodProcess; 
   qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME ]" << SettingsRegister::GetValue("AIMING_SCHEME"); 
 }
 
-void AimingClass::setResume() 
-{ 
-  if(PassBlocked) true >> NodeSignalStep; 
-     PassBlocked = false; 
-  qDebug() <<  TAG_NAME.c_str() << "[PROCESS]"  << "[RESUM]";
-}
-
-void AimingClass::setHaltDelayed(int Delay)
+void AimingClass::setJumpBlocked(int delay)
 {
-  qDebug() << TAG_NAME.c_str() << "[SET HALT DELAY]" << Delay;
-  PassBlocked = true;
-  JumpBlocked = true;
-
-  QTimer::singleShot(Delay,[this]() { setResume(); } );
-  QTimer::singleShot(4000,[this]() { JumpBlocked = false; qDebug() << TAG_NAME.c_str() << "[JUMP RESUME]"; } );
+  JumpAllowed = false;
+  QTimer::singleShot(delay,[this]() { JumpAllowed = true; qDebug() << TAG_NAME.c_str() << "[JUMP RESUME]"; } );
 }
+
 
 void AimingClass::setProcessScheme(int Scheme)
 {
@@ -91,23 +76,23 @@ void AimingClass::setProcessScheme(int Scheme)
 
   qDebug() << TAG_NAME.c_str() << "[SET SCHEME]" << Scheme;
 
-	ModulePID1.setGainList(12.000, 0.1000, 0.0100, 1, 0.6);
-	ModulePID1.setMaxList (24.000, 0.8000, 0.0610, 1, 0.6);
-	ModulePID1.setIncList (0.0500, 0.0010, 0.0001, 0, 0.0);
-
-	ModulePID2.setGainList(0.30,0.02,0.004,1,0.5);
-	ModulePID3.setGainList(0.30,0.02,0.004,1,0.5);
+	NodePID.setGainList(12.000, 0.1000, 0.0100, 1, 0.6);
+	NodePID.setMaxList (18.000, 0.4000, 0.0100, 1, 0.5);
+	NodePID.setIncList (0.1000, 0.0050, 0.0050, 0, 0.0);
 
   switch(Scheme)
   {
-    case SCHEME_INTEGRATOR: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop1()));
+    case SCHEME_PID_SLOW  : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop1()));
+                            NodePID.setGainList(2.000, 0.0100, 0.0100, 1, 0.6);
                             break;
-    case SCHEME_PID       : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoopTest2()));
+    case SCHEME_PID       : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop2()));
                             break;
     case SCHEME_SENSOR    : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop3()));
-	                          ModulePID1.setGainList(0.85, 0.07, 0.0001, 1);
                             break;
-
+    case SCHEME_PID_REMOTE    : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop4()));
+                            break;
+    case SCHEME_SENSOR_REMOTE    : QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessLoop5()));
+                            break;
     case SCHEME_DIRECT: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessDirect1()));
                         break;
     case SCHEME_DIRECT_MANUAL: QObject::connect(&timerProcessAiming, SIGNAL(timeout()), this, SLOT(slotProcessDirect2()));
@@ -160,18 +145,14 @@ void AimingClass::SetAimingPosition(const QPair<float,float>& Coord)
 void AimingClass::SetAimingPositionAbs(const QPair<float,float>& Coord) { CoordAim = Coord; }
 void AimingClass::SetDevicePos(const QPair<float, float>& Coord)        
 { 
-  FrameMeasureDeviceInput++;
-  //Coord >> FilterKalman2_2 >> CoordDevicePos;
-
-  //qDebug() << OutputFilter::Filter(50) << "[PLATFORM POS]" << CoordDevicePos.first << CoordDevicePos.second 
-  //                                     << "[PERIOD]" << FrameMeasureDeviceInput.getMilliseconds();
-  CoordDevicePos = Coord; 
+  mutexInput2.lock(); CoordSensorInput = Coord; mutexInput2.unlock();
 }
+
 
 void AimingClass::SetAimingCorrection(const QPair<float,float>& Coord)     { CoordAimCorrection    = Coord; }
 void AimingClass::SetOutputCorrection(const QPair<float,float>& Coord)     { CoordOutputCorrection = Coord; };
 
-void AimingClass::MoveAimingCorrection(const QPair<float,float>& Velocity) { Velocity >> Integrator >> CoordAimCorrection; }
+void AimingClass::MoveAimingCorrection(const QPair<float,float>& Velocity) { Velocity >> Integrator2 >> CoordAimCorrection; }
 
 
 void AimingClass::PrintpassCoords(QPair<float,float> Coord)
@@ -193,135 +174,87 @@ void AimingClass::BlockOutput(bool channelx, bool channely)
 
 void AimingClass::setInput(const QPair<float,float>& Coord) 
 { 
-   if(this->AimingState == AimingHalt) return; 
+  if(this->AimingState == AimingHalt) return; 
   //qDebug() << TAG_NAME.c_str() << "[ INPUT PERIOD ]" << FrameMeasureInput.getMilliseconds();
+  //
+  //if(!JumpAllowed) qDebug() << TAG_NAME.c_str() << "[AIMING_INPUT]" << Coord.first << Coord.second;  
 
   mutexInput.lock(); CoordsInput.push(Coord); if(CoordsInput.size() > 5) clearQueue();  mutexInput.unlock(); 
 }
 
 void AimingClass::slotProcessLoop1()
 {
-   //LOOP FOR FAST CONTOUR
-                                                          GainList[4] = 1; 
-   if(StatisticCoord<float>::Norm(CoordAimingError) < 40) GainList[4] = 1.3;
-   if(StatisticCoord<float>::Norm(CoordAimingError) < 10) GainList[4] = 1.4;
-   if(StatisticCoord<float>::Norm(CoordAimingError) < 5 ) GainList[4] = 1.5;
-   GainList[0] = GainList[3]*GainList[4];
-
    mutexInput.lock();         isInputAvailable=false;
    if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
    mutexInput.unlock();
+   mutexInput2.lock(); CoordDevicePos = CoordSensorInput; mutexInput2.unlock();
 
-
-   if(isInputAvailable)
-   {
-     CoordInput >> Substract;
-       CoordAim >> Substract >> CoordAimingError >> Gain(GainList[0]) >> IntegratorInput(30000) 
-                                                                      >> AxisInversion(2) 
-                                                                      >> VectorOutput; 
-     BlockOutput(true,true); 
-     //VectorOutput >> *NodesLinked[RELATIVE_CONTROL];
-   }
-
-   qDebug() << OutputFilter::Filter(5) << TAG_NAME.c_str() << "[LOOP1]";
-}
-
-void AimingClass::slotProcessLoopTest()
-{
-   mutexInput.lock();         isInputAvailable=false;
-   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
-   mutexInput.unlock();
-
-
-   FrameMeasureControl++;
-
+                                                                              FrameMeasureControl++;
    if(isInputAvailable)
    {                                                                          FrameMeasureInput++;
+   CoordInput >> Substract;
+     CoordAim >> Substract >> CoordAimingError; 
+   }
 
-     CoordInput >> GainRemote >> ModulePID1 >> IntegratorInput(120,60) >> AxisInversion(1) >> VectorOutput; 
+   if(isInputAvailable)
+   {                                                                          
+     //==========================================================================
+        ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
+     if(ErrorNorm < 150) NodePID.increment(); 
+    //==========================================================================
+    
+
+     CoordAimingError >> GainPixelAngle >> NodePID >> Integrator1(120,60) >> AxisInversion(2) >> VectorOutput; 
      VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
 
-     qDebug() << OutputFilter::Filter(20)   << TAG_NAME.c_str() << "[LOOP TEST]"  
-                                            << "[PERIOD]"       << FrameMeasureInput.getMilliseconds()
-                                            << "[ERR]"          << CoordInput.first << CoordInput.second
-                                            << "[FRAMES]" << CoordsInput.size()
-                                            << "[GAIN]" << GainRemote.GainFirst
-                                            << "[PID]" << ModulePID1.GainList[0]
-                                                       << ModulePID1.GainList[1]
-                                                       << ModulePID1.GainList[2];
+     qDebug() << OutputFilter::Filter(100)   << TAG_NAME.c_str() << "[LOOP_PID_SLOW]"  
+                                           << "[PERIOD_CONTROL]" << FrameMeasureControl.getMilliseconds()
+                                           << "[PERIOD_SET]"     << periodProcessInput << periodProcess
+                                           << "[INPUT]"          << FrameMeasureInput.getMilliseconds()
+                                           << "[PID]" << NodePID.GainList[0]
+                                                      << NodePID.GainList[1]
+                                                      << NodePID.GainList[2];
 
 
+     AimingState = AimingLoop;
      return;
    }
 
-   //if(AimingState != AimingLoop) return;
+   if(AimingState != AimingLoop) return;
 
-   //Ratio = float(periodProcess)/float(periodProcessInput);
-   //ModulePID1 >> Gain(Ratio) >> IntegratorInput(120,20) >> AxisInversion(1) >> VectorOutput; 
-   //VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
+     NodePID >> Gain(periodRatio) >> Integrator1(120,20) >> AxisInversion(2) >> VectorOutput; 
+     VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
 }
 
-void AimingClass::slotProcessLoopTest2()
+//ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
+//
+void AimingClass::makeJump()
 {
+     qDebug() << Qt::endl << TAG_NAME.c_str() << "[AIMING MAKE JUMP]" << CoordInput.first << CoordInput.second
+                                                                      << "[ERROR]" << ErrorNorm;
 
-   mutexInput.lock();         isInputAvailable=false;
-   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
-   mutexInput.unlock();
+     CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
+     VectorPosJump = CoordDevicePos + VectorCorrection; 
 
+     VectorPosJump >> *NodesLinked[ABSOLUTE_CONTROL];             
+                            
+     true >> NodeSignalJump; AimingState = AimingJump; 
+     resetFilters();
+     resetStats(); 
+}
 
-   if(isInputAvailable)
-   {                                                          FrameMeasureInput++;
+void AimingClass::waitJump()
+{
+     clearQueue();
+    CoordDevicePos >> Substract;
+     VectorPosJump >> Substract >> CoordAimingError >> Norm >> ErrorNorm2; 
+     //qDebug() << OutputFilter::Filter(10) << TAG_NAME.c_str() << "[WAIT JUMP] [MISSMATCH]" << ErrorNorm2;
 
-     CoordInput >> GainRemote >> Gain(GainList[0]*GainList[4]) >> AxisInversion(1) 
-                                                               >> VectorCorrection; 
+     if(ErrorNorm2 > 0.01) return;
 
-    VectorOutput = CoordDevicePos + VectorCorrection; 
-    VectorOutput >> FilterKalman3;
-    VectorOutput >> FilterKalman2;
+     AimingState = AimingInit; false >> NodeSignalJump; setJumpBlocked(5000);
 
-    //VectorOutput >> AvarageStep >> Sum;
-    //               VectorOutput >> Sum >> VectorOutput2;
-    //VectorOutput >> trackApproximation1 >> VectorOutput2;
-
-    VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; 
-
-     qDebug() << OutputFilter::Filter(100)   << TAG_NAME.c_str() << "[LOOP TEST2]"  
-                                            << "[PERIOD]"       << FrameMeasureInput.getMilliseconds()
-                                            << "[OUTPUT]"       << VectorOutput.first << VectorOutput.second
-                                            << "[OUTPUT2]"       << VectorOutput2.first << VectorOutput2.second;
-
-                                            //<< "[FRAMES]" << CoordsInput.size()
-                                            //<< "[GAIN]" << GainRemote.GainFirst;
-
-    BlockOutput(false,false); 
-    return;
-   }
-
-   if(ErrorNorm < 80 && FilterKalman3.isLoaded) 
-   {
-        auto vel = FilterKalman3.getVelocity();
-        auto acc = FilterKalman3.getAcceleration();
-     float param = StatisticCoord<float>::Norm(vel); 
-
-     float tau = 1.0/freqProcess + (1.0/freqProcess)*param*GainList[1];
-
-    if(param > 0.01) 
-    { 
-    VectorOutput.first  = VectorOutput.first  + vel.first *tau + 0.5*acc.first*tau*tau;
-    VectorOutput.second = VectorOutput.second + vel.second*tau + 0.5*acc.second*tau*tau;
-    }
-
-   qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "[OUTPUT PROLONG]" << tau;
-   VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; 
-
-   }
-
-   //qDebug() << OutputFilter::Filter(200) << TAG_NAME.c_str() 
-   //                                      << "[LOOP3]"
-   //                                      << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
-   //                                      << "[CONTROL]" << FrameMeasureControl.getMilliseconds()
-   //                                      << "[ERROR]" << std::hypot(CoordAimingError.first, CoordAimingError.second)
-   //                                      << "[GAINS]" << GainList[0] << GainList[1] << GainList[2];
+     qDebug() << TAG_NAME.c_str() << "[RESUME] [MISSMATCH]" << ErrorNorm2;
 }
 
 void AimingClass::slotProcessLoop2()
@@ -329,90 +262,60 @@ void AimingClass::slotProcessLoop2()
    mutexInput.lock();         isInputAvailable=false;
    if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
    mutexInput.unlock();
+   mutexInput2.lock(); CoordDevicePos = CoordSensorInput; mutexInput2.unlock();
 
-
-   FrameMeasureControl++;
-
-
+                                                                              FrameMeasureControl++;
    if(isInputAvailable)
    {                                                                          FrameMeasureInput++;
    CoordInput >> Substract;
-     CoordAim >> Substract >> CoordAimingError; 
-   }
+     CoordAim >> Substract >> CoordAimingError >> Norm >> ErrorNorm; }
 
-   if(AimingState == AimingStep)
-   {
-      VectorPosJump >> Substract;
-     CoordDevicePos >> Substract >> CoordAimingError >> Norm >> ErrorNorm; if(ErrorNorm < 1) AimingState = AimingInit;
-
-     qDebug() << TAG_NAME.c_str() << "[WAIT STEP]" << ErrorNorm;
-     return;
-   }
+   if(AimingState == AimingJump) { waitJump(); return; }
 
    if(isInputAvailable)
    {                                                                          
+     if(ErrorNorm > 140 && JumpAllowed) { makeJump(); return; }
+     if(ErrorNorm < 50) NodePID.increment(); 
 
-     //==========================================================================
-        ErrorNorm =  StatisticCoord<float>::Norm(CoordAimingError);
-     if(ErrorNorm > 140 && AimingState == AimingLoop) 
-     { 
-       qDebug() << TAG_NAME.c_str() << "[AIMING INIT MODE SET]";
-
-       CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
-       VectorPosJump = CoordDevicePos + VectorCorrection; 
-       VectorPosJump >> *NodesLinked[ABSOLUTE_CONTROL]; 
-
-                               ModulePID1.Reset();
-       true >> NodeSignalStep; FilterKalman3.reset();
-                               FilterKalman2.reset(); AimingState = AimingStep; clearQueue(); return; }   
-
-     if(ErrorNorm < 40 && AimingState == AimingInit) 
-     { 
-       qDebug() << TAG_NAME.c_str() << "[AIMING LOOP MODE SET]";
-       AimingState = AimingLoop; //true >> NodeSignalStep; 
-     }   
-    //==========================================================================
-    
-     if(ErrorNorm < 100) ModulePID1.increment(); 
-
-     CoordAimingError >> GainPixelAngle >> ModulePID1 >> IntegratorInput(120,60) >> AxisInversion(2) >> VectorOutput; 
+     CoordAimingError >> GainPixelAngle >> NodePID >> Integrator1(120,60) >> AxisInversion(2) >> VectorOutput; 
      VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
 
-     qDebug() << OutputFilter::Filter(10)   << TAG_NAME.c_str() << "[LOOP2]"  
-                                           << "[PERIOD_CONTROL]" << FrameMeasureControl.getMilliseconds()
-                                           << "[PERIOD_SET]"     << periodProcessInput << periodProcess
-                                           << "[INPUT]"          << FrameMeasureInput.getMilliseconds()
-                                           << "[PID]" << ModulePID1.GainList[0]
-                                                      << ModulePID1.GainList[1]
-                                                      << ModulePID1.GainList[2];
+     AimingState = AimingLoop;
 
+     //if(!JumpAllowed) qDebug() << TAG_NAME.c_str() << "[LOOP_PID]" << CoordInput.first << CoordInput.second;  
 
      return;
    }
 
    if(AimingState != AimingLoop) return;
-   auto Ratio = float(periodProcess)/float(periodProcessInput);
-     ModulePID1 >> Gain(Ratio) >> IntegratorInput(120,20) >> AxisInversion(2) >> VectorOutput; 
+
+     NodePID >> Gain(periodRatio) >> Integrator1(120,20) >> AxisInversion(2) >> VectorOutput; 
      VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
 
-     //qDebug() <<  TAG_NAME.c_str() << "[LOOP2 PROLONG]" << VectorOutput.first << VectorOutput.second;  
 }
 
+//     qDebug() <<  TAG_NAME.c_str() << "[LOOP2 PROLONG]" << periodProcess << periodProcessInput << Ratio;  
+//     qDebug() << OutputFilter::Filter(100)   << TAG_NAME.c_str() << "[LOOP_PID]"  
+//                                           << "[PERIOD_CONTROL]" << FrameMeasureControl.getMilliseconds()
+//                                           << "[PERIOD_SET]"     << periodProcessInput << periodProcess
+//                                           << "[INPUT]"          << FrameMeasureInput.getMilliseconds()
+//                                           << "[PID]" << NodePID.GainList[0]
+//                                                      << NodePID.GainList[1]
+//                                                      << NodePID.GainList[2];
 
-void AimingClass::clearQueue() { while(!CoordsInput.empty()) CoordsInput.pop(); }
 void AimingClass::slotProcessLoop3() 
 { 
    mutexInput.lock();         isInputAvailable=false;
    if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); }
-
    mutexInput.unlock();
+   mutexInput2.lock(); CoordDevicePos = CoordSensorInput; mutexInput2.unlock();
 
-   if(AimingState == AimingStep)
+   if(AimingState == AimingJump)
    {
       VectorPosJump >> Substract;
      CoordDevicePos >> Substract >> CoordAimingError >> Norm >> ErrorNorm; if(ErrorNorm < 1) AimingState = AimingInit;
 
-     qDebug() << TAG_NAME.c_str() << "[WAIT STEP]" << ErrorNorm;
+     qDebug() << OutputFilter::Filter(20) << TAG_NAME.c_str() << "[WAIT STEP]" << ErrorNorm;
      return;
    }
 
@@ -420,6 +323,7 @@ void AimingClass::slotProcessLoop3()
    {
    FrameMeasureControl++;
 
+   AimingState = AimingLoop;
 
    CoordInput >> Substract;
      CoordAim >> Substract >> CoordAimingError >> GainPixelAngle  >> Gain(GainList[0]*GainList[4])
@@ -435,13 +339,13 @@ void AimingClass::slotProcessLoop3()
        VectorPosJump = CoordDevicePos + VectorCorrection; 
        VectorPosJump >> *NodesLinked[ABSOLUTE_CONTROL]; 
 
-       true >> NodeSignalStep; FilterKalman3.reset();
-                               FilterKalman2.reset(); AimingState = AimingStep; clearQueue(); return; }   
+       true >> NodeSignalJump; FilterKalman3.reset();
+                               FilterKalman2.reset(); AimingState = AimingJump; clearQueue(); return; }   
 
      if(ErrorNorm < 40 && AimingState == AimingInit) 
      { 
        qDebug() << TAG_NAME.c_str() << "[AIMING LOOP MODE SET]";
-       //true >> NodeSignalStep; 
+       //true >> NodeSignalJump; 
        AimingState = AimingLoop; 
      }   
 
@@ -495,6 +399,121 @@ void AimingClass::slotProcessLoop3()
    //                                      << "[GAINS]" << GainList[0] << GainList[1] << GainList[2];
 
 }
+
+void AimingClass::slotProcessLoop4() //PID REMOTE
+{
+   mutexInput.lock();         isInputAvailable=false;
+   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); WaitPeriod = 0; }
+   mutexInput.unlock();
+
+   mutexInput2.lock(); CoordDevicePos = CoordSensorInput; mutexInput2.unlock();
+
+
+      WaitPeriod += periodProcess; 
+   if(WaitPeriod > 1000 && AimingState == AimingLoop) 
+   { 
+     qDebug() << TAG_NAME.c_str() << "[WAIT PERIOD EXCEED LIMIT]" << WaitPeriod;
+     true >> NodeSignalJump; AimingState = AimingInit; WaitPeriod = 0; return; 
+   } 
+
+
+   FrameMeasureControl++;
+
+   if(isInputAvailable)
+   {                                                                          FrameMeasureInput++;
+     AimingState = AimingLoop;
+     CoordInput >> GainRemote >> NodePID >> Integrator1(120,60) >> AxisInversion(1) >> VectorOutput; 
+     VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
+     CoordInput >> Norm >> ErrorNorm; 
+
+    qDebug() << OutputFilter::Filter(200)   << TAG_NAME.c_str() << "[LOOP PID_REMOTE]"  
+                                            << "[PERIOD]"       << FrameMeasureInput.getMilliseconds()
+                                            << WaitPeriod << "[ERROR]" << ErrorNorm << "[STATE]" << AimingState;
+
+     if(ErrorNorm < 600) { false >> NodeSignalJump; AimingState = AimingLoop; } 
+     //else                { true  >> NodeSignalJump; AimingState = AimingInit; return; } 
+
+     qDebug() << OutputFilter::Filter(200)   << TAG_NAME.c_str() << "[LOOP PID_REMOTE]"  
+                                             << "[PERIOD]"       << FrameMeasureInput.getMilliseconds()
+                                             << "[ERR]"          << CoordInput.first << CoordInput.second
+                                             << "[FRAMES]" << CoordsInput.size()
+                                             << "[GAIN]" << GainRemote.GainFirst
+                                             << "[PID]" << NodePID.GainList[0]
+                                                       << NodePID.GainList[1]
+                                                       << NodePID.GainList[2];
+
+
+     return;
+   }
+
+   //if(AimingState != AimingLoop) return;
+   //Ratio = float(periodProcess)/float(periodProcessInput);
+   //NodePID >> Gain(Ratio) >> Integrator1(120,20) >> AxisInversion(1) >> VectorOutput; 
+   //VectorOutput >> *NodesLinked[RELATIVE_CONTROL]; 
+}
+
+void AimingClass::slotProcessLoop5() //SENSOSR REMOTE
+{
+
+   mutexInput.lock();         isInputAvailable=false;
+   if(!CoordsInput.empty()) { isInputAvailable=true;  CoordInput = CoordsInput.front(); CoordsInput.pop(); WaitPeriod = 0; }
+   mutexInput.unlock();
+   mutexInput2.lock(); CoordDevicePos = CoordSensorInput; mutexInput2.unlock();
+
+
+      WaitPeriod += periodProcess; 
+   if(WaitPeriod > 1000 && AimingState == AimingLoop) 
+   { 
+     qDebug() << TAG_NAME.c_str() << "[WAIT PERIOD EXCEED LIMIT]" << WaitPeriod;
+     true >> NodeSignalJump; AimingState = AimingInit; WaitPeriod = 0; return; 
+   } 
+
+   if(isInputAvailable)
+   {                                                          FrameMeasureInput++; 
+
+     CoordInput >> GainRemote >> Gain(GainList[0]*GainList[4]) >> AxisInversion(1) 
+                                                               >> VectorCorrection; 
+     CoordInput >> Norm >> ErrorNorm; 
+
+   qDebug() << OutputFilter::Filter(200)   << TAG_NAME.c_str() << "[LOOP SENS_REMOTE]"  
+                                         << "[PERIOD]"       << FrameMeasureInput.getMilliseconds()
+                                         << WaitPeriod << "[ERROR]" << ErrorNorm << "[STATE]" << AimingState;
+
+     if(ErrorNorm < 600) { false >> NodeSignalJump; AimingState = AimingLoop; } 
+     //else                { true  >> NodeSignalJump; AimingState = AimingInit; return; } 
+
+    VectorOutput = CoordDevicePos + VectorCorrection; 
+    VectorOutput >> FilterKalman3;
+    VectorOutput >> FilterKalman2;
+
+    VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; 
+
+    return;
+   }
+
+
+   if(AimingState != AimingLoop) return;
+
+   if(ErrorNorm < 80 && FilterKalman2.isLoaded) 
+   {
+        auto vel = FilterKalman2.getVelocity();
+        auto acc = FilterKalman2.getAcceleration();
+     float param = StatisticCoord<float>::Norm(vel); 
+
+     float tau = 1.0/freqProcess + (1.0/freqProcess)*param*GainList[1];
+
+    if(param > 0.01) 
+    { VectorOutput.first  = VectorOutput.first  + vel.first *tau + 0.5*acc.first*tau*tau;
+      VectorOutput.second = VectorOutput.second + vel.second*tau + 0.5*acc.second*tau*tau; }
+
+      VectorOutput >> *NodesLinked[ABSOLUTE_CONTROL]; 
+   }
+}
+   //qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "[OUTPUT PROLONG]" << tau;
+
+
+
+void AimingClass::clearQueue() { while(!CoordsInput.empty()) CoordsInput.pop(); }
 
 
 void AimingClass::slotProcessCalibration() { slotProcessLoop2(); }
@@ -553,12 +572,12 @@ void AimingClass::slotProcessDirect2()
 
 void AimingClass::setState(int state)
 {
-  qDebug() << TAG_NAME.c_str() << "[SET STATE]" << state;
-  if(state == 0) SetStateIdle();
+  //qDebug() << TAG_NAME.c_str() << "[SET STATE]" << state;
+  if(state == 0) SetStateReset();
   if(state == 1) SetStateActive();
 }
 
-void AimingClass::SetStateIdle  () { emit signalStateIdle(); }
+void AimingClass::SetStateReset  () { emit signalStateIdle(); }
 void AimingClass::SetReset()       { emit signalReset(); }
 void AimingClass::SetStateActive() { emit signalStateActive(); }
 
@@ -566,7 +585,7 @@ void AimingClass::slotStartProcessing()
 { 
   qDebug() << TAG_NAME.c_str() << "[AIMING START]";
 
-  AimingState = AimingLoop;
+  AimingState = AimingInit;
   PassCoordClass::PassBlocked = false;  
   timerProcessAiming.start(periodProcess);
 };
@@ -583,17 +602,26 @@ void AimingClass::slotStopProcessing()
 void AimingClass::slotReset()
 {
   qDebug() << TAG_NAME.c_str() << "[ AIMING RESET ]";
+  resetOutput();
+  resetFilters();
+  resetStats();
+}
 
+void AimingClass::resetOutput() 
+{
       VectorOutput = {0,0};
   CoordAimingError = {0,0};
-  AimingStatistic.reset();
+}
 
-        ModulePID1.Reset();
-       Integrator.Reset();
-  IntegratorInput.Reset();
+void AimingClass::resetFilters() 
+{ 
+  NodePID.reset(); 
+  Integrator1.reset();
+  Integrator2.reset();
   FilterKalman2.reset();
   FilterKalman3.reset();
-}
+  //trackApprox1.reset();
+} 
 
 
 void AimingClass::setParam(uint16_t CommandID, float    CommandParam)
@@ -609,8 +637,6 @@ void AimingClass::moveToThread(QThread* thread)
 
            QObject::moveToThread(thread);
  timerProcessAiming.moveToThread(thread);
-    NodeSignalFault.moveToThread(thread);
-   NodeSignalEnable.moveToThread(thread);
 }
 
 void AimingClass::setZoom(float Pos) 
@@ -623,11 +649,11 @@ void AimingClass::setZoom(float Pos)
 
 void AimingClass::setEnable(bool OnOff, uint16_t Number)
 {
-  qDebug() << TAG_NAME.c_str() << "[SET ENABLE]" << Number;
+  //qDebug() << TAG_NAME.c_str() << "[GOT SIGNAL]" << Number << OnOff ;
   switch(Number)
   {
-    case 1: if(OnOff) SetStateActive(); else SetStateIdle(); break;
-    case 2:           SetReset(); break;
+    case 0: if(OnOff) SetStateActive(); else SetStateReset(); break;
+    case 1:           SetReset(); break;
   }
 }
 
@@ -649,7 +675,7 @@ void AimingClass::setOffset(int Offset, int Number)
   }
 }
 
-void AimingClass::setPID(float Gain, int Number) { ModulePID1.setGain(Gain,Number); }
+void AimingClass::setPID(float Gain, int Number) { NodePID.setGain(Gain,Number); }
 
 
 void AimingClass::setCommand(CommandDevice<0> Command)
@@ -707,6 +733,9 @@ void PrintOutput6(std::pair<float,float> Coord1,
              << "[GAIN 1]" << Value2;
 }
 
+void AimingClass::setPeriodProcess(int period1, int period2)
+{ periodProcessInput = period1; freqProcessInput = 1000/periodProcessInput; 
+       periodProcess = period2;      freqProcess = 1000/periodProcess; }
        //CoordAimingError >> GainPixelAngle >> Gain(1) >> AxisInversion(2) >> VectorCorrection; 
        //VectorPosJump = CoordDevicePos + VectorCorrection; 
    //BlockOutput(false,false); 

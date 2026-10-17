@@ -11,6 +11,7 @@
 #include <QString>
 #include "module_period_measure.h"
 #include "debug_output_filter.h"
+#include "thread_operation_nodes.h"
 
 struct ParamsKalman
 {
@@ -19,7 +20,11 @@ struct ParamsKalman
     float sigmaProcess = 30.0f;       // Process noise: standard deviation of jerk, px/s^3.
                                       // Increase this if acceleration changes quickly.
                                       // Decrease this for smoother motion.
+    int32_t threshold_load = 20;
+};
 
+struct ParamsKalman2
+{
     float initPosStd = 5.0f;       // px
     float initVelStd = 100.0f;     // px/s
     float initAccStd = 500.0f;     // px/s^2 // Initial uncertainty, expressed as standard deviations.
@@ -29,39 +34,59 @@ template<int NUM_DEGREE>
 class KalmanPixelTracker: public PassCoordClass<float> 
 {
 public:
-    explicit KalmanPixelTracker(const ParamsKalman& params = ParamsKalman()) : params_filter(params) { }
+    explicit KalmanPixelTracker(const ParamsKalman& params = ParamsKalman(),
+                                const ParamsKalman2& params2 = ParamsKalman2()) : 
+                                params_filter(params), params_init(params2) { }
+
     std::string TAG_NAME{"[KALMAN FILTER]"};
 
-    int   limit_predict = 8;
+    int   limit_predict = 4;
     int counter_predict = 0;
-
-    int   counter_load = 0;
-    int threshold_load = 100;
-
-    int counter_work = 0;
-    int  limit_reset = 50*10;
+    int   counter_input = 0;
 
     bool isLoaded = false;
     std::pair<float,float> CoordInput{0,0};
+
+    NodeCoordPassNorm<float> Norm;
+    NodeCoordDifference<float> Diff;
 
 	  const QPair<float, float>& getOutput() { if(!isLoaded) StatePosition = CoordInput; return StatePosition; };
 
 	  void setInput(const QPair<float, float>& Coord) 
     { 
-        CoordInput = Coord; 
-                          counter_load++; if(counter_load > threshold_load) isLoaded = true;
+           counter_input++; 
+        if(counter_input > params_filter.threshold_load) isLoaded = true;
 
-                          counter_work++;
-        if (!init_done || counter_work > limit_reset) 
-        { initialize(Coord); counter_work = 0; return; }
+        CoordInput = Coord; if (!init_done) { initialize(Coord); return; }
 
-        predict(); correct(Coord); passCoord(); 
+        predict(); correct(CoordInput); 
+        checkMissmatchInput();
+
+        passCoord(); 
     };
 
     void reset() 
     { 
-      //qDebug() << TAG_NAME.c_str() << "[RESET]";
-      counter_predict = 0; counter_work = 0; counter_load = 0; isLoaded = false; init_done = false; counter_work=0; 
+      //qDebug() << TAG_NAME.c_str() << "[RESET]" << StateMissmatch.first << StateMissmatch.second;
+      counter_predict = 0; counter_input = 0; isLoaded = false; init_done = false; 
+    }
+    bool isPredictAllowed() { return counter_predict < limit_predict && isLoaded; }
+
+    void checkMissmatchInput()
+    {
+           CoordInput >> Diff; 
+        StatePosition >> Diff >> StateMissmatch; StateMissmatch >> Norm >> StateMissmatchNorm;
+        if(StateMissmatchNorm > 80) reset(); 
+
+    }
+
+    bool isMissmatchPredict()
+    {
+        PredictPosition >> Diff; 
+          StatePosition >> Diff >> StateMissmatch; StateMissmatch >> Norm >> StateMissmatchNorm;
+
+       if(StateMissmatchNorm > 40) return true; 
+                                   return false;
     }
 
     void initialize( std::pair<float,float> pos, std::pair<float,float> vel = {0,0},
@@ -84,7 +109,8 @@ public:
 
 private:
     cv::KalmanFilter filter;
-        ParamsKalman params_filter;
+        ParamsKalman  params_filter;
+        ParamsKalman2 params_init;
 
     cv::Mat input_vector{2,1,CV_32F,cv::Scalar(0)};
     cv::Mat prediction_vector; 
@@ -94,6 +120,9 @@ private:
     std::pair<float,float> StatePosition{0,0};
     std::pair<float,float> StateVelocity{0,0};
     std::pair<float,float> StateAcceleration{0,0};
+
+    std::pair<float,float> StateMissmatch{0,0};
+                     float StateMissmatchNorm{0};
 
     bool init_done = false;
 };
@@ -115,9 +144,9 @@ class TestKalmanPixelTracker: public PassCoordClass<float>
     std::string TAG_NAME{"[TEST_KALMAN3]"};
     MeasurePeriodNode MeasurePeriod;
 
-    KalmanPixelTracker<3> tracker{{1.0f/200.0f, 1.0f, 60.0f, 5.0f,100.0f,500.0f}};
-    //KalmanPixelTracker<3> tracker{{1.0f/50.0f, 1.0f, 60.0f, 5.0f,100.0f,500.0f}};
-    //KalmanPixelTracker<2> tracker{{1.0f/50.0f, 1e-1f, 1e-2f,0,0,0}};
+    KalmanPixelTracker<3> tracker{{1.0f/200.0f, 1.0f, 60.0f,20},{ 5.0f,100.0f,500.0f}};
+    //KalmanPixelTracker<3> tracker{{1.0f/50.0f, 1.0f, 60.0f,10}, {5.0f,100.0f,500.0f}};
+    //KalmanPixelTracker<2> tracker{{1.0f/50.0f, 1e-1f, 1e-2f,10}};
 
     std::vector<std::pair<float,float>> truePoints;
     std::vector<std::pair<float,float>> noisyMeasurements;

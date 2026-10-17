@@ -135,8 +135,7 @@ public:
                      float Gain = 1;
 
   void setGainDevice(float value) { Gain = value; } 
-
-	QString TAG_NAME{"[ ROTARY ]"};
+  std::string TAG_NAME = QString("[%1 ]").arg("DEVICE_ROTARY",17).toStdString();
 
 	~DeviceRotaryControl() { qDebug() << TAG_NAME << "DELETE"; }
   //================================================
@@ -151,7 +150,7 @@ public:
                                                              CommandSetPair<2>>> PortRemote = nullptr;
   void linkTo(std::shared_ptr<ConnectionInterface> connection)
   {
-    qDebug() << TAG_NAME.toStdString().c_str() << "[LINK TO ]" << typeid(connection).name();
+    qDebug() << TAG_NAME.c_str() << "[LINK TO ]" << typeid(connection).name();
     PortRemote = std::make_shared<DeviceGenericInterface<ConnectionInterface,
                                     CommandSetPair<2>, 
                                     CommandSetPair<2>>>(connection);
@@ -188,7 +187,7 @@ public:
   { 
     PositionOffset = PosNull; Limits[0] = Limits[0] + PositionOffset.first; 
                               Limits[1] = Limits[1] + PositionOffset.second; 
-    qDebug() << TAG_NAME.toStdString().c_str() << "[SET NULL]" << PosNull.first << PosNull.second 
+    qDebug() << TAG_NAME.c_str() << "[SET NULL]" << PosNull.first << PosNull.second 
                                                << "[LIMITS]" << Limits[0].first << Limits[0].second 
                                                              << Limits[1].first << Limits[1].second; 
   };
@@ -200,7 +199,7 @@ public:
                   axis1 = axis1 + PositionOffset.first; 
                   axis2 = axis2 + PositionOffset.second;
                   Limits[0] = axis1; Limits[1] = axis2; 
-                  qDebug() << TAG_NAME.toStdString().c_str() << "[SET LIMITS]" << axis1.first << axis1.second 
+                  qDebug() << TAG_NAME.c_str() << "[SET LIMITS]" << axis1.first << axis1.second 
                                                                                << axis2.first << axis2.second; 
                 }; 
 
@@ -252,7 +251,7 @@ public:
      VelocityDevice.first = Message[2]*GainSensorPos;
     VelocityDevice.second = Message[3]*GainSensorPos;
 
-    PassCoordClass<float>::passCoord(); if(PortRemote) PortRemote->sendCommand(PositionDevice);
+    PassCoordClass<float>::passCoord(); //if(PortRemote) PortRemote->sendCommand(PositionDevice);
 
   }; 
   //===============================================================================================
@@ -306,7 +305,7 @@ void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::setToNull()
                     PositionTargetDevice = PositionTarget*Gain; 
                   PositionRelativeAnchor = PositionTarget;
   this->sendCommand(PositionTargetDevice); 
-  qDebug() << TAG_NAME.toStdString().c_str()  << "[MOVE TO NULL] " << PositionTargetDevice.first 
+  qDebug() << TAG_NAME.c_str()  << "[MOVE TO NULL] " << PositionTargetDevice.first 
                                                                    << PositionTargetDevice.second;
 
 }

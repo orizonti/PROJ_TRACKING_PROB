@@ -31,15 +31,13 @@ std::shared_ptr<DispatcherType>          ProcessControllerClass::Dispatcher4 = n
 //std::shared_ptr<MessageStorageInterface> ProcessControllerClass::RingBuffer3 = nullptr;
 //std::shared_ptr<DispatcherType2>         ProcessControllerClass::Dispatcher3 = nullptr;
 
-
 ProcessControllerClass* ProcessControllerClass::ProcessControllerInstance = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc1  = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc2 = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc3 = nullptr;
 shared_ptr<ModuleImageProcessing>    ProcessControllerClass::ModuleImageProc4 = nullptr;
 
-
-std::shared_ptr<TypeCamera>       ProcessControllerClass::DeviceCamera = nullptr;
+   std::shared_ptr<TypeCamera>       ProcessControllerClass::DeviceCamera = nullptr;
 
 shared_ptr<TypeDeviceLaserPower> ProcessControllerClass::DeviceLaserPower = nullptr;
 shared_ptr<TypeDeviceLaserIllum> ProcessControllerClass::DeviceLaserIllum = nullptr;
@@ -292,8 +290,6 @@ void ProcessControllerClass::initProcessCalibration()
   ModuleImageProc2->SetPeriodProcess(10);
 
   ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
-  ModuleAiming1->ModulePID1.setGainList(0.80,0.02,0,1);
-
   ModuleAiming1->setProcessScheme(AimingClass::SCHEME_CALIBRATION);
 
   ModuleAimingMonitor1->setFrequency(40);
@@ -348,32 +344,36 @@ void ProcessControllerClass::setSchemeCalibration(int number)
 
 void ProcessControllerClass::setScheme1()
 {
-   //DeviceCamera | ModuleImageProc1;
-   //DeviceCamera | ModuleImageProc2 | ModuleAiming1 | DeviceRotary;                     
-   //                   DeviceRotary | ModuleAiming1->PortSetPosDevice;
+  qDebug() << TAG_NAME.c_str() << "[SET SCHEME]" << 1;
+                  DeviceRotary | ModuleAiming1->PortSetPosDevice;
+                  DeviceRotary | ModuleAiming2->PortSetPosDevice;
 
-   //DeviceCamera | ModuleImageProc4 | ModuleImageProc2;
-
-   DeviceCamera | ModuleImageProc1;
+   //DeviceCamera | ModuleImageProc1;                     
    DeviceCamera | ModuleImageProc2;                     
-                      DeviceRotary | ModuleAiming1->PortSetPosDevice;
 
-   DeviceCamera | ModuleImageProc4 | ModuleImageProc2 | ModuleAiming1 | DeviceRotary;                     
-                                     //ModuleImageProc2 | ModuleImageProc1;
-                                     //ModuleImageProc1 | ModuleImageProc2;
-                                     
+   //DeviceCamera | ModuleImageProc4 | ModuleImageProc1; 
+   DeviceCamera | ModuleImageProc4 | ModuleImageProc2 | ModuleAiming1 | DeviceRotary;
+                                                        ModuleAiming2 | DeviceRotary;
+
+   ModuleAiming2->NodeSignalEnable | ModuleAiming1->NodeSignalEnable;
                   
    //ModuleImageProc2->PortOutput[0] | ModuleImageProc1->PortInput[0];
-
-
-   //ModuleAiming1->NodeSignalStep | ModuleImageProc1->NodeSignalStep;
-   ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
-   ModuleAiming1->NodeSignalStep | ModuleImageProc4->NodeSignalStep;
-
+   //ModuleAiming1->NodeSignalReset | ModuleImageProc1->NodeSignalReset;
+   
+   ModuleAiming1->NodeSignalJump | ModuleImageProc2->NodeSignalReset;
+   ModuleAiming1->NodeSignalJump | ModuleImageProc4->NodeSignalJump;
 
      //ModuleImageProc1->SetStateWork(); ModulesActive.push_back(ModuleImageProc1);
      ModuleImageProc2->SetStateWork(); ModulesActive.push_back(ModuleImageProc2);
      ModuleImageProc4->SetStateWork(); ModulesActive.push_back(ModuleImageProc4);
+
+     
+  ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
+  ModuleAiming2->SetAimingPosition(std::pair<float,float>(0.5,0.5));
+
+  ModuleAiming1->setProcessScheme(SettingsRegister::GetValue("AIMING_SCHEME_1"));
+  ModuleAiming2->setProcessScheme(SettingsRegister::GetValue("AIMING_SCHEME_2"));
+  ModuleAiming2->SetStateActive();
 }
 
 
@@ -405,16 +405,16 @@ void ProcessControllerClass::setScheme4()
    DeviceCamera | ModuleImageProc4 | ModuleImageProc2; ModuleAiming1 | DeviceRotary;
                   
    //ModuleImageProc2->PortOutput[0] | ModuleImageProc1->PortInput[0];
-   //ModuleAiming1->NodeSignalStep | ModuleImageProc1->NodeSignalStep;
+   //ModuleAiming1->NodeSignalReset | ModuleImageProc1->NodeSignalReset;
    
-   ModuleAiming1->NodeSignalStep | ModuleImageProc2->NodeSignalStep;
-   ModuleAiming1->NodeSignalStep | ModuleImageProc4->NodeSignalStep;
-
+   ModuleAiming1->NodeSignalJump | ModuleImageProc2->NodeSignalReset;
+   ModuleAiming1->NodeSignalJump | ModuleImageProc4->NodeSignalReset;
 
      //ModuleImageProc1->SetStateWork(); ModulesActive.push_back(ModuleImageProc1);
      ModuleImageProc2->SetStateWork(); ModulesActive.push_back(ModuleImageProc2);
      ModuleImageProc4->SetStateWork(); ModulesActive.push_back(ModuleImageProc4);
 }
+                                          
 
 void ProcessControllerClass::setProcessAiming()
 {
@@ -424,20 +424,19 @@ void ProcessControllerClass::setProcessAiming()
   ModuleImageProc3->moveToThread(&ThreadProcess3);
   ModuleImageProc4->moveToThread(&ThreadProcess4);
      ModuleAiming1->moveToThread(&ThreadProcessAiming);
+     ModuleAiming2->moveToThread(&ThreadProcessAiming);
       DeviceCamera->moveToThread(&ThreadCamera);
 
-  ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.5,0.5));
-  //ModuleAiming1->SetAimingPosition(std::pair<float,float>(0.492,0.468));
-   
   //=====================================================
+  qDebug() << "========================================";
          TypeProcessingUsed = SettingsRegister::GetValue("PROCESSING_SCHEME"); 
   switch(TypeProcessingUsed)
   {
     case 0:  setScheme1(); break;
     case 1:  setScheme2(); break;
     case 2:  setScheme3(); break;
-    case 3:  setScheme4(); break;
   }
+  qDebug() << "========================================";
   //=====================================================
 
   ModuleAimingMonitor1->setFrequency(40);
@@ -454,7 +453,6 @@ void ProcessControllerClass::setProcessAiming()
   ThreadProcessAiming.start(QThread::HighPriority);
 
   ModuleAimingMonitor1->startWork(true);
-   
    
   ModuleImageProc1->printInfo();
   ModuleImageProc2->printInfo();
@@ -539,7 +537,8 @@ Dispatcher->AppendCallback<CommandDevice<0>>( [this](MessageType& message)
                   {
                      auto data = DispatcherType::ExtractData<CommandDevice<0>>(&message);
                      qDebug() << "[ COMMAND DEVICE 0 ]" << data->Command << data->CommandParam.ParamFloat;
-                     ModuleAiming1->setCommand(*data);
+                       ModuleAiming1->setCommand(*data);
+                     //ModuleAiming2->setCommand(*data);
                   }
                   );
 
@@ -558,8 +557,8 @@ Dispatcher->AppendCallback<CommandDevice<1>>( [this](MessageType& message)
                      if(data->Command == 1)
                      {
                      qDebug() << "[ IMAGE TRACKERS RESET  ]";
-                     //ModuleImageProc1->SetStateIdle();
-                     ModuleImageProc2->SetStateIdle();
+                     //ModuleImageProc1->SetStateReset();
+                     ModuleImageProc2->SetStateReset();
                      //ModuleImageProc3->SetStateWork();
                      }
                   }
@@ -595,13 +594,13 @@ Dispatcher3->AppendCallback<RequestState<0,int32_t>>( [this](MessageType& messag
 Dispatcher4->AppendCallback<CommandSetPair<1>>( [this](MessageType& message)
             {
              auto data = DispatcherType::ExtractData<CommandSetPair<1>>(&message);
-             //MeasurePeriod++;
-             //MeasurePeriod.getMilliseconds() >> Stat1;
+
+             MeasurePeriod++;
+             MeasurePeriod.getMilliseconds() >> Stat1;
              //qDebug() << OutputFilter::Filter(30) << "[REMOTE AIMING]" << data->Command.first << data->Command.second 
              //         << "[PERIOD]" << MeasurePeriod.getMilliseconds() << Stat1.GetAvarageValue();
              
-            
-             data->Command >> *ModuleAiming1;
+             data->Command >> *ModuleAiming2;
             }
             );
 

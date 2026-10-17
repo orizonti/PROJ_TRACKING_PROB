@@ -37,7 +37,7 @@ class TimeIntegratorClass : public PassCoordClass<T>
 
     std::chrono::time_point<std::chrono::high_resolution_clock> LastTimePoint;
 	         float StepPeriod = 0;
-  void Reset() { StepPeriod = 0; PassCoordClass<float>::OutputCoord = {0,0}; }
+  void reset() { StepPeriod = 0; PassCoordClass<float>::OutputCoord = {0,0}; }
 
 	void setInput(const QPair<T,T>& Coord) override
 	{
@@ -90,10 +90,17 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   public:
   using PairType = QPair<float,float>;
   enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1};
-  enum AIMING_SCHEME_LIST { SCHEME_INTEGRATOR = 0, SCHEME_PID = 1, 
-                            SCHEME_SENSOR = 2, SCHEME_CALIBRATION = 3, SCHEME_DIRECT = 4, SCHEME_DIRECT_MANUAL = 5};
+  enum AIMING_SCHEME_LIST { SCHEME_PID_SLOW = 0, 
+                            SCHEME_PID = 1, 
+                            SCHEME_SENSOR = 2, 
+                            SCHEME_PID_REMOTE = 3, 
+                            SCHEME_SENSOR_REMOTE = 4, 
+                            SCHEME_DIRECT = 5, 
+                            SCHEME_DIRECT_MANUAL = 6,
+                            SCHEME_CALIBRATION = 7};
 
-  std::vector<std::string> SCHEME_NAMES{"INTEGRATOR", "PID", "SENSOR", "CALIBRATION", "DIRECT", "MANUAL"};
+  std::vector<std::string> SCHEME_NAMES{"PID_SLOW","PID","SENSOR","PID_REMOTE", 
+                                        "SENSOR_REMOTE", "DIRECT", "DIRECT_MANUAL", "CALIBRATION"};
       
   AimingClass();
   ~AimingClass();
@@ -101,7 +108,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
              std::string TAG_NAME = QString("[%1] ").arg("AIMING",15).toStdString();
   std::pair<int,int> RANGE_COORDS = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE");
 
-  bool JumpBlocked = false;
+  bool JumpAllowed = true;
 
          int NumberChannel = 0;
   static int ModuleCounter;
@@ -111,11 +118,6 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
    StateEnumBlock StateBlock  = StateEnumBlock::StateBlockDisabled;
   StateEnumAiming AimingState = AimingHalt;
 
-  float sizeWindowApprox = 60;
-  float sizeRollbackApprox = 10;
-  float sizeFutureStep = sizeRollbackApprox/sizeWindowApprox;
-  PolynomApproximation<3> trackApproximation1{(int)sizeWindowApprox,(int)sizeRollbackApprox,2};
-  PolynomApproximation<3> trackApproximation2{(int)sizeWindowApprox,(int)sizeRollbackApprox,2};
 
   NodeValueApprox<float> RangerImageApprox{0,1,0,0};
          RangerProcessor RangerImageProc;
@@ -152,58 +154,52 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   SettingsRegister::GetValue("PERIOD2")
   };
 
-         int periodProcessInput = PeriodList[0];
-         int periodProcess      = PeriodList[1];
-         int periodSensorInput  = PeriodList[2];
+    int periodProcessInput = PeriodList[0];
+    int periodProcess      = PeriodList[1];
+    int periodSensorInput  = PeriodList[2];
+  float periodRatio        = float(periodProcess)/float(periodProcessInput);
 
-         int freqProcessInput = 1000/periodProcessInput;
-         int freqProcess      = 1000/periodProcess;
-         int freqSensor       = 1000/periodSensorInput;
+  int freqProcessInput = 1000/periodProcessInput;
+  int freqProcess      = 1000/periodProcess;
+  int freqSensor       = 1000/periodSensorInput;
 
-  void setPeriodProcess(int period1, int period2)
-  { periodProcessInput = period1; freqProcessInput = 1000/periodProcessInput; 
-         periodProcess = period2;      freqProcess = 1000/periodProcess; }
-
-  KalmanPixelTracker<3> FilterKalman3{{1.0f/freqProcessInput, 100.0f*GainList2[2], 
-                                                              100.0f - 100.0f*GainList2[2], 5.0f,100.0f,500.0f}};
-  KalmanPixelTracker<2> FilterKalman2{{1.0f/freqProcessInput, 100.0f*GainList2[2], 
-                                                           100.0f - 100.0f*GainList2[2]}};
-
-  KalmanPixelTracker<2> FilterKalman2_2{{1.0f/freqSensor, 2.0f, 1.0f}};
-  KalmanPixelTracker<3> FilterKalman3_2{{1.0f/freqSensor, 0.1f, 10.0f, 5.0f,100.0f,500.0f}};
-
-
-  NodeCoordAvarageStep<float> AvarageStep{8};
-
+  void setPeriodProcess(int period1, int period2);
   void setCommand(CommandDevice<0> Command);
   void setZoom(float Pos);
   void setGain(float Gain, int Number); 
   void setPID (float Gain, int Number); 
   void setOffset(int Offset, int Number); 
 
-  void setHaltDelayed(int delay);
-  void setResume();
+  void setJumpBlocked(int delay);
 
   void clearQueue();
-  float Ratio = 1;  
 
-  MeasurePeriodNode FrameMeasureDeviceInput;
   MeasurePeriodNode FrameMeasureInput;
   MeasurePeriodNode FrameMeasureControl;
   
-       RotateVectorClass<float> Rotation;
-  NodeCoordAxisInversion<float> AxisInversion{0};
-          StatisticValue<float> StatValue{100};
+  //==========================================================
 
-  NodeCoordDifference<float> Substract;
-  NodeCoordDifference<float> Substract2;
-         NodeCoordSum<float> Sum;
-        NodeCoordGain<float> Gain {10};
-        NodeCoordGain<float> Gain2{10};
-  NodeCoordSaturation<float> Saturation{30000};
-  NodeCoordPassFilter<float> PassFilter{30};
-        NodeCoordFlip<float> FlipCoord;
-   NodeCoordPassNorm<float> Norm; 
+  //==========================================================
+  std::vector<StatisticValue<float>>      Stats{10,10,10,10,10,10};
+
+  TimeIntegratorClass<float> Integrator1;
+  TimeIntegratorClass<float> Integrator2;
+                    PIDClass NodePID;
+
+  KalmanPixelTracker<2> FilterKalman2{{1.0f/freqProcessInput, 100.0f*GainList2[2], 100.0f - 100.0f*GainList2[2],20}};
+  KalmanPixelTracker<3> FilterKalman3{{1.0f/freqProcessInput, 100.0f*GainList2[2], 100.0f - 100.0f*GainList2[2],20}, 
+                                      {5.0f,100.0f,500.0f}};
+
+  KalmanPixelTracker<3> FilterKalman3_2{{1.0f/freqProcessInput, 100.0f*GainList2[2], 100.0f - 100.0f*GainList2[2],20}, 
+                                       {5.0f,100.0f,500.0f}};
+
+      PolynomApproximation<3> trackApprox1{60,10,2};
+  NodeCoordAvarageStep<float> AvarageStep {8};
+
+  void resetStats()   { for(auto& stat: Stats) stat.reset(); } 
+  void resetFilters(); 
+  void resetOutput(); 
+  //==========================================================
   
   float GetAbsError();
   const QPair<float, float>& getOutput() override;
@@ -215,17 +211,19 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   float GetAimingErrorAbs(); 
   
   std::mutex mutexInput;
+  std::mutex mutexInput2;
   bool isInputAvailable=false;
-  
 
   void setInput (const QPair<float,float>& Coord) override;
-  public slots:
+  void makeJump();
+  void waitJump();
 
+  public slots:
   void slotProcessLoop1(); //INTEGRATOR
-  void slotProcessLoop2(); //PID_CONTROL LARGE_STEP
+  void slotProcessLoop2(); //PID_CONTROL 
   void slotProcessLoop3(); //SENSOR CONTROL WITH KALMAN
-  void slotProcessLoopTest(); 
-  void slotProcessLoopTest2();
+  void slotProcessLoop4(); //PID REMOTE
+  void slotProcessLoop5(); //SENSOR REMOTE
                            
   void slotProcessDirect1(); //DIRECT CONTROL PIXEL_ANGLE
   void slotProcessDirect2(); //DIRECT CONTROL PIXEL_ANGLE MANUAL
@@ -245,7 +243,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   void setLink(PassCoordClass<float>* Device) override; 
 
   void SetStateActive(); 
-  void SetStateIdle  (); 
+  void SetStateReset  (); 
   void SetReset();
   void setState(int state);
 
@@ -277,12 +275,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
 	void setEnable(bool OnOff, uint16_t Number = 0);
 
   NodeSignalAdapter NodeSignalEnable{this,0};
-  NodeSignalAdapter NodeSignalFault {this,1};
-  NodeSignalAdapter NodeSignalStep {this,5};
-
+  NodeSignalAdapter NodeSignalJump {this,4};
   //======================================================
   
-  BlockCounterClass PassCounter = BlockCounterClass(200,true);
   
   std::shared_ptr<PortAdapter<AimingClass>> PortSetPosDevice  = nullptr;
   std::shared_ptr<PortAdapter<AimingClass>> PortSetAiming  = nullptr;
@@ -294,15 +289,9 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   
   SignalPortAdapter PortSignalSetAiming;
   
-  PIDClass ModulePID1;
-  PIDClass ModulePID2;
-  PIDClass ModulePID3;
-  
-  StatisticNode<float> AimingStatistic;
-  StatisticNode<float> FaultStatistic;
-  
   
   //DESIERED COORDS THAT GET FROM CAMERA OR SET MANUAL
+  float WaitPeriod = 0;
   float ErrorNorm = 0;
   float ErrorNorm2 = 0;
   QPair<float, float> CoordNullPosition {0.0,0.0}; 
@@ -316,6 +305,7 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   QPair<float, float> CoordOutputCorrection{0.0,0.0}; 
   QPair<float, float> CoordCorrectCalib{0.0,0.0}; 
 
+  QPair<float, float> CoordSensorInput  {0.0,0.0}; 
   QPair<float, float> CoordDevicePos    {0.0,0.0}; 
   QPair<float, float> ZeroCoord         {0.0,0.0}; 
   
@@ -333,11 +323,18 @@ class AimingClass : public QObject, public PassCoordClass<float>, public DeviceG
   //==========================================
   std::queue<QPair<float,float>> CoordsInput;  
 
-  TimeIntegratorClass<float> Integrator;
-  TimeIntegratorClass<float> IntegratorInput;
-  TimeIntegratorClass<float> IntegratorInput2;
-      IntegratorClass<float> IntegratorInput3;
-  bool TestFlag = false;
+       RotateVectorClass<float> Rotation;
+  NodeCoordAxisInversion<float> AxisInversion{0};
+  NodeCoordDifference<float> Substract;
+  NodeCoordDifference<float> Substract2;
+         NodeCoordSum<float> Sum;
+        NodeCoordGain<float> Gain {10};
+        NodeCoordGain<float> Gain2{10};
+  NodeCoordSaturation<float> Saturation{30000};
+  NodeCoordPassFilter<float> PassFilter{30};
+        NodeCoordFlip<float> FlipCoord;
+    NodeCoordPassNorm<float> Norm; 
+  BlockCounterClass PassCounter = BlockCounterClass(200,true);
 };
 
 

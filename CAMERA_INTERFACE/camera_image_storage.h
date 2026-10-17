@@ -102,8 +102,9 @@ void CameraImageStorage<TYPE_CAMERA,TYPE_IMAGE>::initStorage()
 template<typename TYPE_CAMERA,QImage::Format TYPE_IMAGE>
 void CameraImageStorage<TYPE_CAMERA,TYPE_IMAGE>::skipFrames()
 {
-  //qDebug() << "[STORAGE_CAMERA]" << "[SKIP]" << BufferToWrite - BufferToRead << NumberBuffer;
+  lockBuffer.lock(); 
   BufferToRead = BufferToWrite-1; if(BufferToWrite == Buffers.begin()) BufferToRead = Buffers.end()-1;
+  lockBuffer.unlock();
 }
 
 template<typename TYPE_CAMERA,QImage::Format TYPE_IMAGE>
@@ -119,10 +120,9 @@ bool CameraImageStorage<TYPE_CAMERA,TYPE_IMAGE>::switchToNextFrame()
    std::lock_guard<std::mutex> locker(lockBuffer);
    if(BufferToWrite == BufferToRead) return false; 
 
-   //if(NumberBuffer == 0) { MeasurePeriod1++; qDebug() << "[STORAGE_CAMERA]" << "[SWITCH]" << NumberBuffer << BufferToWrite - BufferToRead << MeasurePeriod1.getMilliseconds(); }
-   //if(NumberBuffer == 1) { MeasurePeriod2++; qDebug() << "[STORAGE_CAMERA]" << "[SWITCH]" << NumberBuffer << BufferToWrite - BufferToRead << MeasurePeriod2.getMilliseconds(); }
+   if(getAvailableFrames() > 3)
+   { BufferToRead = BufferToWrite-1; if(BufferToWrite == Buffers.begin()) BufferToRead = Buffers.end()-1; }
 
-   if(getAvailableFrames() > 3) skipFrames();
 
    ImageToProcess = *BufferToRead; 
                      BufferToRead++; 
@@ -136,7 +136,6 @@ void CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>::putNewFrameToStorage(cv::Mat& 
 {
   //FrameFilterCounter++; if(FrameFilterCounter < FrameFilterLimit) return; else FrameFilterCounter = 0;
   MeasurePeriod++;
-  //qDebug() << "[STORAGE_CAMERA]" << "[PUT]" << BufferToWrite-Buffers.begin() << MeasurePeriod.getMilliseconds();
   SizeImage.first  = Frame.cols; 
   SizeImage.second = Frame.rows;
 
@@ -160,8 +159,5 @@ template<typename TYPE_CAMERA, QImage::Format TYPE_IMAGE>
     MeasurePeriodNode CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>::MeasurePeriod1;
 template<typename TYPE_CAMERA, QImage::Format TYPE_IMAGE>
     MeasurePeriodNode CameraImageStorage<TYPE_CAMERA, TYPE_IMAGE>::MeasurePeriod2;
-//qDebug() << "[ SKIP FRAMES ]";
-//qDebug() << "[ GET FRAME ]";
-//qDebug() << "[ PUT NEW FRAME ]";
 
 #endif 

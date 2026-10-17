@@ -354,7 +354,7 @@ void WidgetDeviceControl::linkSignals()
            { if(OnOff) DeviceLinked->setLevel(level); qDebug() << "SET LEVEL: " << level << OnOff; } ); level++;
     }
 
-    int device = 1;
+    int device = 0;
     for(auto button: buttonsOnOff)
     {
       if(button->isCheckable()) 

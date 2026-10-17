@@ -30,8 +30,8 @@ class CameraInterfaceUniversal :public QObject,
   using CameraStorageType3 = CameraImageStorage<CameraInterfaceUniversal,QImage::Format_RGB888>;
 
   public:
-  explicit CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number = 0, QString NAME = "[ CAMERA ]");
-           ~CameraInterfaceUniversal();
+  explicit CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number = 0, QString NAME = "CAMERA_RTSP");
+          ~CameraInterfaceUniversal();
 
   public:
 
@@ -41,7 +41,7 @@ class CameraInterfaceUniversal :public QObject,
   std::pair<int,int> OFFSET_ROI = (SIZE_CAMERA - SIZE_ROI)*0.5;
   std::string StringSourceLink;
 
-  std::string    TAG_NAME{"[ CAMERA_RTSP ]"};
+  std::string TAG_NAME = QString("%1").arg("CAMERA_RTSP",16).toStdString();
   std::string CAMERA_INFO{"[ CAMERA NO DATA ]"};
 
   cv::Mat outputImage        {SIZE_ROI.first   ,SIZE_ROI.second   ,CV_8UC1};
@@ -107,7 +107,7 @@ class CameraInterfaceUniversal :public QObject,
   void CameraStartStream(bool OnOff )    override { if(OnOff) emit signalStart(); else emit signalStop(); }
 
   void SetStateActive() { emit signalStart(); };
-  void SetStateIdle()   { emit signalStop(); }; 
+  void SetStateReset()   { emit signalStop(); }; 
   void SetReset()       { emit signalReset(); }; 
 
 	void setParam (uint16_t CommandID, float    CommandParam) override 

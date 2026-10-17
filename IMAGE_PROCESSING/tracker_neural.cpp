@@ -1,4 +1,5 @@
 #include "tracker_neural.h"
+#include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
 void TrackerNeural::slotProcessImage(const cv::Mat& Image) 
@@ -24,7 +25,9 @@ bool TrackerNeural::isDetectorIdle()
 
 void TrackerNeural::preprocessImage(cv::Mat& image)
 {
-  ImageProcessing = ImageProcessing*GainList[0];
+                ImageProcessing = ImageProcessing*GainList[0];
+  cv::threshold(ImageProcessing,ImageProcessing,50,255, cv::THRESH_TOZERO);
+
   ImageProcessing.convertTo(ImageTemp2,-1, 1.5,0); ImageProcessing = ImageTemp2;
 }
 
@@ -51,39 +54,55 @@ void TrackerNeural::slotProcessImage()
                auto& Detector = getDetectorIdle();
   ImageProcessing >> Detector;    
 
+
   BufferOutput.push(ImageProcessing); isOutputAvailable = true;
 
-  if(isHalted) 
-  {
-    FilterKalman2.reset();
-    FilterKalman3.reset();
-    JumpShutter.reset();
-    isHalted = false;
-    qDebug() << TAG_NAME.c_str() << "[RESUME]";
-  }
 
       isObjectMissing = BufferDetection->empty();
   if(!isObjectMissing) 
   {
-    DetectionLast = BufferDetection->pop(); 
-      isObjectMissing = !checkObject();
+    DetectionLast = BufferDetection->pop(); isObjectMissing = !checkObject();
   }
 
-  if(isObjectMissing) 
-  {
+  if(isObjectMissing) return;
+//  if(isObjectMissing) 
+//  {
+//    if(!FilterKalman2.isPredictAllowed()) return; 
+//
+//    FilterKalman2.predict(); FilterKalman2 >> CoordsObject[0]; 
+//    PassCoordClass<float>::passCoord(); 
+//    return;
+//  }
 
-    if(!FilterKalman3.isLoaded) return; FilterKalman3.predict(); 
-                                        FilterKalman3 >> CoordsObject[0]; 
-   
-    PassCoordClass<float>::passCoord(); 
-    return;
+
+  CoordsObject[0] = rectToCoord(DetectionLast.box);
+  CoordsObject[0] >> FilterKalman2 >> CoordsObject[1];
+
+  if(StateProcessing == StatesModule::WaitJump)
+  { 
+    CoordsObject[0] >> PassWait(CoordCenter,100); 
+    if(PassWait.FilterOpened) 
+    {
+      StateProcessing = StatesModule::WorkTrack; 
+      qDebug() << TAG_NAME.c_str() << "[JUMP END]";
+    }
+
   }
 
+  if(FilterKalman2.isLoaded) StateProcessing = StatesModule::WorkTrack; 
+  
+  if(StateProcessing == StatesModule::WorkTrack) PassCoordClass<float>::passCoord(); 
 
-  CoordsObject[1] = rectToCoord(DetectionLast.box);
-  CoordsObject[1] >> FilterKalman3 >> CoordsObject[0];
 
-  PassCoordClass<float>::passCoord(); 
+
+//  if(!FilterKalman2.isLoaded) 
+//  {
+//    qDebug() << TAG_NAME.c_str() << "[INIT TRACK]" << CoordsObject[0].first << CoordsObject[0].second
+//                                                   << CoordsObject[1].first << CoordsObject[1].second
+//                                                   << FilterKalman2.counter_input;
+//  }
+
+  //PassCoordClass<float>::passCoord(); 
 
                                                  FrameMeasureProcess++;
   //qDebug() <<  TAG_NAME.c_str() << "[PERIOD INPUT]" << FrameMeasureInput.getMilliseconds()
@@ -98,10 +117,16 @@ void TrackerNeural::slotProcessImage()
   //==================================================================================
   
 }
+  //qDebug() << TAG_NAME.c_str() << "[INIT TRACK]" << CoordsObject[0].first << CoordsObject[0].second;
+    //while(!BufferDetection->empty())
+    //{ DetectionLast = BufferDetection->pop(); isObjectMissing = !checkObject(); if(!isObjectMissing) break;}
 
 bool TrackerNeural::checkCentroid(cv::Mat& Image)
 {
-		double sum_x = 0.0, sum_y = 0.0, sum = 0.0;
+		float sum_x = 0.0, sum_y = 0.0, sum = 0.0;
+    float size_image = Image.cols*Image.rows;
+    float offset = 0;
+
 
 		for (int row = 0; row < Image.rows; row++)
 		{
@@ -121,13 +146,23 @@ bool TrackerNeural::checkCentroid(cv::Mat& Image)
     CoordsObject[COORD_ROI].second = sum_y / sum;
     
     CoordsObject[COORD_DIFF] = CoordsObject[COORD_ROI] - CoordsObject[COORD_AUXIL]; 
-    if(std::hypot(CoordsObject[COORD_DIFF].first, 
-                  CoordsObject[COORD_DIFF].second) > sqrt(Image.cols*Image.rows)*0.3) return false; 
+
+       offset = std::hypot(CoordsObject[COORD_DIFF].first, CoordsObject[COORD_DIFF].second);
+    if(offset > Image.cols*0.20) return false; 
+
+       sum = sum/255;
+    if(sum > size_image*0.8 || sum < size_image*0.1) return false;
+
     return true;
 }
 
+
 bool TrackerNeural::checkObject()
 {
+  if(DetectionLast.box.area() > 120*120 || DetectionLast.box.area() < 3*3) 
+    qDebug() << TAG_NAME.c_str() << "[RECT AREA FAIL]" << DetectionLast.box.width << DetectionLast.box.height;
+
+  if(DetectionLast.box.area() > 120*120 || DetectionLast.box.area() < 3*3) return false;
 
      ImageProcessingROI = ImageProcessing(DetectionLast.box);
   if(ImageProcessingROI.empty()) return false;
@@ -136,18 +171,9 @@ bool TrackerNeural::checkObject()
                    cv::medianBlur(ImageTemp1,ImageTemp1,5);
                    cv::threshold (ImageTemp1,ImageTemp1,0,255,cv::THRESH_BINARY_INV | cv::THRESH_OTSU); 
 
-  auto Sum = cv::sum(ImageTemp1)[0]/255;
-  //qDebug() << TAG_NAME.c_str() << "[OBJECT VALUE]" << Sum;
 
-  //cv::imshow("NEURAL_OBJ", ImageTemp1);
+  return checkCentroid(ImageTemp1);
 
-  //if(!checkCentroid(ImageTemp1)){ qDebug() << TAG_NAME.c_str() << "[CENTROID FAIL]";  return false; }
-  //if (Sum < 9*9 || Sum > 20*20) { qDebug() << TAG_NAME.c_str() << "[SUMM FAIL]";  return false; }
-
-  if(!checkCentroid(ImageTemp1)) return false;
-  if (Sum < 9*9 || Sum > 20*20)  return false; 
-
-  return true;
 }
 
 void TrackerNeural::getImageToDisplay(QImage& ImageDst)
@@ -155,6 +181,8 @@ void TrackerNeural::getImageToDisplay(QImage& ImageDst)
   if(!isOutputAvailable) return; isOutputAvailable = false; FrameMeasureProcess++;
 
      ImageToDisplay = BufferOutput.front();
+
+
   if(ImageToDisplay.channels() == 1)
   {            ImageToDisplayGray = QImage(ImageToDisplay.data,
                                            ImageToDisplay.cols,
@@ -182,19 +210,32 @@ const std::vector<QRect>& TrackerNeural::getRects()
    return RectsImage;
 }
 
-void TrackerNeural::SlotStartProcessing() 
-{
-   qDebug() << TAG_NAME.c_str() << "[START PROCESSING]" << "[IDLE]";
-  if(SourceImage) SourceImage->skipFrames();
-  if(!timerProcessImage.isActive()) timerProcessImage.start();
-}
 
 void TrackerNeural::resetState() 
 {
-   qDebug() << TAG_NAME.c_str() << "[RESET STATE]";
+  qDebug() << TAG_NAME.c_str() << "[RESET STATE]";
+  //if(SourceImage) SourceImage->skipFrames();
   FilterKalman2.reset();
   FilterKalman3.reset();
-
-  CoordsObject[0] = {320,320};
+  Stat1.reset();
+  PassChop.reset();
+  StateProcessing = StatesModule::Idle;
 }
 
+    //if(offset > std::sqrt(size_image)*0.25) 
+    //{
+
+    //qDebug() << TAG_NAME.c_str() << "[CENTOROID IMAGE FAIL]" << offset << Image.cols << Image.rows 
+    //                             << CoordsObject[COORD_ROI].first << CoordsObject[COORD_ROI].second; 
+
+    //cv::imshow("FAIL_CENTROID", ImageTemp1); cv::resizeWindow("FAIL_CENTROID", 300,300);
+    //}
+    //qDebug() << TAG_NAME.c_str() << "[CHECK OBJ]" << sum << size_image << "[OFFSET]" << offset 
+    //                             << "[SIZE]" << Image.cols << Image.rows <<"[LIMIT]" << Image.cols*0.2;
+    //if(sum > size_image*0.9 || sum < size_image*0.02) 
+    //{
+    //  qDebug() << TAG_NAME.c_str() << "[SIZE IMAGE FAIL]" << sum << size_image 
+    //                               << "[OFFSET]" << offset 
+    //                               << "[SIZE]" << Image.cols << Image.rows;
+    //cv::imshow("FAIL_SIZE", ImageTemp1); cv::resizeWindow("FAIL_SIZE", 300,300);
+    //}

@@ -25,11 +25,16 @@ public:
     void AddWidget(WidgetAdjustable& Widget);
     int NumberChannel = -1;
 
+void moveEvent(QMoveEvent* event)
+{
+  qDebug() << "[WIDGET GROUP]" << "[POS]" << event->pos().x() << event->pos().y();
+  //WidgetAdjustable::moveEvent(event);
+}
+
 public  slots:
     void slotSetActiveChannel(int Number);
 signals:
     void SignalChannelChanged(int);
-
 
 
 private:

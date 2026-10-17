@@ -12,7 +12,7 @@ class ImageTrackerTemplate : public ModuleImageProcessing
 {
     Q_OBJECT
 public:
-  explicit ImageTrackerTemplate(QObject* parent = 0): ModuleImageProcessing("[TRACKER TEMPLATE]") 
+  explicit ImageTrackerTemplate(QObject* parent = 0): ModuleImageProcessing("TRACKER TEMPLATE") 
   { 
     SizeROI = SettingsRegister::GetValue("PROCESSING_ROI1");
     appendParameter(0.010 ,{0.010 ,0.5, 0.5/0.010});
@@ -22,7 +22,7 @@ public:
   };
 
   explicit ImageTrackerTemplate(int width, int height, int size ,QObject* parent = 0): 
-           ModuleImageProcessing(width, height, size, "[TRACKER TEMPLATE]") { };
+           ModuleImageProcessing(width, height, size, "TRACKER TEMPLATE") { };
   ~ImageTrackerTemplate() {};
 
    MeasurePeriodNode FrameMeasureInput;

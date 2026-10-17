@@ -29,7 +29,7 @@ class CameraInterfaceHIK :public QObject,
 
   public:
   std::string CAMERA_INFO{"[ CAMERA NO DATA ]"};
-  std::string TAG_NAME{"[ CAMERA_HIK     ]"};
+  std::string TAG_NAME{" CAMERA_HIK     "};
 
   MeasurePeriodNode FrameMeasureInput;
   MeasurePeriodNode FrameMeasureProcess;

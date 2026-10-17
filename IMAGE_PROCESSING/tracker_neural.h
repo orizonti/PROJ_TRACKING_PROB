@@ -18,20 +18,23 @@ class TrackerNeural : public ModuleImageProcessing
     Q_OBJECT
 public:
     explicit TrackerNeural(std::string model, QObject* parent = 0): 
-      ModuleImageProcessing("[TRACKER_NEURAL]", parent) 
+      ModuleImageProcessing("TRACKER_NEURAL", parent) 
       {
         BufferDetection = std::make_shared<RingBuffer<Detection>>(10);
          qDebug() << TAG_NAME.c_str() << "[GAINS]" << GainList[0] << GainList[1] << GainList[2];
 
          std::string model2("/home/orangepi/MODELS/YOLO26_MODEL2.rknn");
 
-         Detectors.push_back(std::make_shared<DetectorNeural>(model ,GainList[1],0.2,0));
-         Detectors.push_back(std::make_shared<DetectorNeural>(model2,GainList[1],0.2,1));
-         Detectors.push_back(std::make_shared<DetectorNeural>(model ,GainList[1],0.2,2));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model ,GainList[1],0.12,0));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model ,GainList[1],0.12,1));
+         Detectors.push_back(std::make_shared<DetectorNeural>(model ,GainList[1],0.12,2));
 
         *Detectors[0] | BufferDetection;
         *Detectors[1] | BufferDetection;
+
         *Detectors[2] | BufferDetection;
+
+         StateProcessing = StatesModule::Idle;
       };
     ~TrackerNeural() {this->PassBlocked = false; };
 
@@ -40,10 +43,14 @@ public:
 
     bool checkObject();
     bool checkCentroid(cv::Mat& Image);
+    std::pair<float,float> CoordCenter{320,320};
 
     StatisticCoord<float> Stat1{10};
     NodeCoordJumpShutter<float> JumpShutter{60};
     NodeCoordJumpShutter<float> JumpShutter2{60};
+    NodeCoordPassChop<float> PassChop{2};
+    NodeCoordPassWait<float> PassWait{CoordCenter,50};
+
     bool isObjectMissing = true;
 
 
@@ -61,8 +68,10 @@ public:
 
     int counter_prolong = 0;
 
-    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 5.0f,100.0f,500.0f}};
-    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2]}};
+    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 20}};
+    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 40},
+                                        { 5.0f,100.0f,500.0f}};
+
 
                bool isDetectorIdle();
     DetectorNeural& getDetectorIdle();
@@ -79,7 +88,6 @@ public:
 public  slots:
    void slotProcessImage(const cv::Mat& Image) override ;
    void slotProcessImage() override ;
-   void SlotStartProcessing() override;
 private:
   
 };

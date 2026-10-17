@@ -29,7 +29,7 @@ void FinderObjectMoving::init()
   { 
            Trackers.push_back(std::make_shared<ImageTrackerCentroid>()); 
            Trackers.back()->SetSlaveMode(ModuleImageProcessing::ModesModule::SlavePassive);
-           Trackers.back()->SetStateIdle();
+           Trackers.back()->SetStateReset();
            Trackers.back()->setGains({0.5,1.002,1.02,1.04,1.05,1});
            Trackers.back()->TAG_NAME = QString("[TRACKER] %1").arg(n).toStdString();
 
@@ -42,11 +42,11 @@ void FinderObjectMoving::init()
   std::fill(TrackEstimations.begin(), TrackEstimations.end(),0);
 }
 
-FinderObjectMoving::FinderObjectMoving(QObject* parent) : ModuleImageProcessing("[FINDER MOVING   ]",parent)
+FinderObjectMoving::FinderObjectMoving(QObject* parent) : ModuleImageProcessing("FINDER MOVING   ",parent)
 { init(); }
 
 FinderObjectMoving::FinderObjectMoving(int width, int height, int size ,QObject* parent): 
-                      ModuleImageProcessing(width, height, size, "[FINDER MOVING   ]") 
+                      ModuleImageProcessing(width, height, size, "FINDER MOVING   ") 
 { init(); };
 
 FinderObjectMoving::~FinderObjectMoving() { qDebug() << TAG_NAME << "[ DELETE ]"; }
@@ -191,7 +191,7 @@ void FinderObjectMoving::SlotStartProcessing()
   for(auto& Tracker: Links) Tracker->SetBlockInput(true);
   QTimer::singleShot(300,[this]() { for(auto& Tracker: Links) Tracker->SetBlockInput(false); });
   
-  for(auto& Tracker: Links) Tracker->SetStateIdle();
+  for(auto& Tracker: Links) Tracker->SetStateReset();
 
     StateProcessing = StatesModule::Idle; SetBlockOutput(true);
   if(ModeProcessing == ModesModule::SlavePassive) return;
@@ -217,7 +217,7 @@ void FinderObjectMoving::resetState()
   for(int n = 0; n < TrackEstimations.size(); n++) TrackEstimations[n] = 0;
 
   for(auto& Estimator: TrackEstimators) Estimator->reset(); 
-  for(auto& Tracker: Trackers) { Tracker->resetState(); Tracker->SetStateIdle(); }
+  for(auto& Tracker: Trackers) { Tracker->resetState(); Tracker->SetStateReset(); }
 
   TrackersIdle = Trackers; std::reverse(TrackersIdle.begin(), TrackersIdle.end());
 

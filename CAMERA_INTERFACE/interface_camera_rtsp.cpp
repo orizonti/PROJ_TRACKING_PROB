@@ -16,31 +16,31 @@ std::shared_ptr<SourceImageInterface> CameraInterfaceUniversal::getImageSourceCh
   {
   auto ChannelStore = ImageStore1.back(); 
                       ImageStore1.push_back(std::make_shared<CameraStorageType >(this, SIZE_CAMERA));
-  qDebug() << TAG_NAME.c_str() << "[GET 1 CHANNELS STORE]";
   return ChannelStore;
   }
 
-  qDebug() << TAG_NAME.c_str() << "[GET 3 CHANNELS STORE]";
   auto ChannelStore = ImageStore3.back(); 
                       ImageStore3.push_back(std::make_shared<CameraStorageType3>(this, SIZE_CAMERA));
   return ChannelStore;
 }
 
-void CameraInterfaceUniversal::slotStartStream() { timerGetFrame.start(20); qDebug() << "[ START RTSP ]"; }
+void CameraInterfaceUniversal::slotStartStream() { timerGetFrame.start(20);}
 void CameraInterfaceUniversal::slotStopStream()  { timerGetFrame.stop(); }
 
-CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number, QString NAME) : TAG_NAME(NAME.toStdString())
+CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number, QString NAME) 
 {
+
+  TAG_NAME = QString("[%1 ]").arg(NAME,17).toStdString();
  
-  qDebug() << TAG_NAME << "[CAMERA RESOLUTION]" << SIZE_CAMERA.first << SIZE_CAMERA.second;
-  qDebug() << TAG_NAME << "[PROCESS SIZE]"      << SIZE_ROI.first    << SIZE_ROI.second;
-  qDebug() << TAG_NAME << "[PROCESS OFFSET]"    << OFFSET_ROI.first  << OFFSET_ROI.second;
+  qDebug() << TAG_NAME.c_str() << "[CAMERA RESOLUTION]" << SIZE_CAMERA.first << SIZE_CAMERA.second;
+  qDebug() << TAG_NAME.c_str() << "[PROCESS SIZE]"      << SIZE_ROI.first    << SIZE_ROI.second;
+  qDebug() << TAG_NAME.c_str() << "[PROCESS OFFSET]"    << OFFSET_ROI.first  << OFFSET_ROI.second;
 
   CameraStorageType3::setFrameFilter(4);
 
   capture.open(strVideoSource, cv::CAP_GSTREAMER);
 
-                           qDebug() << TAG_NAME << "[LINK]" << strVideoSource.c_str();
+                           qDebug() << TAG_NAME.c_str() << "[LINK]" << strVideoSource.c_str();
   if (!capture.isOpened()) qDebug() << "[ERROR] [BAD LINK]" << strVideoSource.c_str();
 
   QObject::connect(&timerGetFrame, SIGNAL(timeout()),this, SLOT(slotGetFrame()));

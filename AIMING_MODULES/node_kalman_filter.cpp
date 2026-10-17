@@ -57,7 +57,7 @@ void KalmanPixelTracker<2>::initialize( std::pair<float,float> pos, std::pair<fl
 { 
     reset();
     filter.init(4, 2, 0, CV_32F);
-    qDebug() << TAG_NAME.c_str() << "[INIT]" << 2; 
+    //qDebug() << TAG_NAME.c_str() << "[INIT]" << 2; 
 
     setTransitionMatrix(params_filter.dt);
     setMeasurementMatrix();
@@ -79,10 +79,13 @@ template<>
 void KalmanPixelTracker<2>::predict() 
 {
         if (!init_done  || counter_predict == limit_predict) return;
-    filter.errorCovPost *= 1.01;         // forget factor, e.g. 1.01 – 1.05
+    filter.errorCovPost *= 1.03;         // forget factor, e.g. 1.01 – 1.05
                              prediction_vector = filter.predict();
     PredictPosition.first  = prediction_vector.at<float>(0);
     PredictPosition.second = prediction_vector.at<float>(1);
+
+    if(isMissmatchPredict()) return;
+
     StatePosition = PredictPosition;
     counter_predict++;
 }
@@ -181,14 +184,12 @@ void KalmanPixelTracker<3>::setInitialCovariance()
 {
     cv::Mat P = cv::Mat::eye(6, 6, CV_32F);
 
-    P.at<float>(0, 0) = params_filter.initPosStd * params_filter.initPosStd;
-    P.at<float>(1, 1) = params_filter.initPosStd * params_filter.initPosStd;
-
-    P.at<float>(2, 2) = params_filter.initVelStd * params_filter.initVelStd;
-    P.at<float>(3, 3) = params_filter.initVelStd * params_filter.initVelStd;
-
-    P.at<float>(4, 4) = params_filter.initAccStd * params_filter.initAccStd;
-    P.at<float>(5, 5) = params_filter.initAccStd * params_filter.initAccStd;
+    P.at<float>(0, 0) = params_init.initPosStd * params_init.initPosStd;
+    P.at<float>(1, 1) = params_init.initPosStd * params_init.initPosStd;
+    P.at<float>(2, 2) = params_init.initVelStd * params_init.initVelStd;
+    P.at<float>(3, 3) = params_init.initVelStd * params_init.initVelStd;
+    P.at<float>(4, 4) = params_init.initAccStd * params_init.initAccStd;
+    P.at<float>(5, 5) = params_init.initAccStd * params_init.initAccStd;
 
     filter.errorCovPost = P;
 }
@@ -196,7 +197,7 @@ void KalmanPixelTracker<3>::setInitialCovariance()
 template<>
 void KalmanPixelTracker<3>::initialize( std::pair<float,float> pos, std::pair<float,float> vel, std::pair<float,float> accel)
 {
-    qDebug() << TAG_NAME.c_str() << "[INIT]" << 3; 
+    //qDebug() << TAG_NAME.c_str() << "[INIT]" << 3; 
     reset();
     filter.init(6, 2, 0, CV_32F);
 
@@ -223,10 +224,13 @@ void KalmanPixelTracker<3>::predict()
 {
         if (!init_done  || counter_predict == limit_predict) return;
 
-    filter.errorCovPost *= 1.00;         // forget factor, e.g. 1.01 – 1.05
+    filter.errorCovPost *= 1.02;         // forget factor, e.g. 1.01 – 1.05
                              prediction_vector = filter.predict();
     PredictPosition.first  = prediction_vector.at<float>(0);
     PredictPosition.second = prediction_vector.at<float>(1);
+
+    if(isMissmatchPredict()) return;
+
     StatePosition = PredictPosition;
     counter_predict++;
 }

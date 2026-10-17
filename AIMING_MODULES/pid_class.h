@@ -22,7 +22,7 @@ public:
 
 	QPair<float,float> getLastInput() { return this->CoordInput;};
 
-	void Reset();
+	void reset();
 
 	void setGainList(float gain1, float gain2, float gain3, float gain4 = 1, float gain5 = 1);
 	void setMaxList(float gain1, float gain2, float gain3, float gain4 = 1, float gain5 = 1);

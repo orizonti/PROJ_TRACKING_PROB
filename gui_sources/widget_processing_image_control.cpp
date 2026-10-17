@@ -44,7 +44,7 @@ void WidgetProcessingImageControl::linkToModule(std::shared_ptr<ModuleImageProce
     if(StartStop)
     ControlInterface->SetStateActive();
     else
-    ControlInterface->SetStateIdle();
+    ControlInterface->SetStateReset();
   });
   
   connect(this, SIGNAL(SignalResetProcessing()), ControlInterface.get(), SLOT(SlotResetProcessing()), Qt::QueuedConnection);
