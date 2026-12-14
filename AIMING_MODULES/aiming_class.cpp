@@ -15,13 +15,14 @@ AimingClass::~AimingClass() { qDebug() << TAG_NAME.c_str() << "DELETE"; }
 
 const QPair<float,float>& AimingClass::getOutput() { return this->ListCoord[OUTPUT]; }
 
-AimingClass::AimingClass(): DeviceGenericSetting(TAG_NAME)
+AimingClass::AimingClass(): 
+	NumberChannel(ModuleCounter++),
+	DeviceGenericSetting(QString("[%1_%2 ]").arg("AIMING",15).arg(ModuleCounter).toStdString())
 {
-  ModuleCounter++; NumberChannel = ModuleCounter;
+  qDebug() << TAG_NAME.c_str() << "[INIT]" << NumberChannel;
 
   RANGE_COORDS = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE");
 
-  TAG_NAME = QString("[%1_%2 ]").arg("AIMING",15).arg(NumberChannel).toStdString();
 	//======================================================================
   PortSetAiming    = std::make_shared<PortAdapter<AimingClass>>();
   PortMoveAiming   = std::make_shared<PortAdapter<AimingClass>>();
@@ -54,10 +55,13 @@ AimingClass::AimingClass(): DeviceGenericSetting(TAG_NAME)
   ListParam[GAIN4] = SettingsRegister::GetValue("GAIN4");
   ListParam[GAIN5] = SettingsRegister::GetValue("GAIN5");
 
+  //ListParam[PERIOD_INPUT]   = SettingsRegister::GetValue("PERIOD0");
+  //ListParam[PERIOD_PROCESS] = SettingsRegister::GetValue("PERIOD1");
+  //ListParam[PERIOD_SENSOR]  = SettingsRegister::GetValue("PERIOD2"); 
 
-  ListParam[PERIOD_INPUT]   = SettingsRegister::GetValue("PERIOD0");
-  ListParam[PERIOD_PROCESS] = SettingsRegister::GetValue("PERIOD1");
-  ListParam[PERIOD_SENSOR]  = SettingsRegister::GetValue("PERIOD2"); 
+  ListParam[PERIOD_INPUT]   = 20;
+  ListParam[PERIOD_PROCESS] = 5;
+  ListParam[PERIOD_SENSOR]  = 20; 
   ListParam[FREQ_INPUT]     = 1000.0/ListParam[PERIOD_INPUT]; 
   ListParam[FREQ_PROCESS]   = 1000.0/ListParam[PERIOD_INPUT]; 
   ListParam[PERIOD_RATIO]   = ListParam[PERIOD_PROCESS]/ListParam[PERIOD_INPUT]; //PERIOD RATIO

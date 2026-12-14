@@ -11,7 +11,7 @@ class DeviceGenericSetting
   public:
     explicit DeviceGenericSetting(std::string NAME): TAG_NAME(NAME)
   {
-    qDebug() << "[CRATE DEVICE GENERIC SETTING]" << NAME;
+    qDebug() << "[CRATE DEVICE GENERIC SETTING]" << NAME.c_str();
     ListCoord.fill(QPair<float,float>(0,0));
     ListParam.fill(0.5);
     ListProcess.fill(0.5);

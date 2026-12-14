@@ -99,8 +99,6 @@ class AimingClass : public QObject,
    AimingClass();
   ~AimingClass();
 
-  std::string TAG_NAME = QString("[%1] ").arg("AIMING",15).toStdString();
-
   using PairType = QPair<float,float>;
   enum PORTS_OUTPUT { ABSOLUTE_CONTROL = 0, RELATIVE_CONTROL = 1, VELOCITY_CONTROL};
   enum AIMING_SCHEME_LIST { SCHEME_PID_SLOW    = 0, SCHEME_PID = 1, SCHEME_SENSOR = 2, 

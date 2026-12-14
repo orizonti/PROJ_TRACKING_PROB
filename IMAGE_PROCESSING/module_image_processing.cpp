@@ -9,6 +9,8 @@
 
 void ModuleImageProcessing::init()
 {
+
+qDebug() << TAG_NAME.c_str() << "[INIT]";
 RectsObject[0] = cv::Rect(SizeImage.first/2 - SizeROI/2, SizeImage.second/2 - SizeROI/2, SizeROI,SizeROI);
 RectsObject[1] = cv::Rect(SizeImage.first/2 - SizeROI/2, SizeImage.second/2 - SizeROI/2, SizeROI,SizeROI);
 

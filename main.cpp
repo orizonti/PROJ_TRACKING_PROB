@@ -225,33 +225,33 @@ int main(int argc, char* argv[])
 
 
   //======================================================
-//  auto display = std::make_shared<DataDisplay>();
-//  QThread thread_watcher;
-//  DeviceWatcherGeneric watcher(display.get());
-//
-//  watcher.linkDevice(ProcessControllerClass::ModuleAiming1); 
-//  watcher.linkDevice(ProcessControllerClass::ModuleAiming2); 
-//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc1); 
-//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc2); 
-//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc3); 
-//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc4); 
-//
-//  watcher.moveToThread(&thread_watcher);
-//  thread_watcher.start();
-//
-//    auto screen = ftxui::ScreenInteractive::Fullscreen();
-//
-//    auto render_tick = ([&screen] 
-//    {
-//        while(true)
-//        {
-//        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-//        screen.PostEvent(ftxui::Event::Custom);
-//        }
-//    });
-//
-//    std::thread thread{ [display,&screen]( ) { screen.Loop(display); } }; thread.detach();
-//    std::thread thread2{ render_tick}; thread2.detach();
+  auto display = std::make_shared<DataDisplay>();
+  QThread thread_watcher;
+  DeviceWatcherGeneric watcher(display.get());
+
+  watcher.linkDevice(ProcessControllerClass::ModuleAiming1); 
+  watcher.linkDevice(ProcessControllerClass::ModuleAiming2); 
+  watcher.linkDevice(ProcessControllerClass::ModuleImageProc1); 
+  watcher.linkDevice(ProcessControllerClass::ModuleImageProc2); 
+  watcher.linkDevice(ProcessControllerClass::ModuleImageProc3); 
+  watcher.linkDevice(ProcessControllerClass::ModuleImageProc4); 
+
+  watcher.moveToThread(&thread_watcher);
+  thread_watcher.start();
+
+    auto screen = ftxui::ScreenInteractive::Fullscreen();
+
+    auto render_tick = ([&screen] 
+    {
+        while(true)
+        {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        screen.PostEvent(ftxui::Event::Custom);
+        }
+    });
+
+    std::thread thread{ [display,&screen]( ) { screen.Loop(display); } }; thread.detach();
+    std::thread thread2{ render_tick}; thread2.detach();
   //======================================================
   
 
