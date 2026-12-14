@@ -22,6 +22,7 @@ public:
      log_list.resize(10,"----------------------");
     }
     int Number = 0;
+    static constexpr int SizeLog{10};
     static int CounterSink;
 
     ~SinkLoggerFTXUI() override = default;
@@ -43,7 +44,7 @@ private:
 
          std::list<std::string> log_list;
 public:
-    std::vector<ftxui::Element> log_output;
+    std::vector<ftxui::Element> log_output{SizeLog, ftxui::text("")};
 };
 
 #endif // SINK_LOGGER_FTXUI_H

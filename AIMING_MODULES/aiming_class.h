@@ -1,9 +1,6 @@
 #ifndef AIMINGCLASS_H
 #define AIMINGCLASS_H
 
-//#include <QSettings>
-//#include <QTimer>
-//#include <queue>
 
 #include "interface_pass_coord.h"
 #include "type_block_enum.h"
@@ -15,7 +12,7 @@
 #include "thread_operation_nodes.h"
 #include "module_period_measure.h"
 #include "interface_node_signal_adapter.h"
-#include "nodes_track_approximation.h"
+//#include "nodes_track_approximation.h"
 #include "node_kalman_filter.h"
 
 #include "interface_node_signal_adapter.h"
@@ -194,6 +191,8 @@ class AimingClass : public QObject,
   void setInput (const QPair<float,float>& Coord) override;
   void makeJump();
   void waitJump();
+  QTimer timerImitator;
+  int dir = 1;
 
   public slots:
   void slotProcessLoop1();   //INTEGRATOR
@@ -210,6 +209,8 @@ class AimingClass : public QObject,
   void slotStartProcessing();
   void slotStopProcessing();
   void slotReset();
+
+  void slotImitateWork();
 
   signals:
   void signalStateActive();
@@ -272,7 +273,7 @@ class AimingClass : public QObject,
   KalmanPixelTracker<3> FilterKalman3{{1.0f/ListParam[FREQ_INPUT], 100.0f*ListParam[GAIN3], 100.0f - 100.0f*ListParam[GAIN3],20}, 
                                       {5.0f,100.0f,500.0f}};
 
-      PolynomApproximation<3> trackApprox1{60,10,2};
+      //PolynomApproximation<3> trackApprox1{60,10,2};
   NodeCoordAvarageStep<float> AvarageStep {8};
 
        RotateVectorClass<float> Rotation;

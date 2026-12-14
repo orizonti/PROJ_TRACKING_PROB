@@ -5,17 +5,15 @@ int SinkLoggerFTXUI::CounterSink = 0;
 
 void SinkLoggerFTXUI::sink_it_(const spdlog::details::log_msg& msg)
 {
-    //std::cout << "LOG SIZE: " << log_output.size();
-    //std::lock_guard<std::mutex> lock(mutex_);
-
-    //std::lock_guard<std::mutex> lock(mutex_log);
     spdlog::memory_buf_t buf;
     spdlog::pattern_formatter formatter("%v");
     formatter.format(msg, buf);
     std::string formatted = fmt::to_string(buf);
 
+   mutex_log.lock();
    log_list.push_back(formatted);
-if(log_list.size() > 10) log_list.pop_front();
+if(log_list.size() > SizeLog) log_list.pop_front();
+   mutex_log.unlock();
 }
 
 
@@ -23,11 +21,12 @@ void SinkLoggerFTXUI::flush_() { }
 
 std::vector<ftxui::Element>& SinkLoggerFTXUI::getLogElements() 
 {
-    //std::lock_guard<std::mutex> lock(mutex_log);
-    log_output.clear();
+    mutex_log.lock();
+    auto output = log_output.begin();
 
-    for (const auto& str : log_list) 
-    log_output.push_back(ftxui::text(str) | ftxui::color(ftxui::Color::White));
+    for (const auto& str : log_list) { *output = (ftxui::text(str) | ftxui::color(ftxui::Color::White)); output++; }
+
+    mutex_log.unlock();
 
     return log_output;
 }

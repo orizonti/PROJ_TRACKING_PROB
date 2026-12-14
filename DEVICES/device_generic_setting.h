@@ -34,7 +34,7 @@ class DeviceGenericSetting
                std::array<float,20> ListProcess;
 
   std::vector<int> MapCoordOutput{0,1,2,3};
-  std::vector<int> MapParamOutput{1,2,3,4};
+  std::vector<int> MapParamOutput{0,1,1,2};
 
   std::vector<QPair<float,float>> ListCoordDisplay;
                std::vector<float> ListParamDisplay;

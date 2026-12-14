@@ -7,6 +7,7 @@
 
 #include "engine_statistics.h"
 #include "register_settings.h"
+#include "node_logger_class.h"
 
 int AimingClass::ModuleCounter = 0;
 
@@ -59,9 +60,9 @@ AimingClass::AimingClass():
   //ListParam[PERIOD_PROCESS] = SettingsRegister::GetValue("PERIOD1");
   //ListParam[PERIOD_SENSOR]  = SettingsRegister::GetValue("PERIOD2"); 
 
-  ListParam[PERIOD_INPUT]   = 20;
-  ListParam[PERIOD_PROCESS] = 5;
-  ListParam[PERIOD_SENSOR]  = 20; 
+  ListParam[PERIOD_INPUT]   = 1;
+  ListParam[PERIOD_PROCESS] = 1;
+  ListParam[PERIOD_SENSOR]  = 1; 
   ListParam[FREQ_INPUT]     = 1000.0/ListParam[PERIOD_INPUT]; 
   ListParam[FREQ_PROCESS]   = 1000.0/ListParam[PERIOD_INPUT]; 
   ListParam[PERIOD_RATIO]   = ListParam[PERIOD_PROCESS]/ListParam[PERIOD_INPUT]; //PERIOD RATIO
@@ -81,6 +82,22 @@ AimingClass::AimingClass():
   qDebug() << TAG_NAME.c_str() << "[PERIOD INPUT  ]" << ListParam[PERIOD_INPUT]; 
   qDebug() << TAG_NAME.c_str() << "[PERIOD PROCESS]" << ListParam[PERIOD_PROCESS]; 
   qDebug() << TAG_NAME.c_str() << "[AIMING SCHEME ]" << SettingsRegister::GetValue("AIMING_SCHEME"); 
+
+  QObject::connect(&timerImitator, SIGNAL(timeout()), this, SLOT(slotImitateWork()));
+  timerImitator.start(1000);
+}
+void AimingClass::slotImitateWork()
+{
+	if(ListParam[0] == 10 || ListParam[0] == 0) dir = -dir;
+
+	ListParam[0] += dir;
+	ListParam[1] += dir;
+	ListParam[2] += dir;
+	ListParam[3] += dir;
+	mapInputOutput();
+
+	node_logger->slotSendMessage(TAG_NAME + std::string("OUTPUT: ") + std::to_string(ListParam[0]));
+//	*node_logger << std::string("OUTPUT: ") + std::to_string(ListParam[0]);
 }
 
 void AimingClass::setJumpBlocked(int delay)

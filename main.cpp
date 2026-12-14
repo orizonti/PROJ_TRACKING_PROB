@@ -220,7 +220,6 @@ int main(int argc, char* argv[])
   QObject::connect(WindowImageProcessingDisplay->LabelImageAiming,SIGNAL(signalPosPressed (QPair<float,float>)), 
                    ProcessControllerClass::ModuleImageProc2.get(),SLOT  (SlotSelectObject (QPair<float,float>))) ;
 
-  WindowTableGroup.show();
   #endif
 
 
@@ -245,7 +244,7 @@ int main(int argc, char* argv[])
     {
         while(true)
         {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
         screen.PostEvent(ftxui::Event::Custom);
         }
     });
@@ -255,6 +254,7 @@ int main(int argc, char* argv[])
   //======================================================
   
 
+  //WindowTableGroup.show();
   #ifdef PROJECT_COMPLEX
   #endif 
 

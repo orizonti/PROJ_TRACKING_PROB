@@ -9,7 +9,6 @@ SinkLoggerGroupFTXUI::SinkLoggerGroupFTXUI()
 
 ftxui::Element SinkLoggerGroupFTXUI::Render()
 {
-    std::vector<ftxui::Elements> gridRows;
 
     for (int i = 0; i < Sinks.size(); i++) 
     {
@@ -17,10 +16,9 @@ ftxui::Element SinkLoggerGroupFTXUI::Render()
         outputStrings[i].clear();
         outputStrings[i].push_back(ftxui::text(header) | ftxui::bold | ftxui::color(ftxui::Color::Cyan));
 
-                     auto logElements = Sinks[i]->getLogElements();
+                    auto& logElements = Sinks[i]->getLogElements();
                       if (logElements.empty()) break;
         for (auto& elem : logElements) outputStrings[i].push_back(elem);
-
 
         outputBlocks[i] = ftxui::vbox(outputStrings[i]) | 
                           ftxui::size(ftxui::WIDTH, ftxui::GREATER_THAN, 60) | 
@@ -29,6 +27,7 @@ ftxui::Element SinkLoggerGroupFTXUI::Render()
 
 auto document =  ftxui::gridbox({ { getBlock(0), getBlock(1), getBlock(2), },
                                   { getBlock(3), getBlock(4), getBlock(5), }, });
+
 
 return document;
 }

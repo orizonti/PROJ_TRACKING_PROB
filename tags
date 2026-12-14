@@ -3921,7 +3921,7 @@ MainContoller	UTILITIES/COMMON/type_block_enum.h	/^	ImageProcBlock, ChillControl
 ManualControl	DEVICES/LaserPointerControlLib/LaserCommandStructures.h	/^    quint16 ManualControl = 0; $/;"	m	struct:LaserStateStruct	typeref:typename:quint16
 ManualControl	DEVICES/LaserPointerControlLib/LaserCommandStructures.h	/^    quint16 ManualControl = 0;$/;"	m	struct:ControlCommandLaser	typeref:typename:quint16
 MapCoordOutput	DEVICES/device_generic_setting.h	/^  std::vector<int> MapCoordOutput{0,1,2,3};$/;"	m	class:DeviceGenericSetting	typeref:typename:std::vector<int>
-MapParamOutput	DEVICES/device_generic_setting.h	/^  std::vector<int> MapParamOutput{1,2,3,4};$/;"	m	class:DeviceGenericSetting	typeref:typename:std::vector<int>
+MapParamOutput	DEVICES/device_generic_setting.h	/^  std::vector<int> MapParamOutput{0,1,1,2};$/;"	m	class:DeviceGenericSetting	typeref:typename:std::vector<int>
 Master	IMAGE_PROCESSING/module_image_processing.h	/^          enum class ModesModule  { Master = 0, SlaveActive = 1, SlavePassive = 2};$/;"	e	enum:ModuleImageProcessing::ModesModule
 MatrixToString	AIMING_MODULES/rotate_vector_class.h	/^std::string RotateVectorClass<T>::MatrixToString(TypeMatrix matrix)$/;"	f	class:RotateVectorClass	typeref:typename:std::string
 MatrixToString	ROTATE_OPTIMIZATION/RotationContainerLib/RotateOperationContainer.cpp	/^string RotateOperationContainer::MatrixToString()$/;"	f	class:RotateOperationContainer	typeref:typename:string
@@ -5144,6 +5144,7 @@ SizeImage	CAMERA_INTERFACE/interface_camera_hik.h	/^  std::pair<int,int> SizeIma
 SizeImage	IMAGE_PROCESSING/module_image_processing.h	/^                 QPair<float,float> SizeImage{SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE")};$/;"	m	class:ModuleImageProcessing	typeref:typename:QPair<float,float>
 SizeInput	IMAGE_PROCESSING/interface_rockchip_neural.h	/^  std::pair<int,int> SizeInput{640,640};$/;"	m	class:InterfaceRockchipNeural	typeref:typename:std::pair<int,int>
 SizeLimit	UTILITIES/thread_operation_nodes.h	/^  int SizeLimit = 10;$/;"	m	class:NodeCoordVectorAdapter	typeref:typename:int
+SizeLog	LOGGER_MONITOR/SinkLoggerFTXUI.h	/^    static constexpr int SizeLog{10};$/;"	m	class:SinkLoggerFTXUI	typeref:typename:int
 SizeROI	IMAGE_PROCESSING/module_image_processing.h	/^                                int SizeROI  = SettingsRegister::GetValue("PROCESSING_ROI1");$/;"	m	class:ModuleImageProcessing	typeref:typename:int
 SizeStorage	UTILITIES/thread_operation_nodes.h	/^    int SizeStorage = 10;$/;"	m	class:NodeCoordStorage::IteratorWrite	typeref:typename:int
 SizeStorage	UTILITIES/thread_operation_nodes.h	/^  int SizeStorage    = 10;$/;"	m	class:NodeCoordStorage	typeref:typename:int
@@ -6980,6 +6981,7 @@ device	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  QCanBu
 deviceCAN	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  CANConnectionEngine* deviceCAN = nullptr;$/;"	m	class:CANTestMessage	typeref:typename:CANConnectionEngine *
 digital	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures_rotary.h	/^   uint8_t digital   = 0x00;                   \/\/ значение на цифровых вых/;"	m	struct:DriveTX	typeref:typename:uint8_t
 digital	TRANSMISSION_MODULES/DATA_STRUCTURES/message_command_structures_rotary.h	/^   uint8_t digital  = 0;  \/\/ значение на цифровых входах$/;"	m	struct:DriveRX	typeref:typename:uint8_t
+dir	AIMING_MODULES/aiming_class.h	/^  int dir = 1;$/;"	m	class:AimingClass	typeref:typename:int
 directory	build/compile_commands.json	/^  "directory": "\/home\/orangepi\/DEVELOPMENT\/PROJECTS\/CURRENT\/PROJ_TRACKING_PROB\/build",$/;"	s	object:0
 directory	build/compile_commands.json	/^  "directory": "\/home\/orangepi\/DEVELOPMENT\/PROJECTS\/CURRENT\/PROJ_TRACKING_PROB\/build",$/;"	s	object:1
 directory	build/compile_commands.json	/^  "directory": "\/home\/orangepi\/DEVELOPMENT\/PROJECTS\/CURRENT\/PROJ_TRACKING_PROB\/build",$/;"	s	object:10
@@ -7031,8 +7033,8 @@ directory	build/compile_commands.json	/^  "directory": "\/home\/orangepi\/DEVELO
 directory	build/compile_commands.json	/^  "directory": "\/home\/orangepi\/DEVELOPMENT\/PROJECTS\/CURRENT\/PROJ_TRACKING_PROB\/build",$/;"	s	object:8
 directory	build/compile_commands.json	/^  "directory": "\/home\/orangepi\/DEVELOPMENT\/PROJECTS\/CURRENT\/PROJ_TRACKING_PROB\/build",$/;"	s	object:9
 dispatchCommand	TRANSMISSION_MODULES/RING_BUFFER_ADAPTERS/message_dispatcher_generic.h	/^   static void dispatchCommand(const QByteArray& Command) $/;"	f	class:CommandDispatcherGeneric	typeref:typename:void
-displayCoords	LOGGER_MONITOR/DataDisplay.cpp	/^void DataDisplay::displayCoords(int num_block, std::vector<std::pair<float,float>> coords)$/;"	f	class:DataDisplay	typeref:typename:void
-displayValues	LOGGER_MONITOR/DataDisplay.cpp	/^void DataDisplay::displayValues(int num_block, std::vector<float> values) $/;"	f	class:DataDisplay	typeref:typename:void
+displayCoords	LOGGER_MONITOR/DataDisplay.cpp	/^void DataDisplay::displayCoords(int num_block, const std::vector<std::pair<float,float>>& coords/;"	f	class:DataDisplay	typeref:typename:void
+displayValues	LOGGER_MONITOR/DataDisplay.cpp	/^void DataDisplay::displayValues(int num_block, const std::vector<float>& values) $/;"	f	class:DataDisplay	typeref:typename:void
 distance	UTILITIES/thread_operation_nodes.h	/^  float distance = 0;$/;"	m	class:NodeCoordDetector	typeref:typename:float
 distance	UTILITIES/thread_operation_nodes.h	/^  int distance = 0;$/;"	m	class:NodeCoordAvargeGliding	typeref:typename:int
 doDeserialize	UTILITIES/COMMON/arduino_json.h	/^DeserializationError doDeserialize(TDestination&& dst, TReader reader,$/;"	f	typeref:typename:DeserializationError
@@ -8034,7 +8036,7 @@ lockBuffer	CAMERA_INTERFACE/camera_image_storage.h	/^std::mutex CameraImageStora
 lock_buffer	IMAGE_PROCESSING/module_image_processing.h	/^    std::mutex lock_buffer;$/;"	m	class:RingBuffer	typeref:typename:std::mutex
 lock_buffer	IMAGE_PROCESSING/storage_ring_buffer.h	/^    std::mutex lock_buffer;$/;"	m	class:RingBuffer	typeref:typename:std::mutex
 log_list	LOGGER_MONITOR/SinkLoggerFTXUI.h	/^         std::list<std::string> log_list;$/;"	m	class:SinkLoggerFTXUI	typeref:typename:std::list<std::string>
-log_output	LOGGER_MONITOR/SinkLoggerFTXUI.h	/^    std::vector<ftxui::Element> log_output;$/;"	m	class:SinkLoggerFTXUI	typeref:typename:std::vector<ftxui::Element>
+log_output	LOGGER_MONITOR/SinkLoggerFTXUI.h	/^    std::vector<ftxui::Element> log_output{SizeLog, ftxui::text("")};$/;"	m	class:SinkLoggerFTXUI	typeref:typename:std::vector<ftxui::Element>
 loop	stream_video_rtsp.h	/^            GMainLoop *loop   = nullptr;$/;"	m	class:VideoStreamRTSP	typeref:typename:GMainLoop *
 lowest	UTILITIES/COMMON/arduino_json.h	/^  static T lowest() {$/;"	f	struct:FloatTraits	typeref:typename:T
 lowest	UTILITIES/COMMON/arduino_json.h	/^  static constexpr T lowest() {$/;"	f	struct:numeric_limits	typeref:typename:T
@@ -9747,6 +9749,7 @@ slotEnableChannel	UTILITIES/sinus_generator_class.cpp	/^void SinusGeneratorClass
 slotEndWork	CAMERA_INTERFACE/interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::slotEndWork() $/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
 slotGetFrame	CAMERA_INTERFACE/interface_camera_rtsp.cpp	/^void CameraInterfaceUniversal::slotGetFrame()$/;"	f	class:CameraInterfaceUniversal	typeref:typename:void
 slotGetImage	UTILITIES/COMMON/interface_image_source.h	/^	void slotGetImage() { if(SrcNode != nullptr) setImageFrom(SrcNode); };$/;"	f	class:SinkDisplayNode	typeref:typename:void
+slotImitateWork	AIMING_MODULES/aiming_class.cpp	/^void AimingClass::slotImitateWork()$/;"	f	class:AimingClass	typeref:typename:void
 slotMessageReceived	TRANSMISSION_MODULES/NETWORK_INTERFACES/engine_can_interface.h	/^  void slotMessageReceived()$/;"	f	class:CANDelayMeasure	typeref:typename:void
 slotMove	DEVICES/BACKUP/device_rotary_interface.h	/^  void slotMove() { Device->moveOnStep(Velocity); }$/;"	f	class:DynamicModule	typeref:typename:void
 slotMove	DEVICES/BACKUP/device_rotary_interface.h	/^  void slotMove() { Device->moveToPos(Position); }$/;"	f	class:SinusMoveModule	typeref:typename:void
@@ -9997,6 +10000,7 @@ timerDisplayMiniLabels	gui_sources/widget_processing_image_generic.h	/^QTimer ti
 timerDisplayState	gui_sources/widget_aiming_control.h	/^	QTimer timerDisplayState;$/;"	m	class:WidgetAimingControl	typeref:typename:QTimer
 timerDisplayTestImage	CAMERA_INTERFACE/camera_interface_class.h	/^    QTimer timerDisplayTestImage;$/;"	m	class:CameraInterfaceAravis	typeref:typename:QTimer
 timerGetFrame	CAMERA_INTERFACE/interface_camera_rtsp.h	/^  QTimer timerGetFrame{this};$/;"	m	class:CameraInterfaceUniversal	typeref:typename:QTimer
+timerImitator	AIMING_MODULES/aiming_class.h	/^  QTimer timerImitator;$/;"	m	class:AimingClass	typeref:typename:QTimer
 timerMove	DEVICES/BACKUP/device_rotary_interface.h	/^  QTimer timerMove;$/;"	m	class:DynamicModule	typeref:typename:QTimer
 timerMove	DEVICES/device_rotary_interface.h	/^  QTimer timerMove;$/;"	m	class:DynamicModule	typeref:typename:QTimer
 timerProcessAiming	AIMING_MODULES/aiming_class.h	/^  QTimer timerProcessAiming;$/;"	m	class:AimingClass	typeref:typename:QTimer
@@ -10037,7 +10041,6 @@ toString	TRANSMISSION_MODULES/GENERIC_MESSAGES/message_struct_generic_ext.h	/^ Q
 toggleMode	LOGGER_MONITOR/DataDisplay.h	/^   void toggleMode()$/;"	f	class:DataDisplay	typeref:typename:void
 tolerance	UTILITIES/thread_operation_nodes.h	/^  float tolerance = 0.01;$/;"	m	class:NodeCoordDetector	typeref:typename:float
 trackApprox	IMAGE_PROCESSING/engine_statistics_track.h	/^    ApproximationTwoAxis<3> trackApprox{100,10,4};$/;"	m	class:EstimatorObjectMovingParams	typeref:typename:ApproximationTwoAxis<3>
-trackApprox1	AIMING_MODULES/aiming_class.h	/^      PolynomApproximation<3> trackApprox1{60,10,2};$/;"	m	class:AimingClass	typeref:typename:PolynomApproximation<3>
 trackApprox1	AIMING_MODULES/nodes_track_approximation.h	/^    PolynomApproximation<NUM_PARAM> trackApprox1;$/;"	m	class:ApproximationTwoAxis	typeref:typename:PolynomApproximation<NUM_PARAM>
 trackApprox2	AIMING_MODULES/nodes_track_approximation.h	/^    PolynomApproximation<NUM_PARAM> trackApprox2;$/;"	m	class:ApproximationTwoAxis	typeref:typename:PolynomApproximation<NUM_PARAM>
 trackObject	IMAGE_PROCESSING/TRACKER_ROBUST/Tracker.cpp	/^void TrackerFirst::trackObject(cv::Mat& image)$/;"	f	class:TrackerFirst	typeref:typename:void

@@ -13,8 +13,7 @@ DeviceWatcherGeneric::DeviceWatcherGeneric(DataDisplay* display, QObject* parent
 {
 
     this->linkDisplay(display);
-    // 30Hz => ~33ms interval
-    m_timer->setInterval(5);
+    m_timer->setInterval(50);
     connect(m_timer, &QTimer::timeout, this, &DeviceWatcherGeneric::onWatchTick);
 }
 

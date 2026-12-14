@@ -126,8 +126,8 @@ public:
     DataDisplay();
 
     std::shared_ptr<SinkLoggerGroupFTXUI> SinkLogger = std::make_shared<SinkLoggerGroupFTXUI>();
-    void displayCoords(int numBlock, std::vector<std::pair<float,float>> coords);
-    void displayValues(int numBlock, std::vector<float> values);
+    void displayCoords(int numBlock, const std::vector<std::pair<float,float>>& coords);
+    void displayValues(int numBlock, const std::vector<float>& values);
 
 
   //virtual Element OnRender();

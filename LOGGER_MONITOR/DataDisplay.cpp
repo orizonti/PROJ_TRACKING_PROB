@@ -93,14 +93,14 @@ void DataDisplay::makePorts(int number_block, std::vector<std::pair<float,float>
         for(auto input: GraphMapping[number_block][1]) qDebug() << "[LINK BLOCK]" << number_block << "[VALUE INPUT]" << input << "[TO GRAPH]";
 }
 
-void DataDisplay::displayCoords(int num_block, std::vector<std::pair<float,float>> coords)
+void DataDisplay::displayCoords(int num_block, const std::vector<std::pair<float,float>>& coords)
 {
                          auto Port = PortsInput[0][num_block].begin(); 
                          auto PortEnd = PortsInput[0][num_block].begin(); 
   for(auto coord: coords) { (*Port)(coord); Port++; if(Port==PortEnd) return; }
 }
 
-void DataDisplay::displayValues(int num_block, std::vector<float> values) 
+void DataDisplay::displayValues(int num_block, const std::vector<float>& values) 
 {
                          auto Port = PortsInput[1][num_block].begin(); 
                          auto PortEnd = PortsInput[1][num_block].end(); 

@@ -85,7 +85,6 @@ qDebug() << "======================================================" << Qt::endl
 qDebug() << TAG_NAME.c_str() << "[ CREATE PROCESS CONTROLLER ]";
 std::string path_model("/home/orangepi/MODELS/YOLO26_MODEL3.rknn");
 
-qDebug() << TAG_NAME.c_str() << "[CRATE IMAGE PROC1]";
 ModuleImageProc1   = make_shared<ImageTrackerTemplate>();
 ModuleImageProc2   = make_shared<ImageTrackerCentroid>();
 ModuleImageProc3   = make_shared<FinderObjectMoving>();
