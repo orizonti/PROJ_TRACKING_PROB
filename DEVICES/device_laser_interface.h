@@ -1,19 +1,9 @@
 #ifndef LASER_CONTROL_CLASS_H
 #define LASER_CONTROL_CLASS_H
 
-#include "rotate_vector_class.h"
-#include "state_block_enum.h"
-
-#include <QSettings>
-#include <QTimer>
-#include "engine_udp_interface.h"
-#include "engine_tcp_interface.h"
 
 #include "debug_output_filter.h"
-#include "engine_tcp_interface.h"
 #include "device_generic_interface.h"
-#include <QDebug>
-#include <QTimer>
 
 
 template<typename T_CONNECTION, int NUM_DEVICE>

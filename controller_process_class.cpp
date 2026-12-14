@@ -56,6 +56,7 @@ shared_ptr<TypeDeviceLaserIllum> ProcessControllerClass::DeviceLaserIllum = null
 
     shared_ptr<RotationDataCollector> ProcessControllerClass::ModuleDataCollector = nullptr;
 
+          shared_ptr<TypeRanger> ProcessControllerClass::DeviceRanger      = nullptr;
     shared_ptr<TypeDeviceRotary> ProcessControllerClass::DeviceRotary      = nullptr;
     shared_ptr<TypeRotaryMirrorRemote> ProcessControllerClass::DeviceRotaryMirror  = nullptr;
 
@@ -168,8 +169,10 @@ ModuleAimingMonitor3 = make_shared<TypeAimingMonitoring>(ConnectionControlUDP  ,
 
 ModuleAimingMonitor1->linkToModule(ModuleImageProc2->PortOutputCoord[0]);
 ModuleAimingMonitor2->linkToModule(ModuleImageProc2->PortOutputCoord[0]);
+ 
 
-
+DeviceRanger = std::make_shared<TypeRanger>(ConnectionCAN2, "[RANGER]");
+   
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_SCANATOR)
 {
 DeviceRotary = std::make_shared<TypeRotaryScanator>(ConnectionCAN, CONTROL_PARAM::POS, "[SCANATOR]");
@@ -620,6 +623,18 @@ Dispatcher4->AppendCallback<CommandSetPair<1>>( [this](MessageType& message)
              //         << "[PERIOD]" << MeasurePeriod.getMilliseconds() << Stat1.GetAvarageValue();
              
              data->Command >> *ModuleAiming2;
+            }
+            );
+
+Dispatcher4->AppendCallback<GenericFrame<0,4>>( [this](MessageType& message)
+            {
+             auto data = DispatcherType::ExtractData<GenericFrame<0,4>>(&message);
+
+             DeviceRanger->putMessage(*data);
+             //qDebug() << OutputFilter::Filter(30) << "[REMOTE AIMING]" << data->Command.first << data->Command.second 
+             //         << "[PERIOD]" << MeasurePeriod.getMilliseconds() << Stat1.GetAvarageValue();
+             
+             //data->Command >> *ModuleAiming2;
             }
             );
 

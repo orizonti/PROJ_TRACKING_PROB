@@ -323,6 +323,7 @@ message("SPDLOG INCLUDE: ${SPDLOG_LIBRARIES}")
                 "./AIMING_MODULES/pid_class.cpp"
                 "./AIMING_MODULES/rotate_vector_class.cpp"
                 "./DEVICES/device_rotary_interface.cpp"
+                "./DEVICES/device_ranger.cpp"
                 "./DEVICES/device_generic_setting.cpp"
                 "./ROTATE_OPTIMIZATION/rotation_data_collector.cpp"
 

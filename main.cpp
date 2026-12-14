@@ -62,6 +62,10 @@ template<> constinit const int TypeRegister<ControlTX  >              ::TYPE_ID{
 template<> constinit const int TypeRegister<MessageRotaryStateJson >  ::TYPE_ID{0x7B22};
 
 
+template<> constinit const int TypeRegister<GenericFrame<0,6> >  ::TYPE_ID{0x76C}; //RANGER REQUEST
+template<> constinit const int TypeRegister<GenericFrame<0,4> >  ::TYPE_ID{0x708}; //RANGER RESPONSE
+
+
 template<> class TypeRegisterSizes<sizeof(MESSAGE_HEADER_GENERIC)>
 {
   public:
@@ -99,6 +103,9 @@ int main(int argc, char* argv[])
   qRegisterMetaType<const QImage&>("QImage");
   qRegisterMetaType<std::pair<float,float>>("std::pair");
 
+  MessageGenericExt<GenericFrame<0,4>,MESSAGE_HEADER_EXT> MessageInput2;
+  qDebug() << "[TEST]" << "[RANGER MESSAGE CAN ID]" << Qt::hex << MessageInput2.HEADER.MESSAGE_IDENT;
+
   //std::string info = cv::getBuildInformation();
   qDebug() << "===========================================================";
 
@@ -117,7 +124,11 @@ int main(int argc, char* argv[])
   TypeRegister<RequestDeviceLaserPower  >::registerType("REQUEST_LASER_POWER");
   TypeRegister<RequestDeviceLaserPointer>::registerType("REQUEST_LASER_POINTER");
    TypeRegister<CommandCheckConnection  >::registerType("CHECK_CONNECTION");
-   TypeRegister<CommandSetTwoPair<0>  >::registerType("COMMAND_ROTATE_CALIBRATION");
+     TypeRegister<CommandSetTwoPair<0>  >::registerType("COMMAND_ROTATE_CALIBRATION");
+
+       TypeRegister<GenericFrame<0,6>  >::registerType("RANGER_REQUEST");
+       TypeRegister<GenericFrame<0,4>  >::registerType("RANGER_RESPONSE");
+
 
                 TypeRegister<SystemState>::registerType("SystemStateRotary"); 
                TypeRegister <ControlTX  >::registerType("ControlTXRotary");

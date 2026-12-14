@@ -16,6 +16,7 @@
 #include "device_laser_interface.h"
 #include "aiming_monitoring_module.h"
 #include "rotation_data_collector.h"
+#include "device_ranger.h"
 
 #include "SETTINGS_PATH.h"
 #include PATH_SETTINGS_DEFINES
@@ -41,6 +42,7 @@ using TypeRotaryPlatform2    = DeviceRotaryControl<CANOpenConnectionEngine, Comm
 using TypeRotaryMirrorRemote = DeviceRotaryControl<EmptyConnectionEngine  , CommandSetPair<0>, RequestPosRotary>;
 
 using TypeRotaryScanator = DeviceRotaryControl<CANConnectionEngine  , CommandSetPair<0>, CommandSetPair<0>>;
+        using TypeRanger = DeviceRangerControl<CANConnectionEngine  , GenericFrame<0,6>, GenericFrame<0,4>>;
 
 #if(USE_ROTARY_TYPE == ROTARY_TYPE_PLATFORM)
 using TypeDeviceRotary    = TypeRotaryPlatform;
@@ -93,6 +95,7 @@ static constexpr int TypeCameraUsed = USE_CAMERA_TYPE;
 static std::shared_ptr<TypeDeviceLaserPower> DeviceLaserPower;
 static std::shared_ptr<TypeDeviceLaserIllum> DeviceLaserIllum;
 //=============================================================
+static std::shared_ptr<TypeRanger>       DeviceRanger;
 static std::shared_ptr<TypeDeviceRotary>       DeviceRotary;
 static std::shared_ptr<TypeRotaryMirrorRemote> DeviceRotaryMirror;
 static constexpr int TypeRotaryUsed = USE_ROTARY_TYPE; 
@@ -128,6 +131,7 @@ static std::shared_ptr<DispatcherType>          Dispatcher3 ;
 
 static std::shared_ptr<MessageStorageInterface> RingBuffer4 ;
 static std::shared_ptr<DispatcherType>          Dispatcher4 ;
+
 //static std::shared_ptr<DispatcherType2>          Dispatcher3 ; //PLATFORM MAGNITOGORSK
 //=============================================================
 static std::shared_ptr<VideoStreamRTSP>      ModuleVideoOutput;

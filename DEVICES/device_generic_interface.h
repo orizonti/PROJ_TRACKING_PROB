@@ -53,6 +53,7 @@ public:
   void transmitMessage(const char* Message, int size, uint16_t param) { ConnectionDevice->slotSendMessage(Message,size, param); }
 
 	void sendCommand(QByteArray command) { ConnectionDevice->slotSendMessage(command); };
+	void sendCommand(QByteArray command, int DeviceID) { ConnectionDevice->slotSendMessage(command,DeviceID); };
 	void sendCommand(T_COMMAND& commandToSend) 
 	{ 
 				  Command = commandToSend;
