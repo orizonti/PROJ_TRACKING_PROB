@@ -28,8 +28,9 @@ class DeviceGenericHandleControl
 	virtual bool isEnabled(int channel =0) { return false; }
 	virtual bool isActive() { return false; }
 
-	virtual std::vector<float> getListParameters() { return std::vector<float>(); }; 
+	virtual std::vector<float> getListParam() { return std::vector<float>(); }; 
 	virtual std::vector<std::tuple<float,float,int>> getListRanges() { return decltype(getListRanges())(); }; 
+
 };
 
 
@@ -65,6 +66,14 @@ public:
 								 Command.setData(data); 
 								 Command.dumpToByteArray(MessageOutputBuffer);
 			           ConnectionDevice->slotSendMessage(MessageOutputBuffer, TypeRegister<T_COMMAND>::TYPE_ID); 
+    //qDebug() << TAG_NAME << "[ SEND COMMAND ] " << MessageOutputBuffer.toHex(); 
+  };
+
+	template<typename T> 
+	void sendCommand(const QPair<T,T>& data, int DeviceID) { 
+								 Command.setData(data); 
+								 Command.dumpToByteArray(MessageOutputBuffer);
+			           ConnectionDevice->slotSendMessage(MessageOutputBuffer, DeviceID); 
     //qDebug() << TAG_NAME << "[ SEND COMMAND ] " << MessageOutputBuffer.toHex(); 
   };
 
@@ -175,20 +184,9 @@ public:
 	{
 
 	}
-	~DeviceGenericControl()
-	{
-
-	};
-
-
-	void setParam (uint16_t CommandID, uint32_t CommandParam) override
-	{
-      qDebug() << "DEVICE SET PARAM: " << CommandParam;     
-	}
-	void setParam (uint16_t CommandID, float    CommandParam) override
-	{
-
-	}
+	~DeviceGenericControl() { };
+	void setParam (uint16_t CommandID, uint32_t CommandParam) override { qDebug() << "DEVICE SET PARAM: " << CommandParam;     }
+	void setParam (uint16_t CommandID, float    CommandParam) override { }
 
 	QString TAG_NAME{"[ DEVICE_ANY ]"};
 	QString DISPLAY_NAME{"Устройство"};

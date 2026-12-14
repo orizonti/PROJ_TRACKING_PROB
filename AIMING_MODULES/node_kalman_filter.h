@@ -1,17 +1,13 @@
 #ifndef TRACK_KALMAN_CLASS_H
 #define TRACK_KALMAN_CLASS_H
 
-#include <opencv2/opencv.hpp>
-#include <opencv2/video/tracking.hpp>
-#include <iostream>
-#include <vector>
 #include "interface_pass_coord.h"
 #include "nodes_track_approximation.h"
 //#include "graph_display_interface.h"
-#include <QString>
-#include "module_period_measure.h"
 #include "debug_output_filter.h"
 #include "thread_operation_nodes.h"
+
+#include "module_period_measure.h"
 
 struct ParamsKalman
 {
@@ -40,12 +36,12 @@ public:
 
     std::string TAG_NAME{"[KALMAN FILTER]"};
 
-    int   limit_predict = 4;
+    int   limit_predict = 16;
     int counter_predict = 0;
     int   counter_input = 0;
+    int counter_reload = 500;
 
     bool isLoaded = false;
-    std::pair<float,float> CoordInput{0,0};
 
     NodeCoordPassNorm<float> Norm;
     NodeCoordDifference<float> Diff;
@@ -57,10 +53,11 @@ public:
            counter_input++; 
         if(counter_input > params_filter.threshold_load) isLoaded = true;
 
-        CoordInput = Coord; if (!init_done) { initialize(Coord); return; }
+        CoordInput = Coord; if (!init_done)      { initialize(Coord); return; }
+        counter_reload--;   if (!counter_reload) { initialize(Coord); counter_reload = 500; };
 
         predict(); correct(CoordInput); 
-        checkMissmatchInput();
+        //checkMissmatchInput();
 
         passCoord(); 
     };
@@ -95,6 +92,7 @@ public:
 	const QPair<float, float>& getPosition() { return StatePosition; };
 	const QPair<float, float>& getVelocity() { return StateVelocity; };
 	const QPair<float, float>& getAcceleration() { return StateAcceleration; };
+	const QPair<float, float>& getExtrapolation(float tau) ;
 
     void setTransitionMatrix(float dt);
     void setMeasurementMatrix(); 
@@ -115,7 +113,7 @@ private:
     cv::Mat input_vector{2,1,CV_32F,cv::Scalar(0)};
     cv::Mat prediction_vector; 
 
-    std::pair<float,float> InputPosition{0,0};
+    std::pair<float,float> CoordInput{0,0};
     std::pair<float,float> PredictPosition{0,0};
     std::pair<float,float> StatePosition{0,0};
     std::pair<float,float> StateVelocity{0,0};
@@ -127,6 +125,15 @@ private:
     bool init_done = false;
 };
 
+template<int NUM_DEGREE>
+const QPair<float, float>& KalmanPixelTracker<NUM_DEGREE>::getExtrapolation(float tau) 
+{
+    qDebug() << "[EXTRAPOLATE]" << CoordInput.first << StateVelocity.first << StateAcceleration.first << tau;  
+
+    CoordInput.first  = CoordInput.first  + StateVelocity.first *tau + 0.5*StateAcceleration.first*tau*tau;
+    CoordInput.second = CoordInput.second + StateVelocity.second*tau + 0.5*StateAcceleration.second*tau*tau;
+    return CoordInput; 
+}
 
 
 class TestKalmanPixelTracker: public PassCoordClass<float>

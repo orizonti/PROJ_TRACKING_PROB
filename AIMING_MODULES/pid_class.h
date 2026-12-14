@@ -40,6 +40,8 @@ public:
   int LimitIntegrator = 30000;
   int LimitVelocity   = 10;
 
+  void operator=(PIDClass& Copy); 
+
   std::vector<float> GainList {1,0,0,0,0,0};
   std::vector<float>  MinList {1,0,0,0,0,0};
   std::vector<float>  MaxList {1,0,0,0,0,0};

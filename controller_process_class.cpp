@@ -1,14 +1,19 @@
 ﻿#include "controller_process_class.h"
-#include "debug_output_filter.h"
-#include "interface_image_source.h"
 #include "interface_pass_coord.h"
 #include "message_command_structures.h"
 #include "message_header_generic.h"
 #include "register_settings.h"
-#include "state_block_enum.h"
-#include "thread_operation_nodes.h"
 #include "tracker_template.h"
 #include "module_finder_moving.h"
+
+#include "interface_camera_hik.h"
+
+//#include "interface_image_source.h"
+//#include "thread_operation_nodes.h"
+
+#include "tracker_centroid.h"
+#include "tracker_template.h"
+#include "tracker_neural.h"
 
 
 #undef signals
@@ -374,6 +379,19 @@ void ProcessControllerClass::setScheme1()
   ModuleAiming1->setProcessScheme(SettingsRegister::GetValue("AIMING_SCHEME_1"));
   ModuleAiming2->setProcessScheme(SettingsRegister::GetValue("AIMING_SCHEME_2"));
   ModuleAiming2->SetStateActive();
+
+	//ModuleAiming1->NodePID.setGainList(0.500 , 0.0020, 0.0010, 1, 0.6);
+	//ModuleAiming1->NodePID.setMaxList (3.000 , 0.0400, 0.0080, 1, 0.6);
+	//ModuleAiming1->NodePID.setIncList (0.100 , 0.001 , 0.0001, 0, 0.0);
+
+	ModuleAiming1->NodePID.setGainList(2.000 , 0.0400, 0.0100, 1, 0.6);
+	ModuleAiming1->NodePID.setMaxList (22.000, 0.8000, 0.0100, 1, 0.6);
+	ModuleAiming1->NodePID.setIncList (0.100 , 0.001 , 0.0001, 0, 0.0);
+
+	ModuleAiming2->NodePID.setGainList(1.000 , 0.1000, 0.0010, 1, 0.6);
+	ModuleAiming2->NodePID.setMaxList (8.000,  0.8000, 0.1000, 1, 0.6);
+	ModuleAiming2->NodePID.setIncList (0.100 , 0.010 , 0.0010, 0, 0.0);
+  ModuleAiming1->setSynchronize(ModuleAiming2);
 }
 
 
@@ -559,6 +577,7 @@ Dispatcher->AppendCallback<CommandDevice<1>>( [this](MessageType& message)
                      qDebug() << "[ IMAGE TRACKERS RESET  ]";
                      //ModuleImageProc1->SetStateReset();
                      ModuleImageProc2->SetStateReset();
+                     ModuleAiming1->SetReset();
                      //ModuleImageProc3->SetStateWork();
                      }
                   }

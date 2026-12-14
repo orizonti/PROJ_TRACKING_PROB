@@ -1,13 +1,7 @@
 #ifndef TRACK_APPROXIMATION_CLASS_H
 #define TRACK_APPROXIMATION_CLASS_H
-#include <QDebug>
-#include <Eigen/Eigen>
-#include <Eigen/Dense>
-#include <Eigen/src/Core/Matrix.h>
-#include <Eigen/src/Core/Matrix.h>
+
 #include <interface_pass_coord.h>
-#include <initializer_list>
-#include <iomanip>
 #include "thread_operation_nodes.h"
 #include "module_period_measure.h"
 

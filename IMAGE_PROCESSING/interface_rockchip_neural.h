@@ -1,13 +1,7 @@
 #ifndef ROCKCHIP_NEURAL_INTERFACE
 #define ROCKCHIP_NEURAL_INTERFACE
 
-#include <opencv2/opencv.hpp>
-#include "rknn_api.h"   //RKNPU2 runtime
-#include <thread> 
-#include <atomic>
-#include <vector>
-#include <stdexcept>
-#include <condition_variable>
+#include <rknn_api.h>   //RKNPU2 runtime
                         
 
 class InterfaceRockchipNeural 

@@ -1,35 +1,30 @@
-#include "interface_pass_coord.h"
-#include <qnamespace.h>
 
-#define NOMINMAX
+//#define NOMINMAX
 
-#include <QDebug>
 #include <QApplication>
+#include <QWidget>
 
 #include "controller_process_class.h"
-#include "engine_statistics.h"
 
-#include <QThread>
 #include "widget_processing_image_generic.h"
 #include "register_settings.h"
-#include "widget_processing_image_control.h"
-#include "widget_container_group.h"
 #include "widget_table_group.h"
 #include "widget_device_control.h"
 
-#include <opencv2/opencv.hpp>
-#include <opencv2/core/ocl.hpp>
-
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-
-#include <QWidget>
-#include "arduino_json.h"
 #include "SETTINGS_PATH.h"
-//#include "thread_operation_nodes.h"
 
 //#define PROJECT_COMPLEX 1
 #define PROJECT_SIMPLE 1 
+
+#include "DataDisplay.h"
+#include "DeviceWatcherGeneric.h"
+#include <ftxui/component/screen_interactive.hpp>
+#include <spdlog/spdlog.h>
+#include <spdlog/cfg/env.h>   // support for loading levels from the environment variable
+#include <spdlog/fmt/ostr.h>  // support for user defined types
+                              //
+#include "spdlog/sinks/stdout_color_sinks.h"
+#include "SinkLoggerGroupFTXUI.h"
 
 
 void OpenCL_Init();
@@ -105,25 +100,6 @@ int main(int argc, char* argv[])
   qRegisterMetaType<std::pair<float,float>>("std::pair");
 
   //std::string info = cv::getBuildInformation();
-  //std::cout << info << std::endl;
-  //
-  //
-  //NodeCoordJumpShutter<float> JumpShutter{60};
-  //QPair<float,float> End;
-  //PassCoordClass<float> Pass;
-  //NodeCoordPrint<float> Print;
-  //NodeCoordPrint<float> PrintEnd("[END]");
-
-  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd; 
-  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
-  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd; 
-  //QPair<float,float>(20,20) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
-  //QPair<float,float>(23,21) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
-  //QPair<float,float>(22,21) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
-  //QPair<float,float>(50,50) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
-  //QPair<float,float>(22,23) >> Print >> JumpShutter(10) >> Pass >> PrintEnd;
-
-
   qDebug() << "===========================================================";
 
   TypeRegister<CommandSetPair<0>  >      ::registerType("SET_POS_ROTARY"); 
@@ -246,6 +222,37 @@ int main(int argc, char* argv[])
 
   WindowTableGroup.show();
   #endif
+
+
+  //======================================================
+//  auto display = std::make_shared<DataDisplay>();
+//  QThread thread_watcher;
+//  DeviceWatcherGeneric watcher(display.get());
+//
+//  watcher.linkDevice(ProcessControllerClass::ModuleAiming1); 
+//  watcher.linkDevice(ProcessControllerClass::ModuleAiming2); 
+//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc1); 
+//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc2); 
+//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc3); 
+//  watcher.linkDevice(ProcessControllerClass::ModuleImageProc4); 
+//
+//  watcher.moveToThread(&thread_watcher);
+//  thread_watcher.start();
+//
+//    auto screen = ftxui::ScreenInteractive::Fullscreen();
+//
+//    auto render_tick = ([&screen] 
+//    {
+//        while(true)
+//        {
+//        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+//        screen.PostEvent(ftxui::Event::Custom);
+//        }
+//    });
+//
+//    std::thread thread{ [display,&screen]( ) { screen.Loop(display); } }; thread.detach();
+//    std::thread thread2{ render_tick}; thread2.detach();
+  //======================================================
   
 
   #ifdef PROJECT_COMPLEX

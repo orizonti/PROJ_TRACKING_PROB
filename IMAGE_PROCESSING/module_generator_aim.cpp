@@ -1,23 +1,18 @@
 
-#include "glib.h"
-#include "gmodule.h"
 #include "module_generator_aim.h"
 #include "interface_pass_coord.h"
-#include <memory>
 #include <opencv2/core.hpp>
 #include <opencv2/core/types.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <qnamespace.h>
 
-#include <chrono>
 #include <debug_output_filter.h>
 #include <QThread>
 
 #include "module_generator_aim.h"
 
 #include "debug_output_filter.h"
-#include "state_block_enum.h"
 #include "register_settings.h"
 
 
@@ -309,3 +304,15 @@ void GeneratorMovingAim::SlotStartProcessing()
 //}
 
 void GeneratorMovingAim::makeFilters() { }
+
+//int getCodec(const std::string& codecName) {
+//    if (codecName == "MJPG") return cv::VideoWriter::fourcc('M','J','P','G');
+//    if (codecName == "MP4V") return cv::VideoWriter::fourcc('M','P','4','V');
+//    if (codecName == "XVID") return cv::VideoWriter::fourcc('X','V','I','D');
+//    if (codecName == "H264") return cv::VideoWriter::fourcc('H','2','6','4');
+//    if (codecName == "AVC1") return cv::VideoWriter::fourcc('a','v','c','1');
+//    if (codecName == "VP90") return cv::VideoWriter::fourcc('V','P','9','0');
+//    if (codecName == "FLV1") return cv::VideoWriter::fourcc('F','L','V','1');
+//    
+//    return cv::VideoWriter::fourcc('M','J','P','G'); // Default
+//}

@@ -1,9 +1,5 @@
 #include "tracker_template.h"
-#include "Tracker.h"
 #include "debug_output_filter.h"
-#include "module_image_processing.h"
-#include <qnamespace.h>
-#include <QThread>
 
 void ImageTrackerTemplate::slotProcessImage()
 {
@@ -18,7 +14,7 @@ void ImageTrackerTemplate::slotProcessImage()
   //         << TAG_NAME.c_str() 
   //         << "[PERIOD_INPUT]" << FrameMeasureInput.getMilliseconds()
   //         << "[PERIOD_PROC]"  << FrameMeasureProcess.getMilliseconds()
-  //         << "[TRACK]" << isTrackHold() << ValuesInput[0] << "[IDLE]" << isIdle();
+  //         << "[TRACK]" << isTrackHold() << ListProcess[0] << "[IDLE]" << isIdle();
 
                     BufferInput.push_copy(SourceImage->getImageToProcess()); 
   ImageProcessing = BufferInput.front(); if(ImageProcessing.empty())  return;   
@@ -28,12 +24,12 @@ void ImageTrackerTemplate::slotProcessImage()
   //==================================================================================
   ProcessInput(); if( NodeTracker.isTrackHold()) PassCoordClass<float>::passCoord(); else SlotResetProcessing();
 
-  //qDebug() << TAG_NAME.c_str() << "[COORD AUXIL ]" << CoordsObject[COORD_AUXIL].first << CoordsObject[COORD_AUXIL].second
-  //                             << "[COORD STABLE]" << CoordsObject[COORD_STABLE].first << CoordsObject[COORD_STABLE].second;
+  //qDebug() << TAG_NAME.c_str() << "[COORD AUXIL ]" << ListCoord[COORD_AUXIL].first << ListCoord[COORD_AUXIL].second
+  //                             << "[COORD STABLE]" << ListCoord[COORD_STABLE].first << ListCoord[COORD_STABLE].second;
 
-//            CoordsObject[COORD_AUXIL] >> DetectorLoss(0); 
+//            ListCoord[COORD_AUXIL] >> DetectorLoss(0); 
 //  QPair<float,float>{SizeROI,SizeROI} >> DetectorLoss(1);
-          //CoordsObject[COORD_STABLE ] >> DetectorLoss(2); DetectorLoss.getSignalLoss();
+          //ListCoord[COORD_STABLE ] >> DetectorLoss(2); DetectorLoss.getSignalLoss();
           //DetectorLoss.printSignals(2, TAG_NAME);
 
             //if(DetectorLoss.isDetected()) { qDebug() << TAG_NAME.c_str() << "[TEMPLATE LOSS DETECTED]"; } 
@@ -49,7 +45,7 @@ void ImageTrackerTemplate::ProcessInput()
 {
   ImageProcessing = ImageProcessing*1.0;
                     NodeTracker.trackObject(ImageProcessing); 
-  CoordsObject[COORD_STABLE] = NodeTracker.GetObjectPos();
+  ListCoord[COORD_STABLE] = NodeTracker.GetObjectPos();
    RectsObject[0] = NodeTracker.GetObjectRect(); 
 }
 
@@ -58,16 +54,16 @@ void ImageTrackerTemplate::SlotSelectObject(std::pair<float,float> PointRelative
   if(SourceImage == nullptr) return; std::lock_guard<std::mutex> guard(MutexInput);
 
                               auto Size = SourceImage->getSizeImage();
-  CoordsObject[COORD_AUXIL] = std::make_pair(Size.first*PointRelative.first, Size.second*PointRelative.second);
+  ListCoord[COORD_AUXIL] = std::make_pair(Size.first*PointRelative.first, Size.second*PointRelative.second);
 
-  RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
-                            CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
+  RectsObject[0] = cv::Rect(ListCoord[COORD_AUXIL].first  - SizeROI/2, 
+                            ListCoord[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
                        CheckCorrectROI(RectsObject[0]);
   NodeTracker.setRectTrack(ImageProcessing,RectsObject[0]);
 
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
-  qDebug() << TAG_NAME << "[ SELECT OBJECT ]" << CoordsObject[0].first << CoordsObject[0].second;
+  qDebug() << TAG_NAME << "[ SELECT OBJECT ]" << ListCoord[0].first << ListCoord[0].second;
 }
 
 
@@ -78,13 +74,13 @@ void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord)
 
 
   std::lock_guard<std::mutex> guard(MutexInput);
-                CoordsObject[COORD_AUXIL] = Coord;                  
+                ListCoord[COORD_AUXIL] = Coord;                  
 
                                    if(isTrackHold() && isModuleMaster()) return;
   if(SourceImage == nullptr) return; 
      ImageTemp3 = SourceImage->getImageToProcess().clone(); 
 
-  setTracker(CoordsObject[COORD_AUXIL] ); 
+  setTracker(ListCoord[COORD_AUXIL] ); 
 
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
   BlockInputDelayed = true;
@@ -97,13 +93,13 @@ void ImageTrackerTemplate::setInput(const QPair<float,float>& Coord)
 void ImageTrackerTemplate::correctRect()
 {
   if(isIdle() || isDisabled()) return;
-                             SizeROI = std::sqrt(ValuesInput[0])*10; 
+                             SizeROI = std::sqrt(ListProcess[0])*10; 
                           if(SizeROI > 120) SizeROI = 120; 
                           if(SizeROI < 50)  SizeROI = 50; 
   qDebug() << OutputFilter::Filter(5) << TAG_NAME.c_str() << "[CORRECT ROI]" << SizeROI << RectsObject[0].width;
 
   if(std::abs(RectsObject[0].width-SizeROI) < 20) return; 
-  setTracker(CoordsObject[COORD_AUXIL] ); 
+  setTracker(ListCoord[COORD_AUXIL] ); 
 }
 
 void ImageTrackerTemplate::setTracker(std::pair<float,float> Coord) 
@@ -120,8 +116,8 @@ void ImageTrackerTemplate::resetState()
   StateProcessing = StatesModule::Idle; SetBlockOutput(true);
 }
 
-  //if(RectsObject[0].width - SizeROI > 10) resetRectTemplate(CoordsObject[COORD_STABLE]); }
+  //if(RectsObject[0].width - SizeROI > 10) resetRectTemplate(ListCoord[COORD_STABLE]); }
 
-void ImageTrackerTemplate::setValue1(float Value) { ValuesInput[0] = Value; correctRect(); };
+void ImageTrackerTemplate::setValue1(float Value) { ListProcess[0] = Value; correctRect(); };
 void ImageTrackerTemplate::setValue2(float Value) { qDebug() << TAG_NAME.c_str() << "[SET VALUE2]" << Value; };
 void ImageTrackerTemplate::setValue3(float Value) { qDebug() << TAG_NAME.c_str() << "[SET VALUE3]" << Value; };

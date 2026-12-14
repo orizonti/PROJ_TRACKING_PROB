@@ -1,18 +1,9 @@
 ﻿#ifndef PROCESS_CONTROLLER_H
 #define PROCESS_CONTROLLER_H
 
-#include <QSettings>
-#include <QTimer>
-#include <QSharedPointer>
 
-//#include "CAMERA_INTERFACE/camera_interface_class.h"
-#include "CAMERA_INTERFACE/interface_camera_hik.h"
 #include "aiming_class.h"
 //#include "rotation_find_executor.h"
-
-#include "tracker_centroid.h"
-#include "tracker_template.h"
-#include "tracker_neural.h"
 
 #include "engine_udp_interface.h"
 #include "engine_can_interface.h"
@@ -24,7 +15,6 @@
 #include "device_rotary_interface.h"
 #include "device_laser_interface.h"
 #include "aiming_monitoring_module.h"
-//#include "engine_uart_interface.h"
 #include "rotation_data_collector.h"
 
 #include "SETTINGS_PATH.h"

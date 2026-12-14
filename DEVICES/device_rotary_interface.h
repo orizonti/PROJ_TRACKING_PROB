@@ -1,22 +1,14 @@
 #ifndef SCANATOR_CONTROL_CLASS_H
 #define SCANATOR_CONTROL_CLASS_H
 
-//#include "RotateOperationContainer.h"
 #include "interface_pass_coord.h"
-#include "thread_operation_nodes.h"
 #include "rotate_vector_class.h"
-#include "state_block_enum.h"
 
-#include <QSettings>
-#include <QTimer>
-#include "engine_udp_interface.h"
 #include "interface_control_adapter.h"
 
 #include "device_generic_interface.h"
 #include "debug_output_filter.h"
-//#include "widget_main_control.h"
 #include "sinus_generator_class.h"
-#include <QThread>
 
 enum class CONTROL_PARAM { NONE = 0, POS = 1, VEL = 2, ACCEL = 3};
 class DeviceRotaryInterface : public PassCoordClass<float>
@@ -173,6 +165,7 @@ public:
   //================================================
 	QPair<float, float> PositionDevice{0,0};
 	QPair<float, float> VelocityDevice{0,0};
+	QPair<float, float> VelocityTarget{0,0};
                 float GainSensorPos = 1.0/5000;
 
   void setPositionInit(QPair<float,float> Position) { PositionInit = Position; moveToPos(PositionInit); };
@@ -181,7 +174,8 @@ public:
 	void moveToPos        (const QPair<float, float>& Pos) override;
 	void moveToPosRelative(const QPair<float, float>& Pos) override;
 	void moveOnStep       (const QPair<float, float>& Pos) override;
-	void moveWithVelocity (const QPair<float, float>& Vel) override { ModuleMoveVelocity.moveWithVelocity(Vel); }; 
+	//void moveWithVelocity (const QPair<float, float>& Vel) override { ModuleMoveVelocity.moveWithVelocity(Vel); }; 
+	void moveWithVelocity (const QPair<float, float>& Vel) override ; 
 
   void setNull(QPair<float,float> PosNull) override 
   { 
@@ -246,7 +240,6 @@ public:
     MeasurePeriod++;
      PositionDevice.first = Message[0]*GainSensorPos - PositionOffset.first;
     PositionDevice.second = Message[1]*GainSensorPos - PositionOffset.second;
-  
 
      VelocityDevice.first = Message[2]*GainSensorPos;
     VelocityDevice.second = Message[3]*GainSensorPos;
@@ -315,10 +308,17 @@ void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveToPos(const QPai
 {
                     PositionTarget = Pos + PositionOffset; checkPositionOffset();
                     PositionTargetDevice = PositionTarget*Gain; 
-  this->sendCommand(PositionTargetDevice);                  PositionRelativeAnchor = PositionTarget;
-  //qDebug() << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
-  //qDebug() << TAG_NAME << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second 
-  //                     << "[ OFFSET ]" << PositionOffset.first << PositionOffset.second;
+  this->sendCommand(PositionTargetDevice,TypeRegister<T_COMMAND>::TYPE_ID);                  
+  PositionRelativeAnchor = PositionTarget;
+  qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "[ POS TARGET ]" << PositionTarget.first << PositionTarget.second;
+}
+
+template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>
+void DeviceRotaryControl<T_CONNECTION,T_COMMAND,T_MESSAGE>::moveWithVelocity (const QPair<float, float>& Vel) 
+{
+                    VelocityTarget = Vel; 
+  this->sendCommand(VelocityTarget,1);                  
+  qDebug() << OutputFilter::Filter(100) << TAG_NAME.c_str() << "[ VEL TARGET ]" << PositionTarget.first << PositionTarget.second;
 }
 
 template<typename T_CONNECTION, typename T_COMMAND, typename T_MESSAGE>

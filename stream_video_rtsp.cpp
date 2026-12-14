@@ -1,7 +1,4 @@
 #include "stream_video_rtsp.h"
-//#include <opencv4/opencv2/highgui.hpp>
-#include "debug_output_filter.h"
-#include <QThread>
 
 GstCaps* VideoStreamRTSP::videoParam;
 

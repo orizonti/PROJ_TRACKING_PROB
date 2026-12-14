@@ -1,23 +1,6 @@
-#include "gmodule.h"
-#include "module_image_processing.h"
-#include "interface_pass_coord.h"
-#include <memory>
-#include <opencv2/core.hpp>
-#include <opencv2/core/types.hpp>
-#include <opencv2/imgproc.hpp>
-#include <qnamespace.h>
-
-#include <chrono>
-#include <debug_output_filter.h>
-#include <QThread>
-
 #include "tracker_centroid.h"
-
-#include "debug_output_filter.h"
-#include "node_detector_track_loss.h"
-#include "state_block_enum.h"
 #include "register_settings.h"
-#include "engine_statistics.h"
+#include <debug_output_filter.h>
 
 int ImageTrackerCentroid::CounterTrackers = 0 ;
 
@@ -43,7 +26,7 @@ ImageTrackerCentroid::~ImageTrackerCentroid() { qDebug() << TAG_NAME << "[ DELET
 
 bool ImageTrackerCentroid::isIntersects(const QPair<float,float>& Coord)
 {
-               auto Diff = Coord - CoordsObject[0];
+               auto Diff = Coord - ListCoord[0];
   return std::hypot(Diff.first,Diff.second) < SizeROI;
 }
 
@@ -62,15 +45,15 @@ void ImageTrackerCentroid::SlotSelectObject(std::pair<float,float> PointRelative
   std::lock_guard<std::mutex> guard(MutexInput);
 
                                        auto Size = SourceImage->getSizeImage();
-           CoordsObject[1] = std::make_pair(Size.first *PointRelative.first, 
+           ListCoord[1] = std::make_pair(Size.first *PointRelative.first, 
                                             Size.second*PointRelative.second);
 
-  RectsObject[0] = cv::Rect(CoordsObject[1].first  - SizeROI/2, 
-                            CoordsObject[1].second - SizeROI/2 , SizeROI, SizeROI);
+  RectsObject[0] = cv::Rect(ListCoord[1].first  - SizeROI/2, 
+                            ListCoord[1].second - SizeROI/2 , SizeROI, SizeROI);
 
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
 
-  qDebug() << TAG_NAME << "[ SELECT OBJECT ]" << CoordsObject[1].first << CoordsObject[1].second;
+  qDebug() << TAG_NAME << "[ SELECT OBJECT ]" << ListCoord[1].first << ListCoord[1].second;
 }
 
 void ImageTrackerCentroid::printInfo()
@@ -93,12 +76,12 @@ void ImageTrackerCentroid::slotProcessImage()
   {
                                                         FrameMeasureProcess++; 
    processImage(ImageProcessing, RectsObject[0]); 
-   //CoordsObject[COORD_PROCESS] >> FilterKalman3; 
-   //CoordsObject[COORD_PROCESS] >> FilterKalman2 >> CoordsObject[COORD_STABLE];
-   CoordsObject[COORD_STABLE ] = CoordsObject[COORD_PROCESS];
+   //ListCoord[COORD_PROCESS] >> FilterKalman3; 
+   //ListCoord[COORD_PROCESS] >> FilterKalman2 >> ListCoord[COORD_STABLE];
+   ListCoord[COORD_STABLE ] = ListCoord[COORD_PROCESS];
 
-   RectsObject[0] = cv::Rect(CoordsObject[COORD_STABLE].first  - SizeROI/2, 
-                             CoordsObject[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
+   RectsObject[0] = cv::Rect(ListCoord[COORD_STABLE].first  - SizeROI/2, 
+                             ListCoord[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
 
    //checkTrack();  if(DetectorLoss.isDetected()) qDebug() << "[LOSS DETECTED] !!!!!" << DetectorLoss.StatSignal.ValueAvarage;
    //               if(DetectorLoss.isDetected()) { resetState(); DetectorLoss.reset(); 
@@ -106,18 +89,18 @@ void ImageTrackerCentroid::slotProcessImage()
    //                 return; }
 
      ValuesImage[SUM] >> Stat1 >> ThinningValue(10) >> PortOutput[0];      
-    CoordsObject[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0]; //REMOTE MONITOR
+    ListCoord[COORD_STABLE] >> ThinningCoord(2) >> *PortOutputCoord[0]; //REMOTE MONITOR
                                                        FrameMeasureProcess++;
 
    FrameMeasureProcess.getMilliseconds() >> Stat4 >> PeriodProcessMeasure;
      FrameMeasureInput.getMilliseconds() >> Stat5 >> PeriodInputMeasure;
 
-   //qDebug() << OutputFilter::Filter(10) << TAG_NAME.c_str() << "[OUTPUT]" << CoordsObject[COORD_STABLE].first 
-   //                                                                       << CoordsObject[COORD_STABLE].second; 
+   //qDebug() << OutputFilter::Filter(10) << TAG_NAME.c_str() << "[OUTPUT]" << ListCoord[COORD_STABLE].first 
+   //                                                                       << ListCoord[COORD_STABLE].second; 
 
   }
 
-   CoordsObject[COORD_STABLE] >> CoordsTrack;
+   ListCoord[COORD_STABLE] >> CoordsTrack;
 
 
   if(isTrackHold()) passCoord(); 
@@ -134,11 +117,11 @@ void ImageTrackerCentroid::slotProcessImage()
 void ImageTrackerCentroid::checkTrack()
 {
   auto isCross = ProcContours.isCrossBorder();
-                                CoordsObject[COORD_AUXIL  ] >> DetectorLoss(0);
+                                ListCoord[COORD_AUXIL  ] >> DetectorLoss(0);
                         QPair<float,float>{SizeROI,SizeROI} >> DetectorLoss(1);
-                                CoordsObject[COORD_STABLE ] >> DetectorLoss(2);
-                                CoordsObject[COORD_PROCESS] >> DetectorLoss(3);
-                                CoordsObject[COORD_ROI    ] >> DetectorLoss(4);
+                                ListCoord[COORD_STABLE ] >> DetectorLoss(2);
+                                ListCoord[COORD_PROCESS] >> DetectorLoss(3);
+                                ListCoord[COORD_ROI    ] >> DetectorLoss(4);
   QPair<float,float>{ValuesImage[SUM],ValuesImage[WIDTH_X]} >> DetectorLoss(5);
                         QPair<float,float>{isCross,isCross} >> DetectorLoss(6);
 
@@ -180,8 +163,8 @@ bool ImageTrackerCentroid::getCentroid(cv::Mat& Image)
 		}
     if(sum == 0) return false;
 
-    CoordsObject[COORD_ROI].first  = sum_x / sum; 
-    CoordsObject[COORD_ROI].second = sum_y / sum;
+    ListCoord[COORD_ROI].first  = sum_x / sum; 
+    ListCoord[COORD_ROI].second = sum_y / sum;
     return true;
 }
 
@@ -217,21 +200,21 @@ float ImageTrackerCentroid::getThresholdInv2(cv::Mat& Image)
   cv::bitwise_and(Image, Image, ImageTemp1, ProcContours.ContoursMask); MaxPixel = cv::mean(ImageTemp1)[0];
   cv::bitwise_and(Image, Image, ImageTemp1, ProcContours.ContoursMaskInv); MinPixel = cv::mean(ImageTemp1)[0];
 
-  ThresholdBase = MaxPixel - (MaxPixel - MinPixel)*ListParameters[0];
+  ThresholdBase = MaxPixel - (MaxPixel - MinPixel)*ListParam[0];
 
   cv::threshold(Image, ImageTemp1, ThresholdBase,255,cv::THRESH_BINARY_INV);
 
                           ProcContours.SetImage(ImageTemp1);
 
   //Threshold = ThresholdBase;
-  Threshold = ThresholdBase - ThresholdBase*(ProcContours.ContoursCount-1)*ListParameters[0];
+  Threshold = ThresholdBase - ThresholdBase*(ProcContours.ContoursCount-1)*ListParam[0];
   Threshold >> Stat3 >> Threshold;
 
-  //qDebug() << TAG_NAME.c_str() << "[THRESH]" << Threshold << ListParameters[0] << ProcContours.ContoursCount;
+  //qDebug() << TAG_NAME.c_str() << "[THRESH]" << Threshold << ListParam[0] << ProcContours.ContoursCount;
 
   return Threshold;
 }
-  //ThresholdOpt = 100*ListParameters[0];
+  //ThresholdOpt = 100*ListParam[0];
   //
   //qDebug() << TAG_NAME.c_str() << "[FOUND LEVEL]" 
   //         << ThresholdBaseLevel << ThresholdBase << ProcContours.ContoursCount << Sum/60;
@@ -289,10 +272,10 @@ void ImageTrackerCentroid::processImage2(cv::Mat& Image, cv::Rect& ROI)
   bool isFound = getCentroid(ImageProcessingROI); 
    if(!isFound) return;
 
-  CoordsObject[COORD_STABLE].first  = CoordsObject[COORD_ROI].first + ROI.x; 
-  CoordsObject[COORD_STABLE].second = CoordsObject[COORD_ROI].second + ROI.y; 
-  ROI = cv::Rect(CoordsObject[COORD_STABLE].first  - SizeROI/2, 
-                 CoordsObject[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
+  ListCoord[COORD_STABLE].first  = ListCoord[COORD_ROI].first + ROI.x; 
+  ListCoord[COORD_STABLE].second = ListCoord[COORD_ROI].second + ROI.y; 
+  ROI = cv::Rect(ListCoord[COORD_STABLE].first  - SizeROI/2, 
+                 ListCoord[COORD_STABLE].second - SizeROI/2 ,SizeROI,SizeROI);
 }
 
 
@@ -326,11 +309,11 @@ bool ImageTrackerCentroid::getFeatures(cv::Mat& Image)
 		if (sum == 0) return false;
     if (sum > ThresholdExposure) return false;
 
-    CoordsObject[COORD_ROI].first  = sum_x / sum; 
-    CoordsObject[COORD_ROI].second = sum_y / sum;
+    ListCoord[COORD_ROI].first  = sum_x / sum; 
+    ListCoord[COORD_ROI].second = sum_y / sum;
 
-    CoordsObject[COORD_PROCESS].first  = CoordsObject[COORD_ROI].first  + RectsObject[0].x; 
-    CoordsObject[COORD_PROCESS].second = CoordsObject[COORD_ROI].second + RectsObject[0].y; 
+    ListCoord[COORD_PROCESS].first  = ListCoord[COORD_ROI].first  + RectsObject[0].x; 
+    ListCoord[COORD_PROCESS].second = ListCoord[COORD_ROI].second + RectsObject[0].y; 
 
     ValuesImage[SUM] /= 255;
     return true;
@@ -435,15 +418,15 @@ float ImageTrackerCentroid::getThreshold(cv::Mat& Image)
     MaxPixel = cv::mean(ProcContours.ContoursImage)[0];
     MinPixel = cv::mean(ProcContours.ContoursImageInv)[0];
 
-  ThresholdBase = MinPixel + (MaxPixel - MinPixel)*ListParameters[0];
+  ThresholdBase = MinPixel + (MaxPixel - MinPixel)*ListParam[0];
 
   cv::threshold(Image, ImageTemp1, ThresholdBase,255,cv::THRESH_BINARY);
 
                           ProcContours.SetImage(ImageTemp1);
 
-  Threshold = ThresholdBase + ThresholdBase*(ProcContours.ContoursCount-1)*ListParameters[0];
+  Threshold = ThresholdBase + ThresholdBase*(ProcContours.ContoursCount-1)*ListParam[0];
 
-  //ThresholdOpt = 100*ListParameters[0];
+  //ThresholdOpt = 100*ListParam[0];
 //  qDebug() << OutputFilter::Filter(200) << TAG_NAME.c_str() << "[GET THRESH    ]" << ThresholdOpt 
 //                                                                                  << Threshold 
 //                                                                                  << ThresholdBase 
@@ -454,7 +437,7 @@ float ImageTrackerCentroid::getThreshold(cv::Mat& Image)
 float ImageTrackerCentroid::getThreshold2(cv::Mat& Image)
 {
        cv::minMaxLoc(ImageProcessingROI, &MinPixel, &MaxPixel);
-   Threshold = MinPixel + (MaxPixel - MinPixel)*ListParameters[0];
+   Threshold = MinPixel + (MaxPixel - MinPixel)*ListParam[0];
    return Threshold;
 }
 
@@ -467,7 +450,7 @@ float ImageTrackerCentroid::getThreshold3(cv::Mat& Image)
 
   cv::minMaxLoc(ImageProcessingROI2, &MinPixel, &MaxPixel);
 
-      Threshold = MaxPixel - (MaxPixel - MinPixel)*ListParameters[0];
+      Threshold = MaxPixel - (MaxPixel - MinPixel)*ListParam[0];
   cv::threshold(ImageProcessingROI, ImageTemp1, Threshold,255,cv::THRESH_BINARY_INV);
 
   float Sum = cv::sum(ImageTemp1)[0]; if(Sum > 30*30*255) Threshold = Threshold*Gains[0];
@@ -492,7 +475,7 @@ float ImageTrackerCentroid::getThresholdInv(cv::Mat& Image)
 
   cv::minMaxLoc(ImageProcessingROI2, &MinPixel, &MaxPixel);
 
-      Threshold = MaxPixel - (MaxPixel - MinPixel)*ListParameters[0];
+      Threshold = MaxPixel - (MaxPixel - MinPixel)*ListParam[0];
   cv::threshold(ImageProcessingROI, ImageTemp1, Threshold,255,cv::THRESH_BINARY_INV);
 
   float Sum = cv::sum(ImageTemp1)[0]; if(Sum > 30*30*255) Threshold = Threshold*Gains[0];
@@ -506,17 +489,17 @@ float ImageTrackerCentroid::getThresholdInv(cv::Mat& Image)
 
 void ImageTrackerCentroid::correctTrack()
 {
-  auto Length = StatisticCoord<float>::Norm(CoordsObject[COORD_STABLE] - CoordsObject[COORD_AUXIL]);
+  auto Length = StatisticCoord<float>::Norm(ListCoord[COORD_STABLE] - ListCoord[COORD_AUXIL]);
 
     if(Length < SizeROI) return;
 
     if(isTrackHold()) { counterCorrect++; if(counterCorrect < 10) return; } counterCorrect = 0; 
 
-  qDebug() << TAG_NAME.c_str() << "[CORRENT TRACK]" << CoordsObject[COORD_AUXIL].first
-                                                    << CoordsObject[COORD_AUXIL].second;
+  qDebug() << TAG_NAME.c_str() << "[CORRECT TRACK]" << ListCoord[COORD_AUXIL].first
+                                                    << ListCoord[COORD_AUXIL].second;
 
-    RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
-                              CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
+    RectsObject[0] = cv::Rect(ListCoord[COORD_AUXIL].first  - SizeROI/2, 
+                              ListCoord[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
 }
 
@@ -525,12 +508,12 @@ void ImageTrackerCentroid::setInput(const QPair<float,float>& Coord)
   if( BlockInput || isDisabled()) return;   
 
   if(isTrackHold()) 
-  { MutexInput.lock(); CoordsObject[COORD_AUXIL] = Coord; correctTrack(); MutexInput.unlock(); return; }
+  { MutexInput.lock(); ListCoord[COORD_AUXIL] = Coord; correctTrack(); MutexInput.unlock(); return; }
 
     MutexInput.lock();
-                              CoordsObject[COORD_AUXIL] = Coord; 
-    RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
-                              CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
+                              ListCoord[COORD_AUXIL] = Coord; 
+    RectsObject[0] = cv::Rect(ListCoord[COORD_AUXIL].first  - SizeROI/2, 
+                              ListCoord[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
     qDebug() << TAG_NAME.c_str() << "[INIT TRACK]" << Coord.first << Coord.second << Qt::endl;
     activateTracking(); DetectorLoss.reset();
@@ -564,7 +547,7 @@ void ImageTrackerCentroid::resetState()
   //cv::morphologyEx(ImageProcessingROI, ImageProcessingROI, cv::MORPH_OPEN, cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(5, 5))); 
   //==========================================================================
   //if(isTrackMiss()) { if(TrackApproximation.isLoaded()) 
-  //                       TrackApproximation >> CoordsObject[COORD_STABLE]; PassCoordClass<float>::passCoord(); return; } 
+  //                       TrackApproximation >> ListCoord[COORD_STABLE]; PassCoordClass<float>::passCoord(); return; } 
   //
   //if(isTrackHold()) passCoord(); 
   //processImage(ImageProcessing, RectsObject[0]); checkTrack(); if(isTrackHold()) correctOutput(); 
@@ -577,9 +560,9 @@ void ImageTrackerCentroid::resetState()
 //                                                          << SourceImage->empty();
   //if(SourceImage->empty()) { if(!FilterKalman2.isLoaded) return;
   //                               FilterKalman2 >> CoordsTrack;
-  //                          FilterKalman2 >> CoordsObject[COORD_STABLE]; correctOutput(); 
+  //                          FilterKalman2 >> ListCoord[COORD_STABLE]; correctOutput(); 
   //                          return; }
   //qDebug() << TAG_NAME.c_str() << "[SET INPUT]" << Coord.first << Coord.second << "[STATE]" << (int)StateProcessing 
   //                             << "DELAY: " << MeasurePeriod1.getMilliseconds();
     //qDebug() << TAG_NAME.c_str() << "[HALTED]" << Coord.first << Coord.second
-    //                             << "[DIFF]" << CoordsObject[COORD_DIFF].first << CoordsObject[COORD_DIFF].second;
+    //                             << "[DIFF]" << ListCoord[COORD_DIFF].first << ListCoord[COORD_DIFF].second;

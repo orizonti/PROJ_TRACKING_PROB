@@ -1,7 +1,4 @@
 #include "interface_camera_hik.h"
-#include "interface_image_source.h"
-#include <QDebug>
-#include "debug_output_filter.h"
 #include "register_settings.h"
 
 CameraInterfaceHIK* CameraInterfaceHIK::CameraInterface;
@@ -115,9 +112,8 @@ int nRet = MV_OK;
 MV_CC_Finalize();
 }
 
-CameraInterfaceHIK::CameraInterfaceHIK(std::string name, uint32_t Device): DeviceNum(Device)
+CameraInterfaceHIK::CameraInterfaceHIK(std::string name, uint32_t Device): DeviceNum(Device), DeviceGenericSetting(TAG_NAME)
 {
-
      SizeCamera = SettingsRegister::GetPair("CAMERA_RESOLUTION"); 
      SizeImage = SettingsRegister::GetPair("CAMERA_SIZE_ACTIVE"); 
 

@@ -1,12 +1,5 @@
 #include "interface_camera_rtsp.h"
-#include "interface_image_source.h"
-#include <QDebug>
-#include <memory>
-#include <opencv2/core.hpp>
-#include <opencv2/opencv.hpp>
-#include <opencv2/videoio.hpp>
 #include <debug_output_filter.h>
-#include <QThread>
 
 
 std::shared_ptr<SourceImageInterface> CameraInterfaceUniversal::getImageSourceChannel(int channels) 
@@ -27,7 +20,7 @@ std::shared_ptr<SourceImageInterface> CameraInterfaceUniversal::getImageSourceCh
 void CameraInterfaceUniversal::slotStartStream() { timerGetFrame.start(20);}
 void CameraInterfaceUniversal::slotStopStream()  { timerGetFrame.stop(); }
 
-CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number, QString NAME) 
+CameraInterfaceUniversal::CameraInterfaceUniversal(std::string strVideoSource, uint32_t Number, QString NAME) : DeviceGenericSetting(NAME.toStdString())
 {
 
   TAG_NAME = QString("[%1 ]").arg(NAME,17).toStdString();

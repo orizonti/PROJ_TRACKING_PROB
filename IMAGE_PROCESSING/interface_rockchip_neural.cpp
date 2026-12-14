@@ -1,6 +1,4 @@
 #include "interface_rockchip_neural.h"
-#include <QDebug>
-#include <qserialport.h>
 #include "storage_ring_buffer.h"
 
 

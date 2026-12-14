@@ -1,7 +1,3 @@
-
-
-#include "glib.h"
-#include "gmodule.h"
 #include "module_image_processing.h"
 #include "interface_pass_coord.h"
 #include <memory>
@@ -10,7 +6,6 @@
 #include <opencv2/imgproc.hpp>
 #include <qnamespace.h>
 
-#include <chrono>
 #include <debug_output_filter.h>
 #include <QThread>
 
@@ -129,7 +124,7 @@ void FinderObjectMoving::ProcessImage(cv::Mat& Image)
 
         if(*max > 20) 
         {
-         CoordsObject[0] = Trackers[num]->CoordsObject[0];
+         ListCoord[0] = Trackers[num]->ListCoord[0];
           RectsObject[0] = Trackers[num]->RectsObject[0];
         }
 
@@ -149,7 +144,7 @@ void FinderObjectMoving::ProcessImage(cv::Mat& Image)
 bool FinderObjectMoving::isCoordValid()
 {
   auto NullCoord = SourceImage->getSizeImage()*0.5;
-  auto Diff = NullCoord - CoordsObject[0];
+  auto Diff = NullCoord - ListCoord[0];
   return std::hypot(Diff.first, Diff.second) < NullCoord.second*0.7;
 }
 
@@ -276,15 +271,15 @@ void FinderObjectMoving::makeFilters()
     NodesList.push_back(NodeMedianFilter);
     NodesList.push_back(NodeMedianFilter);
 }
-//   auto Diff = Trackers[1]->CoordsObject[0] - Trackers[0]->CoordsObject[0];
+//   auto Diff = Trackers[1]->ListCoord[0] - Trackers[0]->ListCoord[0];
 //   auto dist = std::hypot(Diff.first,Diff.second);
 //
-//   auto Diff2 = Trackers[2]->CoordsObject[0] - Trackers[0]->CoordsObject[0];
+//   auto Diff2 = Trackers[2]->ListCoord[0] - Trackers[0]->ListCoord[0];
 //   auto dist2 = std::hypot(Diff.first,Diff.second);
 //    qDebug() << OutputFilter::Filter(10) 
-//    << "[TRACK1 ]" << Trackers[0]->isTrackHold() << Trackers[0]->CoordsObject[0].first << Trackers[0]->CoordsObject[0].second
-//    << "[TRACK2 ]" << Trackers[1]->isTrackHold() << Trackers[1]->CoordsObject[0].first << Trackers[1]->CoordsObject[0].second
-//    << "[TRACK3 ]" << Trackers[2]->isTrackHold() << Trackers[2]->CoordsObject[0].first << Trackers[2]->CoordsObject[0].second
+//    << "[TRACK1 ]" << Trackers[0]->isTrackHold() << Trackers[0]->ListCoord[0].first << Trackers[0]->ListCoord[0].second
+//    << "[TRACK2 ]" << Trackers[1]->isTrackHold() << Trackers[1]->ListCoord[0].first << Trackers[1]->ListCoord[0].second
+//    << "[TRACK3 ]" << Trackers[2]->isTrackHold() << Trackers[2]->ListCoord[0].first << Trackers[2]->ListCoord[0].second
 //    << "[MOVING]" << IS_MOVING << dist << dist2;
                                       
   //FilterSharpen(ImageProc1, ImageProc2); 

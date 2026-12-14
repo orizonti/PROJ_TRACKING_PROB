@@ -1,41 +1,17 @@
 #ifndef TRACKER_CENTROID_H
 #define TRACKER_CENTROID_H
 
-//#include <chrono>
-#include <QObject>
-#include <QDebug>
-
-#include <QTimer>
-#include <QImage>
-#include <QString>
-#include <memory>
-#include <opencv2/opencv.hpp>
-#include <QFile> 
-#include <chrono>
-#include <atomic>
-#include <algorithm>
-#include <chrono>
-#include <tuple>
-#include <mutex>
-
-
-#include "debug_output_filter.h"
-#include "interface_pass_coord.h"
-#include "interface_image_source.h"
+#include "thread_operation_nodes.h"
 #include "engine_statistics.h"
 
-#include "module_period_measure.h"
-#include "thread_operation_nodes.h"
-#include "utilite.h"
-
-#include "optimization_threshold.h"
-#include "./TRACKER_ROBUST/Tracker.h"
 #include "module_image_processing.h"
 #include "node_contour_processing.h"
-#include "module_image_processing.h"
+
 #include "nodes_track_approximation.h"
 #include "node_detector_track_loss.h"
 #include "node_kalman_filter.h"
+
+#include "module_period_measure.h"
 
 class ImageTrackerCentroid : public ModuleImageProcessing
 {

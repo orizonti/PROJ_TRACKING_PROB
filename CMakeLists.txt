@@ -170,6 +170,7 @@ function(INCLUDE_PROJECT_DIRS)
         include_directories("./gui_sources")
         include_directories("./gui_sources/GRAPHICS_WINDOW")
         include_directories("./gui_sources/GRAPHICS_WINDOW_GRAPH")
+        include_directories("${PROJECT_SOURCE_DIR}/LOGGER_MONITOR") 
         include_directories("${PROJECT_SOURCE_DIR}/IMAGE_PROCESSING") 
         include_directories("${PROJECT_SOURCE_DIR}/IMAGE_PROCESSING/TRACKER_ROBUST") 
         include_directories("${PROJECT_SOURCE_DIR}/UTILITIES") 
@@ -213,10 +214,11 @@ list(APPEND GUI_SOURCES_LIST "./gui_sources/widget_container_group.cpp")
 list(APPEND GUI_SOURCES_LIST "./gui_sources/widget_table_group.cpp")
 list(APPEND GUI_SOURCES_LIST "./gui_sources/widget_device_control.cpp")
 list(APPEND GUI_SOURCES_LIST "./gui_sources/widget_adjustable.cpp")
-list(APPEND GUI_SOURCES_LIST "./gui_sources/widget_scene_node_interface.cpp")
 list(APPEND GUI_SOURCES_LIST "./gui_sources/labelimage.cpp")
-list(APPEND GUI_SOURCES_LIST "./gui_sources/link_line.cpp")
-list(APPEND GUI_SOURCES_LIST "./gui_sources/node.cpp")
+
+#list(APPEND GUI_SOURCES_LIST "./gui_sources/link_line.cpp")
+#list(APPEND GUI_SOURCES_LIST "./gui_sources/node.cpp")
+#list(APPEND GUI_SOURCES_LIST "./gui_sources/widget_scene_node_interface.cpp")
 #list(APPEND GUI_SOURCES_LIST "./gui_sources/GRAPHICS_WINDOW/widget_graphics_plot.cpp")
 #list(APPEND GUI_SOURCES_LIST "./gui_sources/GRAPHICS_WINDOW/widget_graphics_plot.ui")
 
@@ -250,6 +252,11 @@ list(APPEND UTILITIES_SOURCES "./UTILITIES/COMMON/interface_pass_coord.cpp")
 list(APPEND UTILITIES_SOURCES "./UTILITIES/COMMON/interface_image_source.cpp")
 list(APPEND UTILITIES_SOURCES "./UTILITIES/COMMON/interface_node_signal_adapter.cpp")
 
+        set(LOGGER_MODULE_SOURCES "")
+list(APPEND LOGGER_MODULE_SOURCES "./LOGGER_MONITOR/DataDisplay.cpp")
+list(APPEND LOGGER_MODULE_SOURCES "./LOGGER_MONITOR/SinkLoggerFTXUI.cpp")
+list(APPEND LOGGER_MODULE_SOURCES "./LOGGER_MONITOR/SinkLoggerGroupFTXUI.cpp")
+list(APPEND LOGGER_MODULE_SOURCES "./LOGGER_MONITOR/DeviceWatcherGeneric.cpp")
 
          set(DEVICE_CONTROL_SOURCES "")
 list(APPEND DEVICE_CONTROL_SOURCES "./CAMERA_INTERFACE/interface_camera_hik.cpp")
@@ -278,6 +285,7 @@ list(APPEND DEVICE_CONTROL_SOURCES "./CAMERA_INTERFACE/interface_camera_rtsp.cpp
         endif()
 
         find_package(OpenCV REQUIRED )
+        find_package(fmt REQUIRED)
         #find_package(Torch REQUIRED)
 
 
@@ -289,6 +297,16 @@ pkg_search_module(gstreamer-video REQUIRED IMPORTED_TARGET gstreamer-video-1.0>=
 pkg_search_module(gstreamer-rtsp-server REQUIRED IMPORTED_TARGET gstreamer-rtsp-server-1.0>=1.4)
 
 pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
+
+pkg_check_modules(FTXUI REQUIRED ftxui)
+include_directories(${FTXUI_INCLUDE_DIRS})
+
+pkg_check_modules(SPDLOG REQUIRED IMPORTED_TARGET spdlog)
+include_directories(${SPDLOG_INCLUDE_DIRS})
+message("SPDLOG INCLUDE: ${SPDLOG_INCLUDE_DIRS}")
+message("SPDLOG INCLUDE: ${SPDLOG_LIBRARIES}")
+#add_compile_definitions(${SPDLOG_CFLAGS_OTHER}) # Handles flags like -DSPDLOG_COMPILED_LIB
+
 #=============================================================
         INCLUDE_PROJECT_DIRS()
         INCLUDE_STANDART_DIRS()
@@ -305,6 +323,7 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
                 "./AIMING_MODULES/pid_class.cpp"
                 "./AIMING_MODULES/rotate_vector_class.cpp"
                 "./DEVICES/device_rotary_interface.cpp"
+                "./DEVICES/device_generic_setting.cpp"
                 "./ROTATE_OPTIMIZATION/rotation_data_collector.cpp"
 
                 ${GUI_FILES_LIST}
@@ -313,6 +332,7 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
                 ${TRANSMISSION_MODULE_SOURCES}
                 ${UTILITIES_SOURCES}
                 ${DEVICE_CONTROL_SOURCES}
+                ${LOGGER_MODULE_SOURCES}
                 )
 
         target_link_libraries(ImageProcProject
@@ -323,6 +343,9 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
                       PkgConfig::gstreamer-video)
         target_link_libraries(ImageProcProject PkgConfig::LELY)
 
+        target_link_libraries(ImageProcProject ${FTXUI_LIBRARIES})
+        target_link_libraries(ImageProcProject ${SPDLOG_LIBRARIES})
+
         message("=============================================")
         LINK_QT_LIBS(ImageProcProject)
 
@@ -331,7 +354,7 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
         LINK_ROTATE_OPTIMIZATION(ImageProcProject)
         endif()
         LINK_HIK_VISION(ImageProcProject)
-	LINK_RKNN(ImageProcProject)
+	      LINK_RKNN(ImageProcProject)
         #LINK_ONNX(ImageProcProject)
         #LINK_ARAVIS_AARCH64(ImageProcProject)
         INCLUDE_ARAVIS_HEADERS(ImageProcProject)
@@ -339,6 +362,60 @@ pkg_check_modules(LELY REQUIRED IMPORTED_TARGET liblely-coapp)
         message("=============================================")
         message("OPENCV LIBS "${OpenCV_LIBS})
 #==========================================================
+
+set(RKNN_INCLUDE "/home/orangepi/LIBRARY/RKNN/rknn-toolkit2-2.3.2/rknpu2/runtime/Linux/librknn_api/include")
+target_precompile_headers(ImageProcProject PRIVATE
+    # Часто используемые заголовки STL
+    <gst/gst.h>
+    <gst/app/gstappsrc.h>
+    <gst/app/gstappsink.h>
+    <gst/rtsp-server/rtsp-server.h>
+    <atomic>
+    <opencv2/highgui.hpp>
+    <opencv2/opencv.hpp>
+    <opencv2/videoio.hpp>
+
+    <vector>
+    <string>
+    <map>
+    <queue>
+    <memory>
+    <cmath>
+    <functional>
+    <thread>
+    <condition_variable>
+    <mutex>
+    <iostream>
+    <atomic>
+    <initializer_list>
+    <chrono>
+    <span>
+    <tuple>
+    <algorithm>
+
+    <stdio.h>
+    <stdlib.h>
+
+    <QTimer>
+    <QThread>
+    <QFile>
+    <QObject>
+    <QDebug>
+    <QPair>
+    <QString>
+    <QImage>
+    <QSettings>
+    <QSharedPointer>
+
+    <Eigen/Eigen>
+    <Eigen/Dense>
+    <Eigen/src/Core/Matrix.h>
+    <Eigen/src/Core/Matrix.h>
+
+    <rknn_api.h>   
+    #"src/common.h"
+    #"src/utils/logger.h"
+)
 
 #target_link_libraries(ImageProcProject /usr/local/lib/aarch64-linux-gnu/libaravis-0.10.so)
 #target_link_libraries(ImageProcProject "${CMAKE_CURRENT_SOURCE_DIR}/DEVICES/LaserIllumControlLib/libLaserControlLib.so")

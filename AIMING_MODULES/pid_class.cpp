@@ -103,4 +103,12 @@ void PIDClass::setInput(const QPair<float,float>& Coord)
 }
 
 
+void PIDClass::operator=(PIDClass& Copy) 
+{
+  this->SummInput     = Copy.SummInput;
+  this->VelocityInput = Copy.VelocityInput;
+  this->LastCoord     = Copy.LastCoord;
+  this->OutputCoord   = Copy.OutputCoord;
+}
+
 

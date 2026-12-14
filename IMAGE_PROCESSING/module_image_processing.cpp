@@ -1,11 +1,7 @@
+
 #include "interface_node_signal_adapter.h"
 #include "interface_pass_coord.h"
-#include <memory>
-#include <opencv2/core.hpp>
-#include <opencv2/core/types.hpp>
-#include <opencv2/imgproc.hpp>
 #include <qnamespace.h>
-#include <QThread>
 #include "module_image_processing.h"
 #include <debug_output_filter.h>
 #include "node_detector_track_loss.h"
@@ -16,8 +12,8 @@ void ModuleImageProcessing::init()
 RectsObject[0] = cv::Rect(SizeImage.first/2 - SizeROI/2, SizeImage.second/2 - SizeROI/2, SizeROI,SizeROI);
 RectsObject[1] = cv::Rect(SizeImage.first/2 - SizeROI/2, SizeImage.second/2 - SizeROI/2, SizeROI,SizeROI);
 
-CoordsObject[COORD_STABLE]  = QPair<float,float>(SizeImage.first/2,SizeImage.first/2); 
-CoordsObject[COORD_PROCESS] = QPair<float,float>(SizeImage.first/2,SizeImage.first/2); 
+ListCoord[COORD_STABLE]  = QPair<float,float>(SizeImage.first/2,SizeImage.first/2); 
+ListCoord[COORD_PROCESS] = QPair<float,float>(SizeImage.first/2,SizeImage.first/2); 
 
          timerProcessImage.setInterval(SettingsRegister::GetValue("PERIOD3"));
 connect(&timerProcessImage   , SIGNAL(timeout()), this, SLOT(slotProcessImage()));
@@ -49,13 +45,13 @@ CoordsTrack.fill({SizeImage.first/2, SizeImage.first/2});
 };
 
 ModuleImageProcessing::ModuleImageProcessing(QString name, QObject* parent) : QObject(parent), 
-TAG_NAME(QString("[ %1 ]").arg(name,16).toStdString())
+TAG_NAME(QString("[ %1 ]").arg(name,16).toStdString()), DeviceGenericSetting(TAG_NAME)
 { init(); };
 
 
 ModuleImageProcessing::ModuleImageProcessing(int width, int height, int size, QString name, QObject* parent) : 
   QObject(parent), 
-  TAG_NAME(QString("[ %1 ] ").arg(name,16).toStdString())
+  TAG_NAME(QString("[ %1 ] ").arg(name,16).toStdString()), DeviceGenericSetting(TAG_NAME)
 { SizeROI = size; SizeImage = {width,height}; init(); };
 
 void ModuleImageProcessing::printInfo()
@@ -66,10 +62,10 @@ qDebug() << TAG_NAME.c_str() << "[ WAIT IMAGE ]" << SizeImage.first << SizeImage
 const std::vector<QPair<int,int>>& ModuleImageProcessing::getPoints()  
 {
 
-   if(CoordsImage.size() != CoordsObject.size()) CoordsImage.resize((CoordsObject.size()));
+   if(CoordsImage.size() != ListCoord.size()) CoordsImage.resize((ListCoord.size()));
 
    auto Receiver = CoordsImage.begin()+1;
-   for(auto& Coord: CoordsObject) { *Receiver = Coord; Receiver++; }
+   for(auto& Coord: ListCoord) { *Receiver = Coord; Receiver++; }
 
    return CoordsImage;
 }
@@ -79,8 +75,8 @@ const std::vector<QRect>& ModuleImageProcessing::getRects()
    RectsImage[0].setRect(RectsObject[0].x, 
                          RectsObject[0].y, RectsObject[0].width, 
                                            RectsObject[0].height);
-   RectsImage[1].setRect(CoordsObject[0].first-40 , 
-                         CoordsObject[0].second-40, 80, 80);
+   RectsImage[1].setRect(ListCoord[0].first-40 , 
+                         ListCoord[0].second-40, 80, 80);
    return RectsImage;
 }
 
@@ -196,7 +192,7 @@ std::shared_ptr<ModuleImageProcessing> operator>>(const cv::Mat& Image, std::sha
 void ModuleImageProcessing::setParam (uint16_t CommandID, float    CommandParam) 
 {
   qDebug() << TAG_NAME.c_str() << "[SET PARAM]" << CommandID << CommandParam;
-  ListParameters[CommandID] = CommandParam;
+  ListParam[CommandID] = CommandParam;
 }
 
 void ModuleImageProcessing::setEnable(bool OnOff, uint16_t Number)
@@ -232,11 +228,11 @@ void ModuleImageProcessing::setInput(const QPair<float,float>& Coord)
                                             if( BlockInput || isDisabled()) return;   
 
   std::lock_guard<std::mutex> guard(MutexInput);
-  CoordsObject[COORD_AUXIL] = Coord;           if(isTrackHold() && isModuleMaster()) return;
+  ListCoord[COORD_AUXIL] = Coord;           if(isTrackHold() && isModuleMaster()) return;
 
-  CoordsObject[COORD_STABLE] = Coord;
-  RectsObject[0] = cv::Rect(CoordsObject[COORD_AUXIL].first  - SizeROI/2, 
-                            CoordsObject[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
+  ListCoord[COORD_STABLE] = Coord;
+  RectsObject[0] = cv::Rect(ListCoord[COORD_AUXIL].first  - SizeROI/2, 
+                            ListCoord[COORD_AUXIL].second - SizeROI/2 , SizeROI, SizeROI);
 
   StateProcessing = StatesModule::WorkTrack; SetBlockOutput(false);
 
@@ -286,7 +282,7 @@ void ModuleImageProcessing::SlotResetProcessing()
 
 void ModuleImageProcessing::resetOutput()
 {
-  for(int n = 0; n < CoordsObject.size(); n++) CoordsObject[n] = QPair<float,float>(0,0);
+  for(int n = 0; n < ListCoord.size(); n++) ListCoord[n] = QPair<float,float>(0,0);
 }
 
 void ModuleImageProcessing::SetStateWork    (){ emit signalStart(); };

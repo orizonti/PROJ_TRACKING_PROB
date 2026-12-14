@@ -4,11 +4,6 @@
 #include <QtWidgets/QtWidgets>
 #include <QSettings>
 
-//#include "qcustomplot.h"
-//#include <Eigen3/Eigen/Eigen>
-//#include <Eigen3/Eigen/Dense>
-//#include <Eigen3/Eigen/src/Core/Matrix.h>
-//#include <Eigen3/Eigen/src/Core/Matrix.h>
 
 #include <QObject>
 #include <QWidget>

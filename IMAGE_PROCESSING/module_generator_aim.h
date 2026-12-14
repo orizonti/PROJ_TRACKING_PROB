@@ -1,45 +1,11 @@
 #ifndef module_generator_aim_H
 #define module_generator_aim_H
 
-//#include <chrono>
-#include <QObject>
-#include <QDebug>
-
-#include <QTimer>
-#include <QImage>
-#include <QString>
-#include <memory>
-#include <opencv2/opencv.hpp>
-#include <QFile> 
-#include <chrono>
-#include <atomic>
-#include <algorithm>
-#include <chrono>
-#include <tuple>
-#include <mutex>
-
-
-#include "interface_pass_coord.h"
-#include "interface_image_source.h"
-
 #include "module_period_measure.h"
 #include "thread_operation_nodes.h"
-#include "utilite.h"
 
 #include "module_image_processing.h"
 #include "sinus_generator_class.h"
-
-//int getCodec(const std::string& codecName) {
-//    if (codecName == "MJPG") return cv::VideoWriter::fourcc('M','J','P','G');
-//    if (codecName == "MP4V") return cv::VideoWriter::fourcc('M','P','4','V');
-//    if (codecName == "XVID") return cv::VideoWriter::fourcc('X','V','I','D');
-//    if (codecName == "H264") return cv::VideoWriter::fourcc('H','2','6','4');
-//    if (codecName == "AVC1") return cv::VideoWriter::fourcc('a','v','c','1');
-//    if (codecName == "VP90") return cv::VideoWriter::fourcc('V','P','9','0');
-//    if (codecName == "FLV1") return cv::VideoWriter::fourcc('F','L','V','1');
-//    
-//    return cv::VideoWriter::fourcc('M','J','P','G'); // Default
-//}
 
 
 class DataSetWriter 

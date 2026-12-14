@@ -1,21 +1,10 @@
 #ifndef FINDER_CENTROID_H
 #define FINDER_CENTROID_H
 
-//#include <chrono>
-#include <QObject>
-#include <QDebug>
-
-#include <QTimer>
-#include <QImage>
-#include <QString>
-#include <opencv2/opencv.hpp>
-#include <QFile> 
-
 #include "module_image_processing.h"
 #include "node_contour_processing.h"
 #include "engine_statistics_track.h"
 #include "tracker_centroid.h"
-
 
 class FinderObjectMoving : public ModuleImageProcessing
 {
@@ -27,7 +16,6 @@ public:
    ~FinderObjectMoving();
 
     ContoursProcessorClass FindContours;
-    ThresholdOptimizatorEngine ThresholdAdjuster{PROCESS_METHOD::PARALLEL_BY_DISPERSION};
 
     cv::Ptr<cv::BackgroundSubtractor> backSubstractor;
 

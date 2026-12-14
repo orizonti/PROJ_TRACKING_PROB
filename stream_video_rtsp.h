@@ -1,21 +1,7 @@
 #ifndef STREAM_RTSP_CLASS
 #define STREAM_RTSP_CLASS
 
-#include <gst/gst.h>
-#include <gst/app/gstappsrc.h>
-#include <gst/app/gstappsink.h>
-
-#include <gst/rtsp-server/rtsp-server.h>
-#include <atomic>
-
-#include <opencv2/highgui.hpp>
-#include <opencv2/opencv.hpp>
-
-
 #include "interface_image_source.h"
-
-#include <thread>
-
 
 class VideoStreamRTSP
 {

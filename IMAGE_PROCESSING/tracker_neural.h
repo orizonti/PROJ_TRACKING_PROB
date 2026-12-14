@@ -4,14 +4,8 @@
 #include "engine_statistics.h"
 #include "module_image_processing.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "interface_rockchip_neural.h"
 #include "node_kalman_filter.h"
-#include <opencv2/opencv.hpp>
-
 
 class TrackerNeural : public ModuleImageProcessing
 {
@@ -68,8 +62,8 @@ public:
 
     int counter_prolong = 0;
 
-    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 20}};
-    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 40},
+    KalmanPixelTracker<2> FilterKalman2{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 10}};
+    KalmanPixelTracker<3> FilterKalman3{{1.0f/50.0f, 100.0f*GainList[2], 100.f-100.0f*GainList[2], 10},
                                         { 5.0f,100.0f,500.0f}};
 
 
